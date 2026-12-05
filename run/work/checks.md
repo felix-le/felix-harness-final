@@ -19,3 +19,6 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J2 breaker kit + auth suite | `API_URL=http://localhost:8081 BODY_LIMIT=131072 npm --prefix breaker-tests test` | 1 | FAIL: 122 passed / 4 failed / 0 skipped; B1 deep JSON 500 (hasNul recursion); 3 long-id kit probes NOT APPLICABLE until J3 | test-breaker J2 | 11:44 | ran |
 | J2 fix B1 RED: deep JSON login | docker compose -p j2 run --build --rm test (framework.test.ts) | 1 | Fail (expected 500 to be 400) | maker | 11:44 | T1 |
 | J2 fix B1 GREEN full suite 129/129 + j2 stack /health 200, deep JSON login 400 | docker compose -p j2 run --build --rm test; curl | 0 | Pass | maker | 11:45 | T1 |
+| J3 RED: orgs/members/tenancy tests | docker compose -p j3 run --build --rm test | 1 | Fail (18 failed; e.g. expected 404 to be 201, expected 404 to be 401, expected 404 to be 409) | maker J3 | 11:51 | T1 |
+| J3 GREEN full suite 147/147 (incl. auth, framework, constraints) | docker compose -p j3 run --build --rm test | 0 | Pass: 147 passed / 0 failed / 0 skipped | maker J3 | 11:51 | T1 |
+| J3 smoke | API_PORT=8081 docker compose -p j3 up --build -d --wait; GET :8081/health | 0 | Pass (200) | maker J3 | 11:51 | T1 |
