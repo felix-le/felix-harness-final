@@ -356,3 +356,20 @@ describe('argon2 native build (M15)', () => {
     expect(await argon2.verify(h, 'other')).toBe(false);
   });
 });
+
+describe('deeply nested JSON (B1)', () => {
+  it('deep nested JSON body returns 400 not 500', async () => {
+    const s = await startServer();
+    try {
+      for (const depth of [5000, 30000]) {
+        const r = await request(s.baseUrl, 'POST', '/api/auth/login', { body: '['.repeat(depth) + ']'.repeat(depth) });
+        expect(r.status).toBe(400);
+        expect(r.body?.error?.code).toBe('validation_error');
+      }
+      const h = await request(s.baseUrl, 'GET', '/api/health');
+      expect(h.status).toBe(200);
+    } finally {
+      await s.close();
+    }
+  });
+});
