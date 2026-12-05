@@ -49,13 +49,17 @@ export async function insertPricedOrder(
   );
 }
 
-// NO-OP hooks, filled by J23 (promo) and J24a (seats). They run in the caller's transaction, after the idempotency
-// lookup and the ticket type locks (C2 check order), and must stay in that position.
-export type HookCtx = { userId: string; eventId: string; lines: { ticket_type_id: string; quantity: number }[]; body: unknown };
+// Hooks run in the caller's transaction, at the C2 position (after idempotency and the ticket type locks). J24a fills reserveSeats.
+import { redeem, type Promo } from '../promo/redeem.js';
+export type HookCtx = {
+  userId: string; eventId: string; lines: { ticket_type_id: string; quantity: number }[]; body: unknown;
+  promo?: Promo | null; prices?: Map<string, number>;
+};
 
-/** J23: validate and redeem a promo code; returns a per-ticket-type discount per unit (cents). */
-export async function resolvePromo(_tx: Tx, _ctx: HookCtx): Promise<Map<string, number>> {
-  return new Map();
+/** J23: redeem the promo found before the locks (already_used, then exhausted, I33); returns the per-unit discount per ticket type (cents). */
+export async function resolvePromo(tx: Tx, ctx: HookCtx): Promise<Map<string, number>> {
+  if (!ctx.promo) return new Map();
+  return redeem(tx, ctx.promo, ctx.userId, ctx.eventId, ctx.lines.map((l) => ({ ticket_type_id: l.ticket_type_id, price: ctx.prices!.get(l.ticket_type_id)! })));
 }
 
 /** J24a: hold the seats of seated lines. */

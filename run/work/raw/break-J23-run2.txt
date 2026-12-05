@@ -1,0 +1,21 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' promo.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J23/run/breaker-tests
+
+ ✓ promo.test.ts (48 tests) 21959ms
+   ✓ J23 PATCH > parallel lower-cap PATCH vs new orders: redemptions never exceeds max_redemptions, no 5xx  309ms
+   ✓ J23 using a code > release on expiry (swept or not) and user can reuse; paid order never expires  4111ms
+   ✓ J23 using a code > expired-unswept: PATCH lowering to 1 not blocked by dead hold; list does not count it  4113ms
+   ✓ J23 using a code > expiry then pay of expired order is 409 and does not double-release  8837ms
+   ✓ J23 concurrency > 50 parallel orders (distinct users) on cap-N code: exactly N win, rest exhausted, no 5xx  507ms
+   ✓ J23 concurrency > cap-N with cancel churn: redemptions equals live rows and never exceeds N  511ms
+   ✓ J23 concurrency > crossed: two promos x two ticket types, opposite item order, no deadlock/5xx  564ms
+
+ Test Files  1 passed (1)
+      Tests  48 passed (48)
+   Start at  15:25:19
+   Duration  22.14s (transform 31ms, setup 0ms, collect 33ms, tests 21.96s, environment 0ms, prepare 23ms)
+

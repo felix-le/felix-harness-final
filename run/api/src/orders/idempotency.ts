@@ -9,10 +9,10 @@ export function parseKey(h: unknown): string {
   return h;
 }
 
-/** Body identity: event id + lines merged by ticket type and sorted. */
-export const hashOf = (eventId: string, merged: Map<string, number>) =>
+/** Body identity: event id + lines merged by ticket type and sorted + promo code (trimmed, upper-cased; none = absent). */
+export const hashOf = (eventId: string, merged: Map<string, number>, promo: string | null = null) =>
   createHash('sha256')
-    .update(JSON.stringify([eventId, [...merged.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1))]))
+    .update(JSON.stringify([eventId, [...merged.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)), ...(promo ? [promo] : [])]))
     .digest('hex');
 
 /** Serialise concurrent requests that share (user, scope, key) until commit. */

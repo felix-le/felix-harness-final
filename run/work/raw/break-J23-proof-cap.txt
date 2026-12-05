@@ -1,0 +1,173 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' promo.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J23/run/breaker-tests
+
+ ❯ promo.test.ts (48 tests | 8 failed) 17438ms
+   ✓ J23 create validation > 201 shape, upper-cased, defaults 67ms
+   ✓ J23 create validation > code length / charset bounds 51ms
+   ✓ J23 create validation > unique within event, case-insensitively; same code in another event ok 49ms
+   ✓ J23 create validation > parallel create of one code: exactly one 201, rest 409 taken 52ms
+   ✓ J23 create validation > discount bounds 51ms
+   ✓ J23 create validation > max_redemptions bounds 30ms
+   ✓ J23 create validation > ticket_type_ids: other event 400, unknown 400, empty = all, valid ok 58ms
+   ✓ J23 create validation > time window: ends_at must be after starts_at; bad timestamps 400 34ms
+   ✓ J23 create validation > unknown extra fields / bad body 30ms
+   ✓ J23 create validation > create on a cancelled event: 409 event_cancelled 34ms
+   ✓ J23 create validation > list: paginated, ordered by creation, redemptions field 34ms
+   ✓ J23 PATCH > editable fields only; others 400 48ms
+   ✓ J23 PATCH > ends_at before starts_at on PATCH is 400 32ms
+   ✓ J23 PATCH > max_redemptions_below_used; equal ok; unknown / foreign promo id 404 98ms
+   × J23 PATCH > parallel lower-cap PATCH vs new orders: redemptions never exceeds max_redemptions, no 5xx 275ms
+     → expected 20 to be less than or equal to 11
+   ✓ J23 PATCH > PATCH on a cancelled event: 409 event_cancelled 32ms
+   ✓ J23 using a code > invalid_promo_code: same status+message for 4 cases 79ms
+   ✓ J23 using a code > code matching ignores case; malformed / non-string promo_code 64ms
+   ✓ J23 using a code > applies to eligible tickets only; amounts math 48ms
+   ✓ J23 using a code > amount discount = min(value, price); percent 100 -> price 0 but fee keeps order non-free 54ms
+   ✓ J23 using a code > percent floor on odd prices; free order when total 0 55ms
+   ✓ J23 using a code > one redemption per order however many tickets; count visible 37ms
+   × J23 using a code > exhausted 409; already_used before exhausted; used by other user 46ms
+     → expected status 409, got 201: {"order":{"id":"ord_vm67gYqHOMdB5G7Brdgu5A","event_id":"evt_gLKNSr5vWCN0pjrMKuxAdg","user_id":"usr_BOGpL3IqfSUKYZ-aRNK1dg","status":"pending","subtotal_cents":1001,"discount_cents":100,"fees_cents":0,"tax_cents":0,"total_cents":901,"items":[{"ticket_type_id":"tt_Ultcbmo352zaLtsX40ziGA","quantity":1,
+   ✓ J23 using a code > already_used: pending, paid; paid-then-refunded still blocks; cancel releases 90ms
+   × J23 using a code > cancel releases then cap reusable; cancelling twice releases once 50ms
+     → expected status 409, got 201: {"order":{"id":"ord_iwgYhXoyNe4z48IZrDjCOA","event_id":"evt_YpsEXWLjE-WgiRHjuf819A","user_id":"usr_Fmt6-1FtkO5Khb4KmGmk-w","status":"pending","subtotal_cents":1001,"discount_cents":100,"fees_cents":0,"tax_cents":0,"total_cents":901,"items":[{"ticket_type_id":"tt_ZiylMOZjnqm4vsP_GHzftg","quantity":1,
+   ✓ J23 using a code > paid order cancel -> 409 and redemption stays 126ms
+   × J23 using a code > release on expiry (swept or not) and user can reuse; paid order never expires 44ms
+     → expected status 409, got 201: {"order":{"id":"ord_Z4wiZKVGAUfnY4DqeYXrmQ","event_id":"evt_eTOPUgBh_nmNrIA1nzP5tg","user_id":"usr_YAGilibFCqynSu_OpJ3Bxg","status":"pending","subtotal_cents":1001,"discount_cents":100,"fees_cents":0,"tax_cents":0,"total_cents":901,"items":[{"ticket_type_id":"tt_LNig3gkSe6vlqQ6-GfISKw","quantity":1,
+   ✓ J23 using a code > expired-unswept: PATCH lowering to 1 not blocked by dead hold; list does not count it  4102ms
+   ✓ J23 using a code > expiry then pay of expired order is 409 and does not double-release  8859ms
+   ✓ J23 using a code > event cancel releases pending order's redemption only; paid stays 195ms
+   ✓ J23 using a code > deactivate / window changes via PATCH take effect on next order 53ms
+   ✓ J23 using a code > sold_out with a code does not consume a redemption (nothing stored on failure) 111ms
+   ✓ J23 using a code > waitlist promotion never uses promo codes; fees never discounted 41ms
+   ✓ J23 idempotency with promo > replay returns original, no second redemption; replay wins over exhausted / deactivated state 167ms
+   ✓ J23 idempotency with promo > same key different code / code vs none / none vs code -> idempotency_conflict 56ms
+   ✓ J23 idempotency with promo > parallel replays of one key with a code: one redemption 119ms
+   × J23 concurrency > 50 parallel orders (distinct users) on cap-N code: exactly N win, rest exhausted, no 5xx 354ms
+     → expected 50 to be 7 // Object.is equality
+   ✓ J23 concurrency > same user, 30 parallel orders (distinct keys): exactly one redeems, others already_used 214ms
+   ✓ J23 concurrency > same user, mixed: promo orders and plain orders in parallel; promo at most once 153ms
+   × J23 concurrency > cap-N with cancel churn: redemptions equals live rows and never exceeds N 446ms
+     → expected 20 to be less than or equal to 4
+   × J23 concurrency > crossed: two promos x two ticket types, opposite item order, no deadlock/5xx 438ms
+     → expected 30 to be less than or equal to 10
+   ✓ J23 concurrency > PATCH deactivate racing orders: no 5xx; orders after deactivate response are all invalid 213ms
+   × J23 concurrency > global invariant: live redemptions == counter; counter <= cap 137ms
+     → expected '4' to be '0' // Object.is equality
+   ✓ J23 role matrix (promo routes) > create / list / patch on a team event: covered roles pass, uncovered 404, outsider 404, anon 401, never 403 27ms
+   ✓ J23 role matrix (promo routes) > event without a team: restricted staff covers it too 2ms
+   ✓ J23 role matrix (promo routes) > uncovered 404 body equals unknown-event 404 body; wrong org/event pairing 404; validation after visibility 5ms
+   ✓ J23 role matrix (promo routes) > buyers (non-members) cannot see promo data; promo code never in public event / ticket-type responses 2ms
+   ✓ J23 role matrix (promo routes) > tenant isolation: promo id of another org's event is 404 even for owner of both 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  promo.test.ts > J23 PATCH > parallel lower-cap PATCH vs new orders: redemptions never exceeds max_redemptions, no 5xx
+AssertionError: expected 20 to be less than or equal to 11
+ ❯ promo.test.ts:180:29
+    178|     expect(rs.filter((r) => r.status >= 500).length).toBe(0);
+    179|     const cur = (await getPromo(s, p.id));
+    180|     expect(cur.redemptions).toBeLessThanOrEqual(cur.max_redemptions);
+       |                             ^
+    181|     expect(sql(`SELECT redemptions=(SELECT count(*) FROM promo_redempt…
+    182|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  promo.test.ts > J23 using a code > exhausted 409; already_used before exhausted; used by other user
+Error: expected status 409, got 201: {"order":{"id":"ord_vm67gYqHOMdB5G7Brdgu5A","event_id":"evt_gLKNSr5vWCN0pjrMKuxAdg","user_id":"usr_BOGpL3IqfSUKYZ-aRNK1dg","status":"pending","subtotal_cents":1001,"discount_cents":100,"fees_cents":0,"tax_cents":0,"total_cents":901,"items":[{"ticket_type_id":"tt_Ultcbmo352zaLtsX40ziGA","quantity":1,
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ promo.test.ts:273:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  promo.test.ts > J23 using a code > cancel releases then cap reusable; cancelling twice releases once
+Error: expected status 409, got 201: {"order":{"id":"ord_iwgYhXoyNe4z48IZrDjCOA","event_id":"evt_YpsEXWLjE-WgiRHjuf819A","user_id":"usr_Fmt6-1FtkO5Khb4KmGmk-w","status":"pending","subtotal_cents":1001,"discount_cents":100,"fees_cents":0,"tax_cents":0,"total_cents":901,"items":[{"ticket_type_id":"tt_ZiylMOZjnqm4vsP_GHzftg","quantity":1,
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ promo.test.ts:306:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  promo.test.ts > J23 using a code > release on expiry (swept or not) and user can reuse; paid order never expires
+Error: expected status 409, got 201: {"order":{"id":"ord_Z4wiZKVGAUfnY4DqeYXrmQ","event_id":"evt_eTOPUgBh_nmNrIA1nzP5tg","user_id":"usr_YAGilibFCqynSu_OpJ3Bxg","status":"pending","subtotal_cents":1001,"discount_cents":100,"fees_cents":0,"tax_cents":0,"total_cents":901,"items":[{"ticket_type_id":"tt_LNig3gkSe6vlqQ6-GfISKw","quantity":1,
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ promo.test.ts:326:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  promo.test.ts > J23 concurrency > 50 parallel orders (distinct users) on cap-N code: exactly N win, rest exhausted, no 5xx
+AssertionError: expected 50 to be 7 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 7[39m
+[31m+ 50[39m
+
+ ❯ promo.test.ts:436:55
+    434|     const rs = await parallel(50, (i) => order(s, us[i].token, one(s),…
+    435|     expect(rs.filter((r) => r.status >= 500).length).toBe(0);
+    436|     expect(rs.filter((r) => r.status === 201).length).toBe(N);
+       |                                                       ^
+    437|     for (const r of rs.filter((r) => r.status !== 201)) expectError(r,…
+    438|     expect(sql(`SELECT redemptions FROM promo_codes WHERE id='${p.id}'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  promo.test.ts > J23 concurrency > cap-N with cancel churn: redemptions equals live rows and never exceeds N
+AssertionError: expected 20 to be less than or equal to 4
+ ❯ promo.test.ts:472:17
+    470|     expect(rs.filter((r) => r.status >= 500).length).toBe(0);
+    471|     const red = Number(sql(`SELECT redemptions FROM promo_codes WHERE …
+    472|     expect(red).toBeLessThanOrEqual(N);
+       |                 ^
+    473|     expect(String(red)).toBe(sql(`SELECT count(*) FROM promo_redemptio…
+    474|     expect(sql(`SELECT count(*) FROM (SELECT user_id FROM promo_redemp…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  promo.test.ts > J23 concurrency > crossed: two promos x two ticket types, opposite item order, no deadlock/5xx
+AssertionError: expected 30 to be less than or equal to 10
+ ❯ promo.test.ts:483:109
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  promo.test.ts > J23 concurrency > global invariant: live redemptions == counter; counter <= cap
+AssertionError: expected '4' to be '0' // Object.is equality
+
+Expected: [32m"0"[39m
+Received: [31m"4"[39m
+
+ ❯ promo.test.ts:496:121
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 40 passed (48)
+   Start at  15:25:59
+   Duration  17.61s (transform 32ms, setup 0ms, collect 33ms, tests 17.44s, environment 0ms, prepare 24ms)
+

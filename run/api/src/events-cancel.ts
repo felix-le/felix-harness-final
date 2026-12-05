@@ -5,6 +5,7 @@ import type { Tx } from './db.js';
 import { newId } from './ids.js';
 import { conflict, notFound } from './errors.js';
 import { leadScopeHookFilterSql } from './webhooks/outbox.js';
+import { lockPromos, releaseDead } from './promo/redeem.js';
 import { EVENT_COLS, EVT_ID_RE, toEvent } from './inventory.js';
 
 /** Random id of the form `<prefix>_<22 base64url chars>` generated in SQL (16 bytes from an md5 of a v4 uuid). */
@@ -17,6 +18,8 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
   if (ev.status === 'cancelled') throw conflict('Event is cancelled', 'event_cancelled');
 
   await tx.query(`SELECT id FROM ticket_types WHERE event_id = $1 ORDER BY id FOR UPDATE`, [eventId]);
+  const promoIds = (await tx.query(`SELECT id FROM promo_codes WHERE event_id = $1 ORDER BY id`, [eventId])).rows.map((r: any) => r.id as string);
+  await lockPromos(tx, promoIds); // ticket types -> promo rows -> orders (T2.4)
   await tx.query(`SELECT id FROM orders WHERE event_id = $1 ORDER BY id FOR UPDATE`, [eventId]);
 
   // Tickets to void, then void them.
@@ -50,6 +53,7 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
       WHERE event_id = $1 AND status IN ('pending', 'paid', 'partially_refunded')`,
     [eventId],
   );
+  await releaseDead(tx, promoIds); // pending orders became cancelled above; paid orders keep their redemption (D64)
   await tx.query(
     `INSERT INTO webhook_events (id, org_id, type, payload, created_at)
        SELECT x.whe_id, $1, 'order.refunded',

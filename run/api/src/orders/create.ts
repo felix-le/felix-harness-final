@@ -9,6 +9,7 @@ import { check } from '../validate.js';
 import { expireDue } from './expiry.js';
 import * as idem from './idempotency.js';
 import { ORDER_COLS, issueTickets, toOrder } from './tickets.js';
+import { findPromo, normalizeCode, recordRedemption } from '../promo/redeem.js';
 import { insertPricedOrder, priceLines, reserveSeats, resolvePromo } from './pricing.js';
 
 export const OrderBody = Type.Object({
@@ -16,13 +17,15 @@ export const OrderBody = Type.Object({
     Type.Object({ ticket_type_id: Type.String({ maxLength: 64 }), quantity: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }) }),
     { minItems: 1, maxItems: 100 },
   ),
+  promo_code: Type.Optional(Type.Unknown()),
 });
 
 export type CreateResult = { status: number; body: any };
 
 /**
  * Order create, inside the caller's transaction. Check order (CONTRACT, single source):
- * 404 event -> 400 (key, items, tt of another event, max_per_order) -> idempotency -> 409 sales_closed -> 409 sold_out.
+ * 404 event -> 400 (key, items, tt of another event, max_per_order, promo format) -> idempotency -> 400 invalid_promo_code -> 409 sales_closed
+ * -> 409 promo_code_already_used -> 409 promo_code_exhausted -> 409 sold_out (D72, D73).
  * Lock order (G1 C-4): event row FOR SHARE, idempotency advisory lock, ticket types FOR UPDATE ascending id.
  */
 export async function createOrder(tx: Tx, userId: string, eventId: string, keyHeader: unknown, rawBody: unknown): Promise<CreateResult> {
@@ -44,15 +47,19 @@ export async function createOrder(tx: Tx, userId: string, eventId: string, keyHe
   for (const r of pre.rows)
     if (merged.get(r.id)! > r.max_per_order) throw new AppError(400, 'max_per_order_exceeded', 'Quantity exceeds max_per_order');
 
-  const hash = idem.hashOf(eventId, merged);
+  const promoIn = normalizeCode(body.promo_code);
+  if (promoIn.bad) throw validation('promo_code must be a string');
+  const hash = idem.hashOf(eventId, merged, promoIn.code);
   await idem.lockKey(tx, userId, 'order', key);
   const prior = await idem.lookup(tx, userId, 'order', key, hash);
   if (prior === 'conflict') throw conflict('Idempotency-Key reused with a different request', 'idempotency_conflict');
   if (prior) return prior;
 
-  // Ticket types locked in ascending id; expire stale holds under the lock, then read the counts.
+  const promo = promoIn.code ? await findPromo(tx, eventId, promoIn.code, ids) : null;
+
+  // Ticket types locked in ascending id, then the promo row (T2.4); expire stale holds under the locks, then read the counts.
   await tx.query(`SELECT id FROM ticket_types WHERE id = ANY($1::text[]) ORDER BY id FOR UPDATE`, [ids]);
-  await expireDue(tx, ids);
+  await expireDue(tx, ids, promo ? [promo.id] : []);
   const { rows: tts } = await tx.query(
     `SELECT t.id, t.name, t.price_cents, t.fee_cents, t.quantity, t.sold_qty,
             ((t.sales_start IS NOT NULL AND clock_timestamp() < t.sales_start)
@@ -64,11 +71,13 @@ export async function createOrder(tx: Tx, userId: string, eventId: string, keyHe
     [ids, eventId, ev.starts_at],
   );
   if (tts.some((t: any) => t.closed)) throw conflict('Sales are closed', 'sales_closed');
-  for (const t of tts) if (merged.get(t.id)! > t.quantity - t.sold_qty - t.held) throw conflict('Not enough tickets left', 'sold_out');
-
-  // C2 hooks: promo (J23) and seats (J24a) run here, after idempotency and the ticket type locks; no-ops in J22.
-  const hookCtx = { userId, eventId, lines: [...merged].map(([ticket_type_id, quantity]) => ({ ticket_type_id, quantity })), body };
+  // C2 hooks: promo (J23) runs after sales_closed and before sold_out; seats (J24a) after it.
+  const hookCtx = {
+    userId, eventId, lines: [...merged].map(([ticket_type_id, quantity]) => ({ ticket_type_id, quantity })), body,
+    promo, prices: new Map<string, number>(tts.map((t: any) => [t.id as string, Number(t.price_cents)])),
+  };
   const discounts = await resolvePromo(tx, hookCtx);
+  for (const t of tts) if (merged.get(t.id)! > t.quantity - t.sold_qty - t.held) throw conflict('Not enough tickets left', 'sold_out');
   await reserveSeats(tx, hookCtx);
 
   const u = (await tx.query(`SELECT email, name FROM users WHERE id = $1`, [userId])).rows[0];
@@ -80,6 +89,7 @@ export async function createOrder(tx: Tx, userId: string, eventId: string, keyHe
   const orderId = newId('ord');
   const free = priced.total === 0;
   await insertPricedOrder(tx, { id: orderId, userId, eventId, orgId: ev.org_id, free, holdSeconds: config.orderHoldSeconds, source: 'purchase', priced });
+  if (promo) await recordRedemption(tx, promo.id, orderId, userId);
   const tickets = free ? await issueTickets(tx, orderId, eventId, u, lines) : [];
   const { rows } = await tx.query(`SELECT ${ORDER_COLS} FROM orders o WHERE o.id = $1`, [orderId]);
   const order = toOrder(rows[0], lines);

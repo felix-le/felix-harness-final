@@ -1,0 +1,1417 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J23/run/breaker-tests
+
+Error response from daemon: No such container: j17b-db-1
+ ❯ security/event-scope.test.ts (41 tests | 41 skipped) 207ms
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types valid: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types malformed: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types empty: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > PATCH ticket-types malformed: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > PATCH ticket-types real tt: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees ?q=: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees bad q: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees bad limit: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees.csv: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in valid code: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in empty body: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in bad type: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in NUL: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST import json (not multipart): uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST event cancel: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET orders by event: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart valid csv: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart no file: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart bad utf8: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover png: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover non-image: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover no file: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > oversize multipart (>1 MiB import, >5 MiB cover) to uncovered event is 404, not 413/400
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > no unauth/cross-org distinction either: non-member and covered-vs-uncovered all 404 on cancel
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > covered staff keep 403 on owner-only cancel (not 404) and lead of B also 403 on B
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > attendees / CSV for covered staff contain no rows of uncovered events; uncovered CSV has no body rows
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > attendee list ?q= of buyer's email on uncovered event does not leak
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > org orders list: M sees only A-subtree/none orders; L (lead of B) sees B; N (no team) sees all; owner all
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > owner cursor replayed by staff M / L never reveals other roles' rows; no 500
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > cursor tampering on org orders: 400 or filtered, never 500/leak
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > orders list ?event_id-style filters (if ignored or honoured) never expose B to M
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > by-event orders route does not exist or is filtered
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > staff M reading order of uncovered event by id: 404 identical to unknown order
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > pay/cancel by non-buyer: uncovered staff 404, covered staff 403, buyer ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > buyer access unaffected: own orders, tickets, event public, even if buyer is also uncovered staff
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > check-in: codes of uncovered event via covered event route -> 404; via uncovered route -> 404; covered ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > write attempts by uncovered staff leave no trace (ticket types, cover, import)
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > cover GET (public) unaffected by teams; covered PUT ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > team membership change takes effect immediately (no stale scope); removing last team gives all
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > SQL-ish ids and long ids in path stay 404 for staff in teams
+ ✓ security/events.test.ts (27 tests) 1870ms
+   ✓ injection in filters/params > list params (limit, cursor, sort, q, status, org)  300ms
+ ✓ security/team-events.test.ts (28 tests) 2048ms
+ ❯ pay.test.ts (18 tests | 9 failed) 2489ms
+   ✓ pay check order > 401, 404 missing/malformed, 404 before 400 215ms
+   ✓ pay check order > cross-tenant stranger 404 on pay/cancel/get 110ms
+   × pay check order > non-buyer owner/staff 403 (before 400 and 409), orders untouched 202ms
+     → spawnSync /bin/sh ENOENT
+   × pay check order > 400 invalid_card for bad cards, order stays pending, no ledger 178ms
+     → spawnSync /bin/sh ENOENT
+   ✓ pay check order > 400 beats 409: bad card on a cancelled order is 400; good card on cancelled is 409; declined on cancelled is 409 not 402 104ms
+   × pay check order > 402 declined: stays pending, no tickets, no ledger, retry with good card works 102ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > 200 shape, tickets, ledger, card not stored 84ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > parallel double-pay: exactly one 200, one ledger row, tickets once 95ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > pay vs cancel race: consistent end state 83ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > many orders on a scarce type paid in parallel never oversell 151ms
+     → spawnSync /bin/sh ENOENT
+   ✓ cancel > cancel pending: 200, releases inventory immediately, then 409 twice 132ms
+   ✓ cancel > parallel double cancel: one 200, rest 409 83ms
+   ✓ order reads > GET order shape; /me/orders scoped, paginated, oldest first; bad limit/cursor 400 292ms
+   × order reads > effective status in lists matches get 77ms
+     → expected [ 'card_last4', 'created_at', …(12) ] to deeply equal [ 'card_last4', 'created_at', …(8) ]
+   ✓ order reads > /me/tickets: by holder email, case-insensitive, scoped; paid only 134ms
+   ✓ order reads > org orders: staff/owner see, buyer non-member 404, scoped to org  445ms
+   × invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run 1ms
+     → spawnSync /bin/sh ENOENT
+   ✓ invariants (SQL) > I5 ledger append-only 1ms
+stdout | teams-race.test.ts > J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500
+R2 refund status tally {"201":33,"404":15}
+
+ ❯ events.test.ts (38 tests | 2 failed) 3041ms
+   × events create + shape > 201 draft, exact fields, defaults, seconds rule 183ms
+     → expected [ 'cover_url', 'created_at', …(13) ] to deeply equal [ 'cover_url', 'created_at', …(12) ]
+   ✓ events create + shape > validation 400 140ms
+   ✓ events create + shape > description 5000 emoji chars boundary (chars not bytes) 34ms
+   ✓ events create + shape > body status/org_id/id injection ignored 42ms
+   ✓ DST > America/New_York 2027-03-14T02:30 35ms
+   ✓ DST > America/New_York 2027-03-14T02:00 34ms
+   ✓ DST > America/New_York 2027-03-14T03:00 60ms
+   ✓ DST > America/New_York 2027-11-07T01:30 37ms
+   ✓ DST > America/New_York 2027-11-07T02:00 37ms
+   ✓ DST > Europe/London 2027-03-28T01:30 38ms
+   ✓ DST > Europe/London 2027-10-31T01:30 33ms
+   ✓ DST > Europe/Berlin 2027-03-28T02:30 43ms
+   ✓ DST > Europe/Berlin 2027-10-31T02:30 32ms
+   ✓ DST > Australia/Sydney 2027-10-03T02:30 27ms
+   ✓ DST > Australia/Sydney 2027-04-04T02:30 38ms
+   ✓ DST > Australia/Lord_Howe 2027-10-03T02:15 31ms
+   ✓ DST > Australia/Lord_Howe 2027-04-04T01:45 43ms
+   ✓ DST > Asia/Kolkata 2031-01-01T10:00 46ms
+   ✓ DST > UTC 2031-01-01T10:00 44ms
+   ✓ DST > Pacific/Auckland 2027-09-26T02:30 34ms
+   ✓ DST > America/Sao_Paulo 2031-01-01T10:00 30ms
+   ✓ DST > gap on ends_at_local too; PATCH into gap 400; PATCH tz re-validates stored local 59ms
+   ✓ events patch/publish/cancel > patch 200, recomputes utc, unknown fields ignored, empty body ok 53ms
+   ✓ events patch/publish/cancel > publish needs ticket types; idempotent 68ms
+   ✓ events patch/publish/cancel > parallel publish: all 200, no 5xx 66ms
+   × ticket types > 201 shape, defaults, remaining=quantity, sales nulls, offset normalised 43ms
+     → expected [ 'created_at', 'event_id', …(9) ] to deeply equal [ Array(10) ]
+   ✓ ticket types > boundaries ok 84ms
+   ✓ ticket types > invalid values 400 (integers only, overflow, floats, strings) 236ms
+   ✓ ticket types > patch: partial, quantity_below_sold n/a at 0 sold, validation, remaining tracks quantity 203ms
+   ✓ ticket types > tt of another event 404 on patch; get event lists tts 58ms
+   ✓ public events > lists only published, org filter, unknown slug empty, no auth needed, Authorization ignored 97ms
+   ✓ public events > public list pagination + 400s; cursor scope 235ms
+   ✓ public events > org list shows all statuses, with pagination 400 178ms
+   ✓ authz / tenancy / check order > 401 on all authed routes, before 404 64ms
+   ✓ authz / tenancy / check order > non-member / other-tenant 404 everywhere, even with invalid body 167ms
+   ✓ authz / tenancy / check order > staff: create/patch/publish/tt ok; staff can read 127ms
+   ✓ authz / tenancy / check order > removed staff loses access (404) 91ms
+   ✓ authz / tenancy / check order > sqli / odd ids in path never 5xx 168ms
+ ✓ security/teams-chain.test.ts (21 tests) 3246ms
+   ✓ J20 chain: lead webhooks > webhook created while lead, event then moved out: no job for the lead; moved back: job again; demoted lead's hook keeps existing but is mute  967ms
+   ✓ J20 chain: lead webhooks > refund by lead fires order.refunded only to hooks of leads of that event  306ms
+ ✓ security/teams.test.ts (18 tests) 1207ms
+ ❯ refunds.test.ts (17 tests | 13 failed) 4516ms
+   × refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff 347ms
+     → spawnSync /bin/sh ENOENT
+   × refund access and validation > 400 for bad key, bad ticket_ids; nothing changes 315ms
+     → spawnSync /bin/sh ENOENT
+   × refund access and validation > ticket of another order is 400 (even of the same org) and beats invalid_order_state 200ms
+     → spawnSync /bin/sh ENOENT
+   × refund behaviour > partial then full refund, amounts, statuses, ledger 136ms
+     → spawnSync /bin/sh ENOENT
+   × refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing 125ms
+     → spawnSync /bin/sh ENOENT
+   × refund behaviour > order state: pending / cancelled orders have no refundable ticket; free order refund writes 0 entry 91ms
+     → spawnSync /bin/sh ENOENT
+   ✓ refund behaviour > price copied at issue: refund uses ticket price even after ticket type price change 147ms
+   ✓ refund behaviour > buyer who is the owner can refund own order; ticket of a comp (no order) is 400 178ms
+   × refund idempotency > replay returns same status and body; no second refund 131ms
+     → spawnSync /bin/sh ENOENT
+   × refund idempotency > same key different body 409 idempotency_conflict, also across orders; other user may reuse key 267ms
+     → spawnSync /bin/sh ENOENT
+   ✓ refund idempotency > failed request keeps no key: 409/400 then same key succeeds  303ms
+   ✓ refund idempotency > replay still answers after order is fully refunded (stored response wins over invalid_order_state) 286ms
+   × refund idempotency > 20 parallel same-key requests: one refund, all answers identical 169ms
+     → spawnSync /bin/sh ENOENT
+   × refund idempotency > parallel same key, conflicting bodies: exactly one 201, rest 409 idempotency_conflict (or replay) 172ms
+     → spawnSync /bin/sh ENOENT
+   × refund races > 20 parallel refunds of the same single ticket: exactly one 201 233ms
+     → spawnSync /bin/sh ENOENT
+   × refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx 261ms
+     → spawnSync /bin/sh ENOENT
+   × refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact 1154ms
+     → spawnSync /bin/sh ENOENT
+stdout | teams-race.test.ts > J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200
+R4 outcomes (del/create/move) 409/201/200 204/404/404
+
+ ❯ import-cover.test.ts (17 tests | 2 failed) 3683ms
+   ✓ J10 CSV import > X56 exact 1,048,576-byte file passes; +1 -> 413 231ms
+   ✓ J10 CSV import > X56 chunked oversize / lying length -> 413, server survives 230ms
+   ✓ J10 CSV import > X57 1,000 rows ok vs 1,001 -> 413 (small bytes) 114ms
+   × J10 CSV import > X58 BOM+CRLF+quoted; partial errors rows from 1; comp tickets 69ms
+     → spawnSync /bin/sh ENOENT
+   ✓ J10 CSV import > header / UTF-8 / multipart errors -> 400 66ms
+   ✓ J10 CSV import > bad UTF-8 and missing file field -> 400 66ms
+   ✓ J10 CSV import > X59 malformed multipart -> 400 (import and cover), never 5xx 124ms
+   × J10 CSV import > sold_out -> 409 and nothing created 140ms
+     → spawnSync /bin/sh ENOENT
+   ✓ J10 CSV import > imports racing parallel orders never oversell 297ms
+   ✓ J10 CSV import > 20 parallel imports of 3 on 30 units: exactly 10 succeed 174ms
+   ✓ J10 CSV import > auth: 401, non-member 404, staff ok, cancelled event 409  500ms
+   ✓ J10 cover > exact 5 MiB PNG ok, +1 -> 413, get returns bytes with headers  354ms
+   ✓ J10 cover > chunked oversize cover -> 413 126ms
+   ✓ J10 cover > X60 magic bytes: jpeg by content, replace changes type; wrong types 400 unsupported_media_type 212ms
+   ✓ J10 cover > polyglot PNG (html appended) accepted, served as image/png only 137ms
+   ✓ J10 cover > GET 404 for no cover, draft, cancelled, unknown  367ms
+   ✓ J10 cover > auth: 401, cross-tenant/non-member 404, staff ok  473ms
+ ❯ orders.test.ts (27 tests | 3 failed) 5788ms
+   × order create contract > 201 shape, pending, hold expires_at 203ms
+     → expected [ 'card_last4', 'created_at', …(12) ] to deeply equal [ 'card_last4', 'created_at', …(8) ]
+   ✓ order create contract > free order is paid with tickets, email default, random codes, unit_price 0 69ms
+   ✓ order create contract > auth 401, unknown/draft event 404, bad key 400 180ms
+   ✓ order create contract > bad items 400 197ms
+   ✓ order create contract > 100 lines allowed (merged), quantity MAX_SAFE_INTEGER -> 400 max_per_order / 409 never 5xx 92ms
+   ✓ order create contract > tt of another event 400, ghost tt 400 (also with valid line) 126ms
+   ✓ order create contract > max_per_order summed over split lines; exactly max ok 89ms
+   ✓ order create contract > max_per_order 400 beats sold_out; 400 beats idempotency replay 53ms
+   ✓ order create contract > sold_out all-or-nothing across types; nothing held 85ms
+   ✓ order create contract > public remaining reflects hold 62ms
+   ✓ order create contract > sales window: before start / after end / event started -> 409 sales_closed 181ms
+   × order create contract > cancelled event 404 54ms
+     → spawnSync /bin/sh ENOENT
+   ✓ order create contract > big price total no overflow (1e8 cents x 1000) 62ms
+   ✓ order create contract > sold_out when tt quantity exhausted by many buyers; 3rd party buyer isolation 93ms
+   ✓ idempotency > replay identical (status+body), no new hold; split/reorder same identity 78ms
+   ✓ idempotency > same key different body 409; different event 409; key per user 256ms
+   ✓ idempotency > failed request does not consume key (sold_out then success after capacity; 400 then ok) 121ms
+   ✓ idempotency > replay of 201 after sold out still returns original 201 91ms
+   × idempotency > replay after event cancelled / sales closed: contract says 404 event first 143ms
+     → spawnSync /bin/sh ENOENT
+   ✓ idempotency > same key 30 parallel same body -> exactly one order 260ms
+   ✓ idempotency > same key 20 parallel DIFFERENT bodies -> one 201, rest 409 idempotency_conflict 91ms
+   ✓ idempotency > different users same key parallel -> each gets own order 170ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1419ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  942ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  528ms
+   ✓ oversell race > one user, same type, 40 parallel distinct keys on 10 units -> exactly 10 sold 141ms
+   ✓ invariants (db) > no tt oversold; every order item sum <= quantity 0ms
+stdout | security/webhook-lead.test.ts > J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?
+demoted-lead create [33m403[39m list [33m403[39m {"error":{"code":"forbidden","message":"Forbidden"}} hook whk_IoiAisKD0dgxKVmB0YyV-w
+
+ ✓ security/step7-sweep.test.ts (24 tests) 7063ms
+   ✓ step7 auth: every authenticated route > 401 for every route x bad credential  629ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: path params  1570ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: every body field x hostile value  3638ms
+ ❯ security/lead-money.test.ts (12 tests | 1 failed) 1289ms
+   ✓ J18 lead refunds: scope > lead of A: sibling / ancestor / no-team orders are 404 and untouched; same body as unknown order 22ms
+   ✓ J18 lead refunds: scope > lead of A refunds own event; member/staff-no-team... member 403; sibling lead 404 63ms
+   ✓ J18 lead refunds: scope > tickets of another event in a refund on a led event: 400, nothing refunded 36ms
+   ✓ J18 lead refunds: scope > cross-org: lead's token against another org refund route is 404 34ms
+   ✓ J18 lead refunds: scope > idempotency key reuse across leads does not replay another lead's refund or leak 24ms
+   ✓ J18 lead refunds: scope > mass assignment / type confusion / injection on refund body 125ms
+   × J18 lead ledger: scope > lead sees only own-event entries; summary equals items-derived totals; org owner sees all 12ms
+     → expected { gross_cents: 4000, …(4) } to deeply equal { gross_cents: 4000, …(2) }
+   ✓ J18 lead ledger: scope > cursor tampering / foreign cursor / limit abuse leak nothing 217ms
+   ✓ J18 lead ledger: scope > roles: member / staff 403, stranger 404, anon 401 27ms
+   ✓ J18 demoted lead > lead removed from last team: cached cursor, ledger and refund with old key fail 153ms
+   ✓ J18 demoted lead > lead moved off the event's team loses refunds; event moved away from lead's team loses ledger rows 100ms
+   ✓ J18 demoted lead > health 3ms
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 3786ms
+   ✓ webhook registry > create 201 with secret, list/delete/deliveries, fields exact  505ms
+   ✓ webhook registry > secrets differ per webhook  360ms
+   ✓ webhook registry > url validation: scheme, length, type, userinfo  667ms
+   ✓ webhook registry > staff 403 on every route; non-member 404 on every route  443ms
+   ✓ webhook registry > cross-tenant: webhook id of org A under org B is 404 for delete and deliveries; stays alive  326ms
+   ✓ SSRF guard at registration > blocked addresses and encodings are all 400 validation_error  432ms
+ ❯ security/event-scope-roles.test.ts (21 tests | 1 failed) 7541ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST x actors x events  331ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST (bad body) x actors x events 269ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH x actors x events  600ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH (bad body) x actors x events  412ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > attendees x actors x events 231ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > attendees?q x actors x events 222ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > attendees.csv x actors x events 106ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > import x actors x events 206ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > import (not multipart) x actors x events 237ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > cover PUT x actors x events  802ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > cover PUT (bad) x actors x events 274ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > check-in (bad body) x actors x events 145ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > check-in (unknown code) x actors x events  376ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > non-member and anonymous 88ms
+   ✓ J17b check-in with real codes > covering staff checks in, invisible gets 404 and ticket stays valid, code of another event is 404 110ms
+   ✓ J17b attendee list / CSV / orders rows are filtered > attendee list rows and ?q and csv show only covered events' tickets (via single event), invisible empty-200 is not allowed  594ms
+   ✓ J17b attendee list / CSV / orders rows are filtered > org orders list: exactly the covered events' orders, all pages, with cursor replay across callers  485ms
+   ✓ J17b staff order read, pay, cancel non-buyer > GET /api/orders/{id}: buyer 200, covering staff 200, invisible 404 == missing, nonmember 404 277ms
+   × J17b staff order read, pay, cancel non-buyer > pay / cancel by non-buyer: visible 403, invisible 404 (before 400 invalid_card), order untouched; buyer unaffected 127ms
+     → expected 'expired' to be 'pending' // Object.is equality
+   ✓ J17b event cancel is owner-only > visible non-owner 403, invisible 404 (identical to missing), owner 200  488ms
+   ✓ J17b rule 9: buyers and public unaffected by teams > buyer own orders/tickets and public routes work for team events 97ms
+ ❯ lead-money.test.ts (8 tests | 2 failed) 4949ms
+   ✓ J18 lead refunds x roles > refund matrix  1970ms
+   ✓ J18 lead refunds x roles > lead refund body is a refund + order; ledger entry written once 194ms
+   ✓ J18 lead refunds x roles > lead removed -> immediate refund loss; checked-in/other conflicts still apply  487ms
+   × J18 lead ledger > scoped entries + summary; owner full; roles 556ms
+     → expected { gross_cents: 6800, …(4) } to deeply equal { gross_cents: 6800, …(2) }
+   ✓ J18 lead ledger > cursor walk never leaks; replay across callers 400; summary stable over pages  748ms
+   × J18 lead ledger > lead removed -> ledger gone; lead re-added sees again; new team scope moves 248ms
+     → expected { gross_cents: +0, …(4) } to deeply equal { gross_cents: +0, …(2) }
+   ✓ J18 lead ledger > owner who is in a team keeps full ledger 150ms
+   ✓ J18 refund atomicity > parallel lead + owner refunds of the same ticket -> one success, ledger balanced  595ms
+ ✓ auth.test.ts (34 tests) 3531ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  632ms
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/orgs.test.ts (21 tests) 1111ms
+ ❯ security/refunds.test.ts (16 tests | 1 failed) 1088ms
+   ✓ refund authz > other org owner, buyer, anonymous: 404/404/401; staff 403; nothing changes 36ms
+   ✓ refund authz > unknown org/order and junk ids: 404, no leak 35ms
+   ✓ refund tampering > client amounts/status ignored; amount = sum of ticket prices 27ms
+   ✓ refund tampering > ticket ids from another order / other org: 400 and nothing voided 84ms
+   ✓ refund tampering > duplicate ticket ids in one request count once 37ms
+   ✓ refund tampering > type confusion on ticket_ids / headers 66ms
+   ✓ idempotency > same key: replay; different body: 409 idempotency_conflict 67ms
+   ✓ idempotency > key reused across orders / by another org owner never leaks or replays foreign result 86ms
+   ✓ race over-refund > 30 parallel refunds of one ticket, distinct keys: 1x201, rest 409; one ledger entry 98ms
+   ✓ race over-refund > overlapping ticket sets in parallel never exceed order total 94ms
+   ✓ race over-refund > same key in parallel: one refund only 53ms
+   × ledger > authz: owner 200; staff 403; other org 404; buyer 404; anon 401 13ms
+     → expected { gross_cents: +0, …(4) } to deeply equal { gross_cents: +0, …(2) }
+   ✓ ledger > items scoped to org; summary arithmetic consistent 79ms
+   ✓ ledger > cursor injection / forged / cross-org / limit abuse: 400, never 5xx 118ms
+   ✓ ledger > ledger is read-only; mass assignment rejected 18ms
+   ✓ ledger > free order refund: 0-amount entry, summary delta 0 81ms
+ ❯ event-cancel.test.ts (11 tests | 11 failed) 9169ms
+   × cancel access / state > 401, 404 non-member/unknown/malformed/wrong org, 403 staff (nothing changes), 200 owner, 409 second 373ms
+     → spawnSync /bin/sh ENOENT
+   × cascade > tickets void incl checked-in/comp; refunds, ledger, webhooks, orders, waitlist, sold_qty 448ms
+     → spawnSync /bin/sh ENOENT
+   × cascade > cancelled event: edits 409, public 404, order/waitlist/import/cover/check-in/refund rules 287ms
+     → spawnSync /bin/sh ENOENT
+   × cascade > pending order cancelled by cascade cannot be paid; no ledger; inventory freed 131ms
+     → spawnSync /bin/sh ENOENT
+   × cascade > sold_qty recomputed with comp imports and quantity_below_sold before cancel 175ms
+     → spawnSync /bin/sh ENOENT
+   × cascade > another event of the same org/buyer is untouched 313ms
+     → spawnSync /bin/sh ENOENT
+   × races > double cancel in parallel: one 200, rest 409; exactly one cascade 247ms
+     → spawnSync /bin/sh ENOENT
+   × races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold 1112ms
+     → spawnSync /bin/sh ENOENT
+   × races > cancel vs parallel refunds of the same tickets: no double refund 196ms
+     → spawnSync /bin/sh ENOENT
+   × races > cancel vs concurrent check-in: ticket ends void; checked-in response never leaves valid ticket 235ms
+     → spawnSync /bin/sh ENOENT
+   × large cascade > 500 paid orders cancel quickly, constant counts 5652ms
+     → spawnSync /bin/sh ENOENT
+ ✓ teams-race.test.ts (9 tests) 9052ms
+   ✓ J20 races: team features > R1 membership add vs access on scoped routes: only 200/404, end state exact  688ms
+   ✓ J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500  1614ms
+   ✓ J20 races: team features > R3 buyer order+pay during event move: unaffected (201 / 200)  311ms
+   ✓ J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200  1866ms
+   ✓ J20 races: team features > R5 reparent races: cycle -> one 200 one 400; depth overflow never > 5; no 5xx  663ms
+   ✓ J20 races: team features > R6 lead demotion vs ledger/refund/webhook create: 200|201 then definitively 403; no 5xx  910ms
+   ✓ J20 races: team features > R7 org member removal vs team add vs access: end state has no team rows for the removed user  548ms
+   ✓ J20 races: team features > R9 X74 parallel last-team removals by two leads: user keeps >= 1 team, only 204/403/404, no 5xx  1913ms
+   ✓ J20 races: team features > R8 mixed storm in one org (teams, members, moves, events): 0 x 5xx, no 503  538ms
+ ❯ attendees.test.ts (16 tests | 1 failed) 7254ms
+   ✓ attendees list > 200 {items,next_cursor}; owner and staff; all statuses; non-member 404; no token 401 217ms
+   ✓ attendees list > event of another org -> 404; list is scoped to that event only  700ms
+   × attendees list > attendee-visible 'code' field: spec/contract allow ticket shape (note only) 738ms
+     → expected [ 'checked_in_at', 'code', …(14) ] to deeply equal [ 'checked_in_at', 'code', …(10) ]
+   ✓ attendees list > ?q= case-insensitive substring of name or email  480ms
+   ✓ attendees list > ? q with %, _, \ matched literally  924ms
+   ✓ attendees list > q validation: 200 chars ok, 201 -> 400, repeated q -> 400, NUL -> 400 never 500 191ms
+   ✓ attendees list > order of checks: 404 before 400 on bad q; non-member + bad q -> 404 129ms
+   ✓ attendees list > pagination: limit, cursor walk covers all once; default 50, cap 100; bad limit/cursor 400  454ms
+   ✓ attendees list > cursor scope: from another event, another q, or tampered -> 400; q+cursor continues  376ms
+   ✓ attendees list > same-seq stability: new ticket during paging does not duplicate 175ms
+   ✓ CSV export > headers, columns, CRLF, rows, all statuses, checked_in_at ISO 136ms
+   ✓ CSV export > empty event -> header only; staff ok; non-member 404; 401; unknown event 404 94ms
+   ✓ CSV export > X61: neutralised after leading whitespace in every column  1914ms
+   ✓ CSV export > X61b: status/ticket_id/checked_in_at never prefixed; ISO timestamps and ids unchanged 238ms
+   ✓ CSV export > quotes, commas, newlines, unicode round-trip (modulo neutraliser)  380ms
+   ✓ CSV export > big name (200 chars) and many rows parse 108ms
+ ✓ security/checkin.test.ts (15 tests) 1644ms
+ ✓ teams.test.ts (19 tests) 10143ms
+   ✓ teams x actors > GET teams / GET members: every org member 200, non-member 404, anon 401  549ms
+   ✓ teams x actors > POST root: owner 201; staff S0, member, leads of any team 403; N 404; anon 401  442ms
+   ✓ teams x actors > POST child under A: owner/lead of A/lead of ancestor 201; member, S0, sibling lead, descendant lead 403; N 404  439ms
+   ✓ teams x actors > PATCH team: only owner 200; everybody else 403 (incl. lead of the team and of ancestor); N 404; A 401  531ms
+   ✓ teams x actors > DELETE team: only owner 204; others 403; N 404; A 401; children -> 409 team_not_empty; other-org 404  679ms
+   ✓ teams x actors > team delete removes memberships (observable via first-team rule)  739ms
+   ✓ team members x actors > add: owner any org member 201 (lead/member); non-org-member 404; bad body 400  1185ms
+   ✓ team members x actors > add: non-managers 403 (member, S0, sibling lead, descendant lead), N 404, anon 401 - even for unknown user_id  1266ms
+   ✓ team members x actors > add by lead: union rule D53  707ms
+   ✓ team members x actors > add: already_member 409 for any role combination, any actor with manage right  473ms
+   ✓ team members x actors > remove: owner anywhere; lead in subtree with other team 204; last team 403 (self too); non-member 404; outside 403  708ms
+   ✓ team members x actors > org-member removal drops team rows; staff removed from last team stays org member  515ms
+   ✓ team members x actors > owner demoted: loses owner team rights; staff promoted to owner gains them  531ms
+   ✓ constraints > depth 5 ok, 6 -> 400 team_too_deep; move subtree too deep 400; cycle 400 team_cycle (before depth)  353ms
+   ✓ constraints > pagination of teams and members lists  302ms
+   ✓ constraints > parallel moves never create a cycle or exceed depth 5  469ms
+ ✓ security/orders.test.ts (14 tests) 729ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 528ms
+ ❯ ledger.test.ts (10 tests | 5 failed) 2155ms
+   ✓ ledger access > 401, 403 staff, 404 stranger/unknown/malformed org, no cross-org data  382ms
+   ✓ ledger access > 400 on bad limit / cursor  327ms
+   × ledger content > empty ledger: zero summary, null cursor 79ms
+     → expected { gross_cents: +0, …(4) } to deeply equal { gross_cents: +0, …(2) }
+   × ledger content > entry shape, oldest first, summary balance = payments - refunds at every step 219ms
+     → expected { gross_cents: 1250, …(4) } to deeply equal { gross_cents: 1250, …(2) }
+   × ledger content > summary is for the whole ledger, not the page; cursor pagination is stable and complete 191ms
+     → expected { gross_cents: 700, …(4) } to deeply equal { gross_cents: 700, …(2) }
+   ✓ ledger content > cursor tampered, from another org, or from another list is 400  309ms
+   ✓ ledger content > ledger is isolated per org and per owner 173ms
+   × ledger content > balance holds after racing refunds on many orders; ledger refunded equals refunds table 284ms
+     → spawnSync /bin/sh ENOENT
+   × invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent 95ms
+     → spawnSync /bin/sh ENOENT
+   ✓ invariant queries (R103), whole database > I5 ledger append-only at DB level 93ms
+ ❯ security/webhook-delivery.test.ts (6 tests | 6 skipped) 80ms
+   ↓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail
+   ↓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested
+   ↓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive
+   ↓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive
+   ↓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null
+   ↓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request
+ ❯ security/step7-webhooks-real.test.ts (5 tests | 5 skipped) 159ms
+   ↓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s
+   ↓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops
+   ↓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once
+   ↓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id
+   ↓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing
+ ✓ security/pay.test.ts (16 tests) 905ms
+Error response from daemon: No such container: j13-db-1
+Error response from daemon: No such container: j13-db-1
+stderr | security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+NOT RUN: no docker/psql access
+
+ ❯ security/event-cancel.test.ts (8 tests | 1 failed) 724ms
+   ✓ event cancel authz > other org owner / non-member / buyer / anon / staff; nothing changes 47ms
+   ✓ event cancel authz > SQLi and long ids in path 27ms
+   ✓ event cancel authz > mass assignment / odd bodies are ignored 82ms
+   ✓ event cancel authz > second cancel 409; parallel cancels: exactly one 200 62ms
+   ✓ event cancel vs refunds / pay > refund after cancel is rejected; no second ledger refund 124ms
+   ✓ event cancel vs refunds / pay > pay / cancel of pending order after event cancel: 409, never double effects 171ms
+   ✓ event cancel vs refunds / pay > parallel pay + refund + cancel: ledger consistent, no 5xx 122ms
+   × event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids 43ms
+     → expected null not to be null
+ ✓ security/scaffold.test.ts (12 tests) 173ms
+ ❯ checkin.test.ts (13 tests | 4 failed) 2027ms
+   × check-in contract > 200 {ticket} checked_in with timestamp; staff and owner; second -> 409 148ms
+     → expected [ 'checked_in_at', 'code', …(14) ] to deeply equal [ 'checked_in_at', 'code', …(10) ]
+   ✓ check-in contract > paid ticket checks in; code case-sensitive; code with whitespace is unknown 103ms
+   ✓ check-in contract > auth: 401 no token, 404 non-member and attendee, unknown org/event/code 404 188ms
+   ✓ check-in contract > check order: 404 before 400 (bad body on unknown event), 400 on bad code shapes 136ms
+   ✓ check-in contract > SQL-ish / LIKE-ish code is just unknown 106ms
+   ✓ check-in contract > ticket of another event of same org -> 404; of other org -> 404 180ms
+   × check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9) 91ms
+     → spawnSync /bin/sh ENOENT
+   × check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in 155ms
+     → spawnSync /bin/sh ENOENT
+   × check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in 108ms
+     → spawnSync /bin/sh ENOENT
+   ✓ check-in race (X8) > 100 parallel check-ins of one code -> exactly 1 x 200, 99 x 409 already_checked_in 199ms
+   ✓ check-in race (X8) > parallel check-ins of different codes all succeed once each 258ms
+   ✓ check-in race (X8) > checked_in_at is not changed by later attempts; check-in of ticket does not leak codes in 409 129ms
+   ✓ check-in race (X8) > owner-removed staff cannot check in (404) 225ms
+ ✓ security/step7-role-matrix.test.ts (3 tests) 401ms
+ ✓ security/webhook-lead.test.ts (8 tests) 7963ms
+   ✓ J19 security: lead-owned webhooks > ownership: lead B cannot see/delete/list-deliveries of lead A hook; same 404 shape as missing; owner sees all  1040ms
+   ✓ J19 security: lead-owned webhooks > cross-org: other org owner/lead gets 404 on every webhook route; other org's id in own org 404  1462ms
+   ✓ J19 security: lead-owned webhooks > roles: staff (no team), member, non-member, anon cannot create/list/delete (403/404/401)  368ms
+   ✓ J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?  442ms
+   ✓ J19 security: lead-owned webhooks > mass assignment: created_by / owner / scope / org_id / id / secret ignored or 400; hook stays owned by caller  925ms
+   ✓ J19 security: lead-owned webhooks > fire-time filter: lead hook gets only led events (subtree yes; ancestor/sibling/no-team no); owner gets all  1874ms
+   ✓ J19 security: lead-owned webhooks > other event types (refund, check-in, cancel) respect the lead filter; demoted lead receives nothing, regains on re-add  1400ms
+   ✓ J19 security: lead-owned webhooks > SQLi / bad ids / type confusion on webhook routes  452ms
+ ✓ security/waitlist.test.ts (10 tests) 1303ms
+ ✓ teams-events.test.ts (5 tests) 3281ms
+   ✓ events x actors > GET / PATCH / publish exact status per actor x event; list filtered  1216ms
+   ✓ events x actors > create: team_id rules  500ms
+   ✓ events x actors > move team_id  523ms
+   ✓ events x actors > rule 3: last-team removal by owner restores full visibility; lead cannot  493ms
+   ✓ events x actors > concurrency: parallel event moves vs team delete: no orphan, team_not_empty  548ms
+ ✓ webhook-lead.test.ts (9 tests) 11700ms
+   ✓ J19 webhook routes x roles (addendum Leads) > owner all; lead own only; staff / member 403; non-member 404; anon 401  638ms
+   ✓ J19 webhook routes x roles (addendum Leads) > lead of org X is nobody in org Y; lead who loses last team becomes plain staff (403) and regains on re-add; keeps webhook rows  678ms
+   ✓ J19 fire-time filter, all event types > per team of the event: owner hook always; lead hook only for ancestors-or-self; all 5 types incl. cancel cascade  4493ms
+   ✓ J19 fire-time filter, all event types > subscription still respected: lead hook subscribed to event.cancelled only gets only that  748ms
+   ✓ J19 fire-time filter, all event types > owner webhook gets event.cancelled even for a team event; draft-only event cancel; lead of unrelated team gets none  571ms
+   ✓ J19 fire-time filter, all event types > decided at fire time: remove lead -> nothing; re-add -> again; member role -> nothing; org removal -> nothing  1841ms
+   ✓ J19 fire-time filter, all event types > event moved between teams and team re-parented changes who receives (fire time)  1803ms
+   ✓ J19 fire-time filter, all event types > ticket.checked_in / order.refunded refund by owner reaches lead of the event only  650ms
+ ✓ orgs.test.ts (14 tests) 3269ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  928ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  1173ms
+ ✓ security/upload.test.ts (21 tests) 16784ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15011ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  620ms
+ ✓ promo.test.ts (48 tests) 26403ms
+   ✓ J23 PATCH > max_redemptions_below_used; equal ok; unknown / foreign promo id 404  360ms
+   ✓ J23 PATCH > parallel lower-cap PATCH vs new orders: redemptions never exceeds max_redemptions, no 5xx  577ms
+   ✓ J23 using a code > invalid_promo_code: same status+message for 4 cases  363ms
+   ✓ J23 using a code > code matching ignores case; malformed / non-string promo_code  332ms
+   ✓ J23 using a code > percent floor on odd prices; free order when total 0  502ms
+   ✓ J23 using a code > already_used: pending, paid; paid-then-refunded still blocks; cancel releases  486ms
+   ✓ J23 using a code > cancel releases then cap reusable; cancelling twice releases once  448ms
+   ✓ J23 using a code > release on expiry (swept or not) and user can reuse; paid order never expires  4158ms
+   ✓ J23 using a code > expired-unswept: PATCH lowering to 1 not blocked by dead hold; list does not count it  4124ms
+   ✓ J23 using a code > expiry then pay of expired order is 409 and does not double-release  8840ms
+   ✓ J23 concurrency > 50 parallel orders (distinct users) on cap-N code: exactly N win, rest exhausted, no 5xx  489ms
+   ✓ J23 concurrency > cap-N with cancel churn: redemptions equals live rows and never exceeds N  525ms
+   ✓ J23 concurrency > crossed: two promos x two ticket types, opposite item order, no deadlock/5xx  560ms
+ ✓ expiry.test.ts (6 tests) 31426ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer  5267ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored  5249ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx  5198ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  5038ms
+   ✓ J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx  10600ms
+ ❯ framework.test.ts (17 tests | 1 failed) 44113ms
+   ✓ framework: routing, ids and enumeration (every spec) > unknown route without token → 404 in the CONTRACT error shape (no global auth) 20ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 40ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 25ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 22ms
+   ✓ framework: routing, ids and enumeration (every spec) > id above Node's header limit (~16 KB): 431 is information only; never 414 or 5xx 2ms
+   ✓ framework: routing, ids and enumeration (every spec) > enumeration: missing id → missingIdStatus, wrong-format id → malformedIdStatus (two separate CONTRACT values) 26ms
+   ✓ framework: routing, ids and enumeration (every spec) > id route, other CONTRACT methods (idRouteMethods): missing and wrong-format id → CONTRACT statuses, never 5xx 17ms
+   ✓ framework: input > NUL byte (\u0000) in a string field → 400, never 500 4ms
+   ✓ framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503) 215ms
+   ✓ framework: tokens (C1 token / roles) > token signed with a wrong secret → 401 3ms
+   ✓ framework: tokens (C1 token / roles) > alg:none token → 401 2ms
+   ✓ framework: non-JSON success routes > each nonJson route: right status, header present, body is not the JSON error shape 0ms
+   × framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable 8032ms
+     → expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  481ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5017ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30020ms
+   ✓ framework: body limit and stalled bodies > /health is 200 after the bad requests above 1ms
+ ✓ security/auth.test.ts (63 tests) 65633ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  430ms
+   ✓ limiter (X63-X66) > X63 case variants share the counter; other email unaffected  388ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62452ms
+stdout | waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero
+remaining reads=435 after-expiry=405 nonzero-while-waitlisted=0 []
+
+ ❯ waitlist.test.ts (18 tests | 6 failed) 117662ms
+   × waitlist join checks and FIFO releases > join check order: 401, 404 unknown/draft/foreign tt, not_sold_out, already_on_waitlist, sales_closed first 240ms
+     → spawnSync /bin/sh ENOENT
+   ✓ waitlist join checks and FIFO releases > FIFO: cancel promotes first, positions shift, leave/me/delete  313ms
+   × waitlist join checks and FIFO releases > release of 3 units with 1 waiter and 2 waiters: promotes exactly waiters, rest public 221ms
+     → spawnSync /bin/sh ENOENT
+   × waitlist join checks and FIFO releases > refund release promotes FIFO; free ticket promotion is paid with ticket 448ms
+     → spawnSync /bin/sh ENOENT
+   × waitlist join checks and FIFO releases > X62 import with non-empty waitlist -> 409 sold_out, 0 tickets 278ms
+     → spawnSync /bin/sh ENOENT
+   × waitlist join checks and FIFO releases > race: 50 join while one unit released; none lost, positions unique, I12 1894ms
+     → spawnSync /bin/sh ENOENT
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > stack has small hold 0ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+0ms: nobody but waiter gets the unit  5812ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+5ms: nobody but waiter gets the unit  5784ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+20ms: nobody but waiter gets the unit  5700ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+60ms: nobody but waiter gets the unit  5754ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+150ms: nobody but waiter gets the unit  5805ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+300ms: nobody but waiter gets the unit  6005ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+450ms: nobody but waiter gets the unit  6081ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+700ms: nobody but waiter gets the unit  6333ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero  16383ms
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > X67 expired hold + new buyer: 409 sold_out, waiter pending order (repeat 10) 40004ms
+     → Test timed out in 40000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > promoted order expires -> next in line promoted  10603ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/event-scope.test.ts [ security/event-scope.test.ts ]
+Error: Command failed: docker exec -i j17b-db-1 psql -U postgres -d app -qAt
+Error response from daemon: No such container: j17b-db-1
+
+ ❯ sql security/event-scope.test.ts:9:28
+
+ ❯ ev security/event-scope.test.ts:21:13
+ ❯ security/event-scope.test.ts:41:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/66]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts [ security/step7-webhooks-real.test.ts ]
+ FAIL  security/webhook-delivery.test.ts [ security/webhook-delivery.test.ts ]
+TypeError: fetch failed
+{
+  stack: 'AggregateError: \n' +
+    '    at internalConnectMultiple (node:net:1430:18)\n' +
+    '    at afterConnectMultiple (node:net:2099:7)',
+  errors: [
+    {
+      stack: 'Error: connect ECONNREFUSED ::1:9177\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED ::1:9177',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 9177,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    },
+    {
+      stack: 'Error: connect ECONNREFUSED 127.0.0.1:9177\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED 127.0.0.1:9177',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 9177,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    }
+  ],
+  code: 'ECONNREFUSED',
+  message: '',
+  constructor: 'Function<AggregateError>',
+  name: 'Caused by: AggregateError',
+  toString: 'Function<toString>',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errors: [ { stack: 'Error: connect ECONNREFUSED ::1:9177\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED ::1:9177', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '::1', port: 9177, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, { stack: 'Error: connect ECONNREFUSED 127.0.0.1:9177\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED 127.0.0.1:9177', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 9177, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } ], code: 'ECONNREFUSED' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/66]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 63 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  attendees.test.ts > attendees list > attendee-visible 'code' field: spec/contract allow ticket shape (note only)
+AssertionError: expected [ 'checked_in_at', 'code', …(14) ] to deeply equal [ 'checked_in_at', 'code', …(10) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "checked_in_at",[22m
+[2m    "code",[22m
+[2m    "created_at",[22m
+[2m    "event_id",[22m
+[31m+   "fee_cents",[39m
+[2m    "holder_email",[22m
+[2m    "holder_name",[22m
+[2m    "id",[22m
+[2m    "order_id",[22m
+[2m    "price_cents",[22m
+[31m+   "price_paid_cents",[39m
+[31m+   "refunded_cents",[39m
+[2m    "status",[22m
+[31m+   "tax_cents",[39m
+[2m    "ticket_type_id",[22m
+[2m    "ticket_type_name",[22m
+[2m  ][22m
+
+ ❯ attendees.test.ts:54:49
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/66]⎯
+
+ FAIL  checkin.test.ts > check-in contract > 200 {ticket} checked_in with timestamp; staff and owner; second -> 409
+AssertionError: expected [ 'checked_in_at', 'code', …(14) ] to deeply equal [ 'checked_in_at', 'code', …(10) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "checked_in_at",[22m
+[2m    "code",[22m
+[2m    "created_at",[22m
+[2m    "event_id",[22m
+[31m+   "fee_cents",[39m
+[2m    "holder_email",[22m
+[2m    "holder_name",[22m
+[2m    "id",[22m
+[2m    "order_id",[22m
+[2m    "price_cents",[22m
+[31m+   "price_paid_cents",[39m
+[31m+   "refunded_cents",[39m
+[2m    "status",[22m
+[31m+   "tax_cents",[39m
+[2m    "ticket_type_id",[22m
+[2m    "ticket_type_name",[22m
+[2m  ][22m
+
+ ❯ checkin.test.ts:50:47
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/66]⎯
+
+ FAIL  checkin.test.ts > check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9)
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql checkin.test.ts:5:28
+
+ ❯ checkin.test.ts:110:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/66]⎯
+
+ FAIL  checkin.test.ts > check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql checkin.test.ts:5:28
+
+ ❯ checkin.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/66]⎯
+
+ FAIL  checkin.test.ts > check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql checkin.test.ts:5:28
+
+ ❯ checkin.test.ts:133:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/66]⎯
+
+ FAIL  event-cancel.test.ts > cancel access / state > 401, 404 non-member/unknown/malformed/wrong org, 403 staff (nothing changes), 200 owner, 409 second
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ event-cancel.test.ts:53:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/66]⎯
+
+ FAIL  event-cancel.test.ts > cascade > tickets void incl checked-in/comp; refunds, ledger, webhooks, orders, waitlist, sold_qty
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ event-cancel.test.ts:86:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/66]⎯
+
+ FAIL  event-cancel.test.ts > cascade > cancelled event: edits 409, public 404, order/waitlist/import/cover/check-in/refund rules
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ event-cancel.test.ts:157:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/66]⎯
+
+ FAIL  event-cancel.test.ts > cascade > pending order cancelled by cascade cannot be paid; no ledger; inventory freed
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ event-cancel.test.ts:188:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/66]⎯
+
+ FAIL  event-cancel.test.ts > cascade > sold_qty recomputed with comp imports and quantity_below_sold before cancel
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ invariants event-cancel.test.ts:36:10
+ ❯ event-cancel.test.ts:200:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/66]⎯
+
+ FAIL  event-cancel.test.ts > cascade > another event of the same org/buyer is untouched
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ event-cancel.test.ts:214:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/66]⎯
+
+ FAIL  event-cancel.test.ts > races > double cancel in parallel: one 200, rest 409; exactly one cascade
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ event-cancel.test.ts:231:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/66]⎯
+
+ FAIL  event-cancel.test.ts > races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ invariants event-cancel.test.ts:36:10
+ ❯ event-cancel.test.ts:266:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/66]⎯
+
+ FAIL  event-cancel.test.ts > races > cancel vs parallel refunds of the same tickets: no double refund
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ event-cancel.test.ts:284:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/66]⎯
+
+ FAIL  event-cancel.test.ts > races > cancel vs concurrent check-in: ticket ends void; checked-in response never leaves valid ticket
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ invariants event-cancel.test.ts:36:10
+ ❯ event-cancel.test.ts:294:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/66]⎯
+
+ FAIL  event-cancel.test.ts > large cascade > 500 paid orders cancel quickly, constant counts
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql event-cancel.test.ts:6:28
+
+ ❯ n event-cancel.test.ts:7:33
+ ❯ event-cancel.test.ts:306:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/66]⎯
+
+ FAIL  events.test.ts > events create + shape > 201 draft, exact fields, defaults, seconds rule
+AssertionError: expected [ 'cover_url', 'created_at', …(13) ] to deeply equal [ 'cover_url', 'created_at', …(12) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -7,10 +7,11 @@[39m
+[2m    "id",[22m
+[2m    "org_id",[22m
+[2m    "starts_at",[22m
+[2m    "starts_at_local",[22m
+[2m    "status",[22m
+[31m+   "tax_rate_bps",[39m
+[2m    "team_id",[22m
+[2m    "timezone",[22m
+[2m    "title",[22m
+[2m    "updated_at",[22m
+[2m  ][22m
+
+ ❯ events.test.ts:22:35
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/66]⎯
+
+ FAIL  events.test.ts > ticket types > 201 shape, defaults, remaining=quantity, sales nulls, offset normalised
+AssertionError: expected [ 'created_at', 'event_id', …(9) ] to deeply equal [ Array(10) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,9 @@[39m
+[2m  [[22m
+[2m    "created_at",[22m
+[2m    "event_id",[22m
+[31m+   "fee_cents",[39m
+[2m    "id",[22m
+[2m    "max_per_order",[22m
+[2m    "name",[22m
+[2m    "price_cents",[22m
+[2m    "quantity",[22m
+
+ ❯ events.test.ts:115:35
+    113|     const r = await mkTt(o, e.id, u); expect(r.status).toBe(201);
+    114|     const t = r.body.ticket_type;
+    115|     expect(Object.keys(t).sort()).toEqual(["created_at","event_id","id…
+       |                                   ^
+    116|     expect(t.id).toMatch(/^tt_[A-Za-z0-9_-]{22}$/);
+    117|     expect(t.max_per_order).toBe(10); expect(t.remaining).toBe(10); ex…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/66]⎯
+
+ FAIL  framework.test.ts > framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable
+AssertionError: expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+
+[32m- Expected:[39m 
+/^HTTP\/1\.1 413/
+
+[31m+ Received:[39m 
+"HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+x-content-type-options: nosniff
+cache-control: no-store
+content-length: 65
+Date: Sat, 05 Dec 2026 20:27:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{\"error\":{\"code\":\"validation_error\",\"message\":\"Invalid request\"}}"
+
+ ❯ framework.test.ts:221:20
+    219|     const body = Buffer.alloc(BODY_LIMIT * 4, 65);
+    220|     const r = await raw(head(R.postRoute, `Content-Length: ${body.leng…
+    221|     expect(r.data).toMatch(/^HTTP\/1\.1 413/);
+       |                    ^
+    222|     expect(r.data.length).toBeGreaterThan(0); // readable response (er…
+    223|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/66]⎯
+
+ FAIL  import-cover.test.ts > J10 CSV import > X58 BOM+CRLF+quoted; partial errors rows from 1; comp tickets
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql import-cover.test.ts:6:28
+
+ ❯ import-cover.test.ts:88:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/66]⎯
+
+ FAIL  import-cover.test.ts > J10 CSV import > sold_out -> 409 and nothing created
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql import-cover.test.ts:6:28
+
+ ❯ attendeeCount import-cover.test.ts:44:48
+ ❯ import-cover.test.ts:125:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/66]⎯
+
+ FAIL  lead-money.test.ts > J18 lead ledger > scoped entries + summary; owner full; roles
+AssertionError: expected { gross_cents: 6800, …(4) } to deeply equal { gross_cents: 6800, …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[31m+   "fees_cents": 0,[39m
+[2m    "gross_cents": 6800,[22m
+[2m    "net_cents": 3600,[22m
+[2m    "refunded_cents": 3200,[22m
+[31m+   "tax_cents": 0,[39m
+[2m  }[22m
+
+ ❯ lead-money.test.ts:118:31
+    116|     const fullOrders = full.body.items.map((x: any) => x.order_id);
+    117|     for (const e of Object.values(evs)) expect(fullOrders).toContain(e…
+    118|     expect(full.body.summary).toEqual({ gross_cents: 1400 + 2000 + 600…
+       |                               ^
+    119|     const expectFor = async (u: U, evKeys: (keyof typeof evs)[]) => {
+    120|       const r = await w.ledger(u); expect(r.status, r.text).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/66]⎯
+
+ FAIL  lead-money.test.ts > J18 lead ledger > lead removed -> ledger gone; lead re-added sees again; new team scope moves
+AssertionError: expected { gross_cents: +0, …(4) } to deeply equal { gross_cents: +0, …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[31m+   "fees_cents": 0,[39m
+[2m    "gross_cents": 0,[22m
+[2m    "net_cents": 0,[22m
+[2m    "refunded_cents": 0,[22m
+[31m+   "tax_cents": 0,[39m
+[2m  }[22m
+
+ ❯ lead-money.test.ts:182:47
+    180|     expect((await api("PATCH", `/api/orgs/${w.org}/events/${e.e.id}`, …
+    181|     expect((await w.ledger(L2)).body.items.length).toBe(0);
+    182|     expect((await w.ledger(L2)).body.summary).toEqual({ gross_cents: 0…
+       |                                               ^
+    183|     expect((await w.refund(L2, e.orderId, [e.tickets[0]])).status).toB…
+    184|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/66]⎯
+
+ FAIL  ledger.test.ts > ledger content > empty ledger: zero summary, null cursor
+AssertionError: expected { gross_cents: +0, …(4) } to deeply equal { gross_cents: +0, …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[31m+   "fees_cents": 0,[39m
+[2m    "gross_cents": 0,[22m
+[2m    "net_cents": 0,[22m
+[2m    "refunded_cents": 0,[22m
+[31m+   "tax_cents": 0,[39m
+[2m  }[22m
+
+ ❯ ledger.test.ts:67:28
+     65|     expect(l.status).toBe(200);
+     66|     expect(l.body.items).toEqual([]); expect(l.body.next_cursor).toBeN…
+     67|     expect(l.body.summary).toEqual({ gross_cents: 0, refunded_cents: 0…
+       |                            ^
+     68|   });
+     69|   it("entry shape, oldest first, summary balance = payments - refunds …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/66]⎯
+
+ FAIL  ledger.test.ts > ledger content > entry shape, oldest first, summary balance = payments - refunds at every step
+AssertionError: expected { gross_cents: 1250, …(4) } to deeply equal { gross_cents: 1250, …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[31m+   "fees_cents": 0,[39m
+[2m    "gross_cents": 1250,[22m
+[2m    "net_cents": 1250,[22m
+[2m    "refunded_cents": 0,[22m
+[31m+   "tax_cents": 0,[39m
+[2m  }[22m
+
+ ❯ chk ledger.test.ts:74:30
+     72|     const chk = async (g: number, r: number) => {
+     73|       const l = await ledger(s);
+     74|       expect(l.body.summary).toEqual({ gross_cents: g, refunded_cents:…
+       |                              ^
+     75|       const pay = l.body.items.filter((i: any) => i.type === "payment"…
+     76|       const ref = l.body.items.filter((i: any) => i.type === "refund")…
+ ❯ ledger.test.ts:79:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/66]⎯
+
+ FAIL  ledger.test.ts > ledger content > summary is for the whole ledger, not the page; cursor pagination is stable and complete
+AssertionError: expected { gross_cents: 700, …(4) } to deeply equal { gross_cents: 700, …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[31m+   "fees_cents": 0,[39m
+[2m    "gross_cents": 700,[22m
+[2m    "net_cents": 700,[22m
+[2m    "refunded_cents": 0,[22m
+[31m+   "tax_cents": 0,[39m
+[2m  }[22m
+
+ ❯ ledger.test.ts:107:30
+    105|       const r: any = await ledger(s, `?limit=3${cur ? "&cursor=" + enc…
+    106|       expect(r.status).toBe(200);
+    107|       expect(r.body.summary).toEqual({ gross_cents: 700, refunded_cent…
+       |                              ^
+    108|       seen.push(...r.body.items.map((i: any) => i.id)); cur = r.body.n…
+    109|       expect(pages).toBeLessThan(10);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/66]⎯
+
+ FAIL  ledger.test.ts > ledger content > balance holds after racing refunds on many orders; ledger refunded equals refunds table
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql ledger.test.ts:9:28
+
+ ❯ cnt ledger.test.ts:10:35
+ ❯ ledger.test.ts:149:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/66]⎯
+
+ FAIL  ledger.test.ts > invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql ledger.test.ts:9:28
+
+ ❯ ledger.test.ts:159:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/66]⎯
+
+ FAIL  orders.test.ts > order create contract > 201 shape, pending, hold expires_at
+AssertionError: expected [ 'card_last4', 'created_at', …(12) ] to deeply equal [ 'card_last4', 'created_at', …(8) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "card_last4",[22m
+[2m    "created_at",[22m
+[31m+   "discount_cents",[39m
+[2m    "event_id",[22m
+[2m    "expires_at",[22m
+[31m+   "fees_cents",[39m
+[2m    "id",[22m
+[2m    "items",[22m
+[2m    "paid_at",[22m
+[2m    "status",[22m
+[31m+   "subtotal_cents",[39m
+[31m+   "tax_cents",[39m
+[2m    "total_cents",[22m
+[2m    "user_id",[22m
+[2m  ][22m
+
+ ❯ orders.test.ts:39:35
+     37|     const dt = Date.parse(o.expires_at) - Date.now();
+     38|     expect(dt).toBeGreaterThan(0); expect(dt).toBeLessThanOrEqual(601_…
+     39|     expect(Object.keys(o).sort()).toEqual(["card_last4","created_at","…
+       |                                   ^
+     40|   });
+     41|   it("free order is paid with tickets, email default, random codes, un…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/66]⎯
+
+ FAIL  orders.test.ts > order create contract > cancelled event 404
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql orders.test.ts:26:28
+
+ ❯ orders.test.ts:129:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/66]⎯
+
+ FAIL  orders.test.ts > idempotency > replay after event cancelled / sales closed: contract says 404 event first
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql orders.test.ts:26:28
+
+ ❯ orders.test.ts:188:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/66]⎯
+
+ FAIL  pay.test.ts > pay check order > non-buyer owner/staff 403 (before 400 and 409), orders untouched
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:59:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/66]⎯
+
+ FAIL  pay.test.ts > pay check order > 400 invalid_card for bad cards, order stays pending, no ledger
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:72:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/66]⎯
+
+ FAIL  pay.test.ts > pay check order > 402 declined: stays pending, no tickets, no ledger, retry with good card works
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:87:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/66]⎯
+
+ FAIL  pay.test.ts > pay success > 200 shape, tickets, ledger, card not stored
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:103:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/66]⎯
+
+ FAIL  pay.test.ts > pay success > parallel double-pay: exactly one 200, one ledger row, tickets once
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:118:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/66]⎯
+
+ FAIL  pay.test.ts > pay success > pay vs cancel race: consistent end state
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:131:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/66]⎯
+
+ FAIL  pay.test.ts > pay success > many orders on a scarce type paid in parallel never oversell
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:142:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/66]⎯
+
+ FAIL  pay.test.ts > order reads > effective status in lists matches get
+AssertionError: expected [ 'card_last4', 'created_at', …(12) ] to deeply equal [ 'card_last4', 'created_at', …(8) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "card_last4",[22m
+[2m    "created_at",[22m
+[31m+   "discount_cents",[39m
+[2m    "event_id",[22m
+[2m    "expires_at",[22m
+[31m+   "fees_cents",[39m
+[2m    "id",[22m
+[2m    "items",[22m
+[2m    "paid_at",[22m
+[2m    "status",[22m
+[31m+   "subtotal_cents",[39m
+[31m+   "tax_cents",[39m
+[2m    "total_cents",[22m
+[2m    "user_id",[22m
+[2m  ][22m
+
+ ❯ pay.test.ts:193:35
+    191|     const l = (await api("GET", `/api/me/orders`, undefined, { token: …
+    192|     expect(l.status).toBe("cancelled");
+    193|     expect(Object.keys(l).sort()).toEqual(["card_last4","created_at","…
+       |                                   ^
+    194|   });
+    195|   it("/me/tickets: by holder email, case-insensitive, scoped; paid onl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/66]⎯
+
+ FAIL  pay.test.ts > invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:225:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/66]⎯
+
+ FAIL  refunds.test.ts > refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:57:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/66]⎯
+
+ FAIL  refunds.test.ts > refund access and validation > 400 for bad key, bad ticket_ids; nothing changes
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:76:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/66]⎯
+
+ FAIL  refunds.test.ts > refund access and validation > ticket of another order is 400 (even of the same org) and beats invalid_order_state
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:87:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/66]⎯
+
+ FAIL  refunds.test.ts > refund behaviour > partial then full refund, amounts, statuses, ledger
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:95:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/66]⎯
+
+ FAIL  refunds.test.ts > refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ refunds.test.ts:125:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/66]⎯
+
+ FAIL  refunds.test.ts > refund behaviour > order state: pending / cancelled orders have no refundable ticket; free order refund writes 0 entry
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:143:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/66]⎯
+
+ FAIL  refunds.test.ts > refund idempotency > replay returns same status and body; no second refund
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:179:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/66]⎯
+
+ FAIL  refunds.test.ts > refund idempotency > same key different body 409 idempotency_conflict, also across orders; other user may reuse key
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:187:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/66]⎯
+
+ FAIL  refunds.test.ts > refund idempotency > 20 parallel same-key requests: one refund, all answers identical
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:214:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/66]⎯
+
+ FAIL  refunds.test.ts > refund idempotency > parallel same key, conflicting bodies: exactly one 201, rest 409 idempotency_conflict (or replay)
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:222:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/66]⎯
+
+ FAIL  refunds.test.ts > refund races > 20 parallel refunds of the same single ticket: exactly one 201
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:234:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/66]⎯
+
+ FAIL  refunds.test.ts > refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:249:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/66]⎯
+
+ FAIL  refunds.test.ts > refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql refunds.test.ts:9:28
+
+ ❯ cnt refunds.test.ts:37:35
+ ❯ refunds.test.ts:265:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/66]⎯
+
+ FAIL  waitlist.test.ts > waitlist join checks and FIFO releases > join check order: 401, 404 unknown/draft/foreign tt, not_sold_out, already_on_waitlist, sales_closed first
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql waitlist.test.ts:7:28
+
+ ❯ waitlist.test.ts:43:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/66]⎯
+
+ FAIL  waitlist.test.ts > waitlist join checks and FIFO releases > release of 3 units with 1 waiter and 2 waiters: promotes exactly waiters, rest public
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql waitlist.test.ts:7:28
+
+ ❯ waitlist.test.ts:83:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/66]⎯
+
+ FAIL  waitlist.test.ts > waitlist join checks and FIFO releases > refund release promotes FIFO; free ticket promotion is paid with ticket
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql waitlist.test.ts:7:28
+
+ ❯ waitlist.test.ts:106:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/66]⎯
+
+ FAIL  waitlist.test.ts > waitlist join checks and FIFO releases > X62 import with non-empty waitlist -> 409 sold_out, 0 tickets
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql waitlist.test.ts:7:28
+
+ ❯ waitlist.test.ts:113:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/66]⎯
+
+ FAIL  waitlist.test.ts > waitlist join checks and FIFO releases > race: 50 join while one unit released; none lost, positions unique, I12
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql waitlist.test.ts:7:28
+
+ ❯ waitlist.test.ts:138:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/66]⎯
+
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > X67 expired hold + new buyer: 409 sold_out, waiter pending order (repeat 10)
+Error: Test timed out in 40000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ waitlist.test.ts:190:3
+    188|     expect(bad, "non-zero public remaining while waitlist non-empty").…
+    189|   }, 30000);
+    190|   it("X67 expired hold + new buyer: 409 sold_out, waiter pending order…
+       |   ^
+    191|     for (let i = 0; i < 10; i++) {
+    192|       const s = await setup({ quantity: 1 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/66]⎯
+
+ FAIL  security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+AssertionError: expected null not to be null
+ ❯ security/event-cancel.test.ts:108:113
+    106| describe("event cancel webhook payloads (SQL)", () => {
+    107|   it("only own-org data, no ticket codes, no foreign ids", async () =>…
+    108|     if (sql("select 1") === null) { console.warn("NOT RUN: no docker/p…
+       |                                                                                                                 ^
+    109|     const { ev, tt } = await mkEvent(org, A.token); const { tickets } …
+    110|     const other = await mkEvent(org2, C.token); const ob = await buy(o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/66]⎯
+
+ FAIL  security/event-scope-roles.test.ts > J17b staff order read, pay, cancel non-buyer > pay / cancel by non-buyer: visible 403, invisible 404 (before 400 invalid_card), order untouched; buyer unaffected
+AssertionError: expected 'expired' to be 'pending' // Object.is equality
+
+Expected: [32m"pending"[39m
+Received: [31m"expired"[39m
+
+ ❯ security/event-scope-roles.test.ts:182:117
+    180|       }
+    181|       for (const t of [users.nonmember.token]) expect((await api("POST…
+    182|       const st = await api("GET", `/api/orders/${id}`, undefined, { to…
+       |                                                                                                                     ^
+    183|     }
+    184|     // buyer still pays (first two events) and cancels (the others)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/66]⎯
+
+ FAIL  security/lead-money.test.ts > J18 lead ledger: scope > lead sees only own-event entries; summary equals items-derived totals; org owner sees all
+AssertionError: expected { gross_cents: 4000, …(4) } to deeply equal { gross_cents: 4000, …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[31m+   "fees_cents": 0,[39m
+[2m    "gross_cents": 4000,[22m
+[2m    "net_cents": 0,[22m
+[2m    "refunded_cents": 4000,[22m
+[31m+   "tax_cents": 0,[39m
+[2m  }[22m
+
+ ❯ security/lead-money.test.ts:110:29
+    108|     const pay = la.body.items.filter((i: any) => i.type === "payment")…
+    109|     const ref = la.body.items.filter((i: any) => i.type === "refund").…
+    110|     expect(la.body.summary).toEqual({ gross_cents: pay, refunded_cents…
+       |                             ^
+    111|     expect(all.body.items.length).toBeGreaterThan(la.body.items.length…
+    112|     // ancestor lead sees A,B,P events but not no-team
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/66]⎯
+
+ FAIL  security/refunds.test.ts > ledger > authz: owner 200; staff 403; other org 404; buyer 404; anon 401
+AssertionError: expected { gross_cents: +0, …(4) } to deeply equal { gross_cents: +0, …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[31m+   "fees_cents": 0,[39m
+[2m    "gross_cents": 0,[22m
+[2m    "net_cents": 0,[22m
+[2m    "refunded_cents": 0,[22m
+[31m+   "tax_cents": 0,[39m
+[2m  }[22m
+
+ ❯ security/refunds.test.ts:141:104
+    139|     expect((await ledger(org.id, "")).status).toBe(401);
+    140|     expect((await ledger("org_AAAAAAAAAAAAAAAAAAAAAA")).status).toBe(4…
+    141|     const o = await ledger(org2.id, C.token); expect(o.body.items).toE…
+       |                                                                                                        ^
+    142|   });
+    143|   it("items scoped to org; summary arithmetic consistent", async () =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/66]⎯
+
+
+ Test Files  19 failed | 25 passed | 1 skipped (45)
+      Tests  63 failed | 731 passed | 65 skipped (859)
+   Start at  15:26:56
+   Duration  125.12s (transform 799ms, setup 0ms, collect 1.74s, tests 433.13s, environment 3ms, prepare 1.26s)
+

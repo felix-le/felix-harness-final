@@ -1,0 +1,99 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' promo.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J23/run/breaker-tests
+
+ ❯ promo.test.ts (48 tests | 3 failed) 21754ms
+   ✓ J23 create validation > 201 shape, upper-cased, defaults 63ms
+   ✓ J23 create validation > code length / charset bounds 53ms
+   ✓ J23 create validation > unique within event, case-insensitively; same code in another event ok 60ms
+   ✓ J23 create validation > parallel create of one code: exactly one 201, rest 409 taken 55ms
+   ✓ J23 create validation > discount bounds 51ms
+   ✓ J23 create validation > max_redemptions bounds 32ms
+   ✓ J23 create validation > ticket_type_ids: other event 400, unknown 400, empty = all, valid ok 63ms
+   ✓ J23 create validation > time window: ends_at must be after starts_at; bad timestamps 400 32ms
+   ✓ J23 create validation > unknown extra fields / bad body 31ms
+   ✓ J23 create validation > create on a cancelled event: 409 event_cancelled 38ms
+   ✓ J23 create validation > list: paginated, ordered by creation, redemptions field 39ms
+   ✓ J23 PATCH > editable fields only; others 400 49ms
+   ✓ J23 PATCH > ends_at before starts_at on PATCH is 400 29ms
+   ✓ J23 PATCH > max_redemptions_below_used; equal ok; unknown / foreign promo id 404 95ms
+   ✓ J23 PATCH > parallel lower-cap PATCH vs new orders: redemptions never exceeds max_redemptions, no 5xx  332ms
+   ✓ J23 PATCH > PATCH on a cancelled event: 409 event_cancelled 35ms
+   ✓ J23 using a code > invalid_promo_code: same status+message for 4 cases 79ms
+   ✓ J23 using a code > code matching ignores case; malformed / non-string promo_code 64ms
+   ✓ J23 using a code > applies to eligible tickets only; amounts math 43ms
+   ✓ J23 using a code > amount discount = min(value, price); percent 100 -> price 0 but fee keeps order non-free 52ms
+   ✓ J23 using a code > percent floor on odd prices; free order when total 0 56ms
+   ✓ J23 using a code > one redemption per order however many tickets; count visible 40ms
+   ✓ J23 using a code > exhausted 409; already_used before exhausted; used by other user 50ms
+   ✓ J23 using a code > already_used: pending, paid; paid-then-refunded still blocks; cancel releases 87ms
+   ✓ J23 using a code > cancel releases then cap reusable; cancelling twice releases once 190ms
+   ✓ J23 using a code > paid order cancel -> 409 and redemption stays 138ms
+   ✓ J23 using a code > release on expiry (swept or not) and user can reuse; paid order never expires  4122ms
+   ✓ J23 using a code > expired-unswept: PATCH lowering to 1 not blocked by dead hold; list does not count it  4115ms
+   ✓ J23 using a code > expiry then pay of expired order is 409 and does not double-release  8799ms
+   × J23 using a code > event cancel releases pending order's redemption only; paid stays 48ms
+     → Cannot read properties of undefined (reading 'id')
+   × J23 using a code > deactivate / window changes via PATCH take effect on next order 38ms
+     → Cannot read properties of undefined (reading 'id')
+   ✓ J23 using a code > sold_out with a code does not consume a redemption (nothing stored on failure) 111ms
+   ✓ J23 using a code > waitlist promotion never uses promo codes; fees never discounted 43ms
+   ✓ J23 idempotency with promo > replay returns original, no second redemption; replay wins over exhausted / deactivated state 175ms
+   ✓ J23 idempotency with promo > same key different code / code vs none / none vs code -> idempotency_conflict 58ms
+   ✓ J23 idempotency with promo > parallel replays of one key with a code: one redemption 124ms
+   ✓ J23 concurrency > 50 parallel orders (distinct users) on cap-N code: exactly N win, rest exhausted, no 5xx  513ms
+   ✓ J23 concurrency > same user, 30 parallel orders (distinct keys): exactly one redeems, others already_used 215ms
+   ✓ J23 concurrency > same user, mixed: promo orders and plain orders in parallel; promo at most once 174ms
+   ✓ J23 concurrency > cap-N with cancel churn: redemptions equals live rows and never exceeds N  534ms
+   × J23 concurrency > crossed: two promos x two ticket types, opposite item order, no deadlock/5xx 246ms
+     → Cannot read properties of undefined (reading 'id')
+   ✓ J23 concurrency > PATCH deactivate racing orders: no 5xx; orders after deactivate response are all invalid 254ms
+   ✓ J23 concurrency > global invariant: live redemptions == counter; counter <= cap 194ms
+   ✓ J23 role matrix (promo routes) > create / list / patch on a team event: covered roles pass, uncovered 404, outsider 404, anon 401, never 403 40ms
+   ✓ J23 role matrix (promo routes) > event without a team: restricted staff covers it too 3ms
+   ✓ J23 role matrix (promo routes) > uncovered 404 body equals unknown-event 404 body; wrong org/event pairing 404; validation after visibility 6ms
+   ✓ J23 role matrix (promo routes) > buyers (non-members) cannot see promo data; promo code never in public event / ticket-type responses 3ms
+   ✓ J23 role matrix (promo routes) > tenant isolation: promo id of another org's event is 404 even for owner of both 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  promo.test.ts > J23 using a code > event cancel releases pending order's redemption only; paid stays
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ promo.test.ts:363:43
+    361|     const pend = (await order(s, u.token, one(s), "EVC")).body.order; …
+    362|     const paid = (await order(s, v.token, one(s), "EVC")).body.order;
+    363|     await api("POST", `/api/orders/${paid.id}/pay`, { card_number: OK …
+       |                                           ^
+    364|     expect((await api("POST", `/api/orgs/${s.o.id}/events/${s.e.id}/ca…
+    365|     expect(sql(`SELECT redemptions FROM promo_codes WHERE id='${p.id}'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  promo.test.ts > J23 using a code > deactivate / window changes via PATCH take effect on next order
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ promo.test.ts:371:39
+    369|     const s = await setup(); const p = (await mkPromo(s, { code: "TOG"…
+    370|     const u = await reg();
+    371|     await api("PATCH", `${s.base}/${p.id}`, { active: false }, { token…
+       |                                       ^
+    372|     expectError(await order(s, u.token, one(s), "TOG"), 400, "invalid_…
+    373|     await api("PATCH", `${s.base}/${p.id}`, { active: true }, { token:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  promo.test.ts > J23 concurrency > crossed: two promos x two ticket types, opposite item order, no deadlock/5xx
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ promo.test.ts:483:100
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 45 passed (48)
+   Start at  15:24:28
+   Duration  21.93s (transform 34ms, setup 0ms, collect 36ms, tests 21.75s, environment 0ms, prepare 28ms)
+
