@@ -24,3 +24,6 @@ CSV: content-type, attachment, nosniff, header, CRLF, RFC 4180 round-trip (quote
 Q1 Attendee list items include ticket `code` (maker exposes). Spec says "tickets with holder and status"; the contract ticket shape includes `code`; neither forbids it, so not a defect. Risk: any staff can read every code (staff can check in anyone anyway). Webhooks strip code per contract. Judge may decide.
 Q2 Cancel, pay and refund routes do not exist in this worktree (J6 parallel): void/cancelled cases were driven by SQL; refund -> ticket_checked_in and cancel + parallel check-in (X31) are NOT RUN.
 Q3 CSV leading char ​ / BOM is not neutralised (not in contract list; Excel does not treat it as formula start). Not a failure.
+
+## Re-run 1 (2026-12-05 12:20)
+Target http://localhost:8083. F1 (check-in on cancelled event -> 409 ticket_void): FIXED. checkin.test.ts 13/13 pass, security/checkin.test.ts 15/15 pass, 0 skipped. Command: API_URL=http://localhost:8083 vitest run checkin (tier ran).
