@@ -4,14 +4,14 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J7-refunds-ledger, job/J10-import-cover |
-| Worktrees open | wt-J7, wt-J10 |
+| Branch | job/J7-refunds-ledger, job/J10-import-cover, job/J14-perf-indexes |
+| Worktrees open | wt-J7 (j7 :8081), wt-J10 (j10 :8082), wt-J14 (j14 :8083) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s1 |
 | Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J7 refunds ∥ J10 import-cover / 15 (T1) |
+| Job | PAUSED (account switch) — J7 refunds + J10 import-cover in breakers, J14 perf in maker |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
@@ -43,3 +43,12 @@ Update **Job, Gate, Branch, Last green commit, Next fixed time** on the base bra
 - 10:51 created work/INDEX.md (copied from work/templates/INDEX.md)
 - 10:51 created LICENSE at run/ root (copied from work/templates/LICENSE)
 - 10:51 created work/usage-log.md (calibration header + token-proxy row at run_start, tier hypothesis; U_base not given so implied % not given)
+
+## Pause 12:25 ET (human: switch Claude account)
+Merged to main: J1-J6, J9, J11, J12 (9/15). Last green commit: see table.
+Open jobs (unmerged, branches pushed):
+- J7 refunds-ledger (wt-J7, :8081): maker done 2ffd394; security PASS 16/16 (break-J7-security.md, uncommitted in wt); test-breaker was running → on resume re-run test-breaker J7 (guard proof required), then merge.
+- J10 import-cover (wt-J10, :8082): maker done 8f34443; security PASS 21/21 (break-J10-security.md, uncommitted in wt); test-breaker was running → on resume re-run test-breaker J10 (guard proof), then merge.
+- J14 perf-indexes (wt-J14, :8083): maker was running (uncommitted work may exist in wt-J14) → on resume check git status in wt-J14; restart the maker if incomplete.
+Next after these: J8 waitlist (needs J7) → J13 event cancel → J15 docs (work/jobs/15.md has the consult + layout items). Then step 7 full break (owners in the log: guard proofs J1-J3, X52/X54/X55 webhooks, stored CSV injection, cancel cases X17/X24/X25, events.test.ts flaky, kit BODY_LIMIT default).
+Resume: open a new session in run/ and type /resume-flow.
