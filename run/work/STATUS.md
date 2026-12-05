@@ -7,9 +7,9 @@
 | Branch | main (the running job's `job/J<n>-<slug>`, shown as `br` in the status line) |
 | Worktrees open | none (parked / running job worktrees) |
 | run_start | 10:50 ET (2026-12-05) |
-| Cards | — (C1 mode + others, set at G1) |
+| Cards | C1 roles, C2, C3, C4 (draft, G1 pending) |
 | Session | s1 |
-| Step | 1b+2 planner |
+| Step | 3 G1 architect (Muse + Gemini) |
 | Gate | — |
 | Job | — / — (tier T1 / T2 / T3) |
 | Timebox | —' / —' |

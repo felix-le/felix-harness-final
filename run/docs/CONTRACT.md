@@ -1,14 +1,144 @@
-# Contract
+# Contract (DRAFT for G1)
 
-Approved at G1 (and G2 for twist changes). Source of truth for maker and breaker tests.
+Approved at G1 (and G2 for twist changes). Source of truth for maker and breaker tests. The spec (`work/spec.md`) wins over everything here; line refs are spec lines.
 
-Error body for every error: `{ "error": "<CODE>", "message": "<text>" }` (flat — the spec's shape wins; if the spec states a nested shape, use that shape and record it here).
-Check order: 401 → 400 → 404 → 409 / 422.
+## 0. Global conventions
 
-## Endpoints
-| Method | Path | Auth | Request | Success | Errors (status → code) |
-|---|---|---|---|---|---|
+**Error body (every non-2xx):** `{"error":{"code":"<code>","message":"<text>"}}` (spec :48-52, nested shape; the harness template's flat shape is NOT used). Messages are fixed strings, never echo secrets or raw input.
 
-## Ambiguities resolved
-| Id | Question | Decision | Gate |
-|---|---|---|---|
+**Statuses and codes (exactly the spec list, :54-81).** Reachable codes only. Three safety-net codes exist outside the spec list and must be unreachable in tests: `500 internal`, `503 service_unavailable` (pool exhausted / lock timeout / DB down), and no other. Unknown route or wrong method -> `404 not_found`.
+
+**Check order (spec :67), final:** `401` -> `413` (body over limit, framework level) -> `404` -> `403` -> `400` -> `409` (-> `402` last, pay only).
+- 401: auth runs in a global `onRequest` hook for every route marked `auth` (before body read). Public routes ignore any `Authorization` header (A11).
+- 404: path resource missing, **or** not visible to caller (non-member of org, cross-tenant, draft/cancelled on public routes).
+- 403: member lacks the role (owner-only action as staff); buyer-only order action by an owner/staff of the order's org who is not the buyer.
+- 400: body / query / header validation. Body validation runs **inside the handler after 404 and 403**, never as a framework pre-validation. Malformed JSON, wrong Content-Type, wrong types, huge strings, NUL bytes all -> `400 validation_error` at that point (A3, A5).
+- 409: state conflicts (incl. `idempotency_conflict`, `sold_out`, `sales_closed`).
+- Oversize body: `413 payload_too_large`, but a missing token on an authed route is `401` first (auth hook is registered before the oversize hook).
+
+**IDs (R6, A1).** Opaque strings `<prefix>_<22 chars base64url>` from `crypto.randomBytes(16)`, prefixes `usr org evt tt ord tkt ref led whk dlv wl`. **Malformed id and missing id are the same status: `404 not_found`**, for any string up to 65,536 chars (spec :67 puts 404 before 400, and ids are opaque so no format can be "invalid"). Malformed ids never reach SQL. Path > Node header limit (~16 KB) -> Node answers 431 before the app (information, not a failure).
+
+**Pagination (R11-R13).** Every list: `?limit=` (integer string `1..`; default 50; `>100` -> 100; `<1`, non-integer, empty, repeated -> `400 validation_error`), `?cursor=` (opaque; HMAC-signed `{seq, scope}`; not issued by this server, tampered, or issued for another list/filter -> `400 validation_error`). Body `{"items":[...],"next_cursor":"..."|null}`, oldest first by `seq` (insert order). `next_cursor` is null when fewer than `limit+1` rows exist.
+
+**Time (R5).** Responses: UTC ISO 8601 with milliseconds and `Z` (`2027-03-14T14:00:00.000Z`). Money: integer cents, JSON numbers (never floats, max 2^53-1; DB `BIGINT`).
+
+**Auth.** `Authorization: Bearer <opaque token>`, 256-bit random, stored as SHA-256 in `sessions`, 24 h life, revoked on logout. Missing / malformed / unknown / expired / revoked -> `401 unauthenticated`.
+
+**Request bodies.** JSON (`application/json`) except the two multipart routes. Unknown body fields ignored, never stored. Max JSON body 128 KiB (`413 payload_too_large`). Upload routes have their own limits (see Cover, Import).
+
+**Response headers (all):** `X-Content-Type-Options: nosniff`; JSON responses `Cache-Control: no-store`.
+
+**Logging.** Never log bodies, `Authorization`, card numbers, secrets (pino redact list in config).
+
+## 1. Object shapes (fields exactly as listed)
+
+| Object | Fields |
+|---|---|
+| user | `id, email, name, created_at` |
+| org | `id, name, slug, created_at` (`GET /orgs` items add `role`) |
+| member item | `{user, role}` |
+| event | `id, org_id, title, description, timezone, starts_at_local, ends_at_local, starts_at, ends_at, status, cover_url (null|"/api/events/{id}/cover"), created_at, updated_at`; local times `YYYY-MM-DDTHH:mm` (`:ss` only if seconds != 0) |
+| ticket_type | `id, event_id, name, price_cents, quantity, max_per_order, sales_start, sales_end, remaining, created_at` (`sales_*` null when omitted) |
+| order | `id, event_id, user_id, status, total_cents, items:[{ticket_type_id, quantity, unit_price_cents}], expires_at, card_last4 (null|"4242"), created_at, paid_at (null|ts)`. `status` is the **effective** status (pending past `expires_at` reads as `expired`) |
+| ticket | `id, order_id (null for comp), event_id, ticket_type_id, ticket_type_name, holder_email, holder_name, code, status, price_cents, checked_in_at (null|ts), created_at` |
+| refund | `id, order_id, amount_cents, ticket_ids, created_at` |
+| ledger entry | `id, order_id, type, amount_cents, created_at` |
+| webhook | `id, url, events, created_at` (+ `secret` only in the 201 create response) |
+| delivery | `id, webhook_id, event_id, type, attempt, status_code (null|int), created_at` |
+
+## 2. Endpoints
+
+Legend: auth `-` public, `U` any user, `M` member, `O` owner, `S` owner or staff (a non-member is always 404). "404" lists the lookup that fails; 403 only where stated.
+
+### Auth, me
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| GET /api/health | - | - | 200 `{"status":"ok"}` | - |
+| POST /api/auth/register | - | `email` (<=254, valid), `password` (10..1024 chars), `name` (1..200) | 201 `{user, token}` | 400 validation_error; 409 email_taken (case-insensitive) |
+| POST /api/auth/login | - | `email`, `password` | 200 `{user, token}` | 400 validation_error; 401 unauthenticated (same message for unknown email and wrong password); 429 rate_limited (>10 failures for that lowercased email in 60 s, even with right password) |
+| POST /api/auth/logout | U | - | 204 | 401 |
+| GET /api/me | U | - | 200 `{user}` | 401 |
+
+### Orgs, members
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /api/orgs | U | `name` (1..200), `slug` (`^[a-z0-9-]{3,40}$`) | 201 `{org}`; creator = owner | 400; 409 slug_taken |
+| GET /api/orgs | U | - | 200 list of org+`role` (callers' memberships) | 400 (limit/cursor) |
+| GET /api/orgs/{orgId} | M | - | 200 `{org}` | 404 |
+| GET /api/orgs/{orgId}/members | M | - | 200 list `{user, role}` | 404; 400 |
+| POST /api/orgs/{orgId}/members | O | `email`, `role` (`owner`\|`staff`) | 201 `{user, role}` | 404 org / unknown user email; 403 staff; 400; 409 already_member |
+| PATCH /api/orgs/{orgId}/members/{userId} | O | `role` | 200 `{user, role}` | 404 org / target not member; 403; 400; 409 last_owner |
+| DELETE /api/orgs/{orgId}/members/{userId} | O | - | 204 (hard delete; an owner may remove self) | 404; 403; 409 last_owner |
+
+### Events, ticket types
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /api/orgs/{orgId}/events | S | `title` (1..200), `description` (0..5000, default ""), `timezone` (IANA), `starts_at_local`, `ends_at_local` (`YYYY-MM-DDTHH:mm[:ss]`, no offset) | 201 `{event}` status draft | 404; 403 n/a (staff allowed); 400 validation_error / invalid_local_time (DST gap) / ends<=starts |
+| GET /api/orgs/{orgId}/events | M | - | 200 list, all statuses | 404; 400 |
+| GET /api/orgs/{orgId}/events/{eventId} | M | - | 200 `{event, ticket_types}` | 404 |
+| PATCH /api/orgs/{orgId}/events/{eventId} | S | any create field | 200 `{event}` | 404; 400 (re-validated against stored other value and tz); 409 event_cancelled |
+| POST .../events/{eventId}/publish | S | - | 200 `{event}` (already published: 200, no change) | 404; 409 event_cancelled, no_ticket_types |
+| POST .../events/{eventId}/cancel | O | - | 200 `{event}` (cascade, see Event cancel) | 404; 403 staff; 409 event_cancelled |
+| POST .../events/{eventId}/ticket-types | S | `name` (1..200), `price_cents` 0..100000000, `quantity` 1..1000000, `max_per_order` 1..1000 (default 10), `sales_start?`, `sales_end?` (UTC ISO with Z or offset; stored UTC; start<end) | 201 `{ticket_type}` | 404; 400; 409 event_cancelled |
+| PATCH .../ticket-types/{ttId} | S | any create field | 200 `{ticket_type}` | 404; 400; 409 event_cancelled, quantity_below_sold |
+| GET /api/events | - | `?org=<slug>` | 200 list of published events (unknown slug -> empty list) | 400 (limit/cursor) |
+| GET /api/events/{eventId} | - | - | 200 `{event, ticket_types}` | 404 (draft, cancelled, unknown) |
+
+DST rules: gap -> 400 `invalid_local_time`; fold -> earlier occurrence. Sales close at `min(sales_end, starts_at)`; `starts_at` check is inclusive (`now >= starts_at` is closed).
+
+### Orders, payments
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /api/events/{eventId}/orders | U | header `Idempotency-Key` (1..255, 0x20-0x7E), `items:[{ticket_type_id, quantity (int>=1)}]` (1..100 lines) | 201 `{order, tickets}`; pending has `tickets: []`; free order is `paid` with tickets, `expires_at` set, no ledger | 404 event (draft/cancelled/unknown); 400 validation_error (bad key, bad items, tt not of this event), max_per_order_exceeded; 409 idempotency_conflict, sales_closed, sold_out |
+| POST /api/orders/{orderId}/pay | U (buyer) | `card_number` (string) | 200 `{order, tickets}` | 404 (not buyer and not org member); 403 (org owner/staff, not buyer); 400 invalid_card (anything but the 2 test cards); 409 invalid_order_state (not pending or past `expires_at`); 402 payment_declined (`4000000000000002`, order stays pending) |
+| POST /api/orders/{orderId}/cancel | U (buyer) | - | 200 `{order}` | 404; 403 as above; 409 invalid_order_state |
+| GET /api/orders/{orderId} | U | - | 200 `{order, tickets}` buyer or owner/staff of event's org | 404 |
+| GET /api/me/orders | U | - | 200 list of orders | 400 |
+| GET /api/me/tickets | U | - | 200 list of tickets with `lower(holder_email)=lower(caller email)`, all statuses | 400 |
+| GET /api/orgs/{orgId}/orders | S | - | 200 list of orders for org's events | 404; 400 |
+
+Check-order for create: 401 -> 404 event -> 400 (header, items, tt of other event, max_per_order) -> idempotency lookup (replay 201 original / 409 conflict) -> 409 sales_closed -> 409 sold_out. Idempotency: key unique per `(user, scope)`; body identity = event id + lines merged by ticket_type_id and sorted; a failed request (any non-201) stores nothing; replay returns the stored status+body; keys kept 24 h (cleanup at 48 h).
+
+### Refunds, ledger, waitlist
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /api/orgs/{orgId}/orders/{orderId}/refunds | O | header `Idempotency-Key`; `ticket_ids` (1..1000 distinct after dedupe) | 201 `{refund, order}` | 404 org / order not in org; 403 staff; 400 validation_error (bad key, empty), ticket not of this order (or unknown id); 409 idempotency_conflict, invalid_order_state, already_refunded, ticket_checked_in |
+| GET /api/orgs/{orgId}/ledger | O | - | 200 `{items, next_cursor, summary:{gross_cents, refunded_cents, net_cents}}` | 404; 403; 400 |
+| POST /api/events/{eventId}/ticket-types/{ttId}/waitlist | U | - | 201 `{position}` | 404 (event not published/unknown, tt not of event); 409 sales_closed (event started), not_sold_out, already_on_waitlist |
+| DELETE /api/events/{eventId}/ticket-types/{ttId}/waitlist | U | - | 204 | 404 (event/tt unknown or not on list) |
+| GET /api/events/{eventId}/ticket-types/{ttId}/waitlist/me | U | - | 200 `{position}` | 404 |
+
+Refund order of checks: ticket ids belong to the order (400) -> order status paid|partially_refunded (409 invalid_order_state) -> per ticket in request order: void -> 409 already_refunded, checked_in -> 409 ticket_checked_in. All-or-nothing. A refund of a free order writes a ledger `refund` entry of 0.
+
+### Check-in, attendees, CSV, cover
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /api/orgs/{orgId}/events/{eventId}/check-in | S | `code` (string 1..128) | 200 `{ticket}` | 404 org/event/unknown code/code of another event; 400; 409 already_checked_in, ticket_void |
+| GET .../events/{eventId}/attendees | S | `?q=` (<=200 chars) | 200 list of tickets (all statuses) | 404; 400 |
+| POST .../events/{eventId}/attendees/import | S | multipart `file` (<=1,048,576 bytes, <=1,000 data rows, UTF-8, header `email,name,ticket_type`) | 200 `{imported, errors:[{row, reason}]}` | 404; 400 (not multipart, no file, bad UTF-8, bad header); 413 payload_too_large; 409 sold_out (nothing created), event_cancelled |
+| GET .../events/{eventId}/attendees.csv | S | - | 200 `text/csv; charset=utf-8`, header `ticket_id,email,name,ticket_type,status,checked_in_at`, cells starting `= + - @ TAB CR` prefixed with `'`, RFC 4180 quoting | 404 |
+| PUT .../events/{eventId}/cover | S | multipart `file` (PNG/JPEG by magic bytes, <=5,242,880 bytes) | 200 `{cover_url}` | 404; 400 unsupported_media_type, validation_error (no file); 413 payload_too_large |
+| GET /api/events/{eventId}/cover | - | - | 200 image bytes, sniffed `Content-Type` (`image/png`\|`image/jpeg`), `nosniff`, `Content-Security-Policy: default-src 'none'` | 404 (unknown, draft, cancelled, no cover) |
+
+### Webhooks
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /api/orgs/{orgId}/webhooks | O | `url` (<=2048, http/https, no userinfo), `events` (1..5 of the 5 types, deduped) | 201 `{webhook, secret}` | 404; 403; 400 (scheme, blocked address unless host in `WEBHOOK_ALLOWED_HOSTS`, bad events) |
+| GET /api/orgs/{orgId}/webhooks | O | - | 200 list, no secrets | 404; 403; 400 |
+| DELETE /api/orgs/{orgId}/webhooks/{webhookId} | O | - | 204 (hard delete; pending deliveries dropped) | 404; 403 |
+| GET .../webhooks/{webhookId}/deliveries | O | - | 200 list of attempts, oldest first | 404; 403; 400 |
+
+Delivery: `POST` JSON `{"id","type","created_at","data"}`; headers `X-Gatehouse-Timestamp` (Unix s), `X-Gatehouse-Signature: sha256=<hex HMAC-SHA256(secret, ts + "." + raw_body)>`; `data` shapes: `order.paid` `{order, tickets}`; `order.refunded` `{order, refund}`; `ticket.checked_in` `{ticket}`; `waitlist.promoted` `{order}`; `event.cancelled` `{event}`; tickets in webhooks have `code` removed. 5 s timeout, no redirects followed, non-2xx/redirect/timeout = failure, 5 attempts, wait `BASE * 2^(attempt-1)` s after each failed attempt.
+
+### Event cancel cascade (one transaction)
+Event -> `cancelled`; every non-void ticket -> `void` (checked-in too, comp too); each order with `total_cents>0` and voided tickets: one `refund` row (reason `event_cancelled`) + one ledger `refund` entry = sum of voided ticket prices + order -> `refunded` + `order.refunded` outbox row; free paid orders: tickets void, order -> `refunded`, no ledger, no webhook; pending orders -> `cancelled`; waitlist entries of the event deleted; `sold_qty` recomputed; `event.cancelled` outbox row last.
+
+## 3. Ambiguities resolved
+See `work/plan.md` decision table (ids A1..A40, N1..N20) and `work/domain/contract-decisions.md` (D1..) for the chosen values, kept in sync at G1.
