@@ -19,3 +19,9 @@ Break: `run/api/src/inventory-stub.ts:6` onInventoryReleased body replaced by no
 
 ## Counts
 Real stack: functional 7/7 pass (:8081). Expiry stack: (a) 8/8, X67, expiry chain pass; (b) fails (F1). Test-bug fixes made during run: removed a wrong not_sold_out expectation; position uniqueness checked on final state.
+
+## Re-run 1 (ran, expiry stack :8084 ORDER_HOLD_SECONDS=2, project j8x, torn down)
+- F1 RESOLVED: test (b) passes (3 rounds, polled every ~5 ms across expiry, 0 reads with remaining>0 while waiter listed).
+- NEW check (sweeper only, no buyer activity): waiter had a pending-then-expired promoted order 2.5 s after the first hold's expiry with no other request. Sweeper promotes; not a defect. (The order already being expired at +2.5 s shows promotion happened within <=0.5 s.)
+- waitlist.test.ts: 27/28 pass, 0 skipped. Remaining failure: (a) offset +700 ms expects the waiter order "pending" but read "expired" (test took 4.3 s; promoted 2 s hold elapsed before the assertion). Judged a test timing artifact (late read after 30-buyer burst), not an app defect; not seen in the offsets <= 450 ms. Needs a test fix (assert status in pending|expired, or read earlier).
+- `git diff --exit-code run/api/` = 0.
