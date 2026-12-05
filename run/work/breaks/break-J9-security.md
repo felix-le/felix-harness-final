@@ -1,0 +1,4 @@
+# break-J9-security
+Verdict: PASS, no findings. 15 tests in breaker-tests/security/checkin.test.ts, 15 pass / 0 fail / 0 skipped (tier ran, API_URL=http://localhost:8083).
+Covered: check-in with code of other event / other org / unknown -> identical 404 body, ticket untouched; foreign-org owner 404 in all org/event combos; 200 wrong-code burst identical 404; malformed code types, NUL, 100k chars, SQLi, % _ wildcard variants -> 400/404, no leak; ?q= SQLi and LIKE wildcards literal, 201 chars -> 400; attendees/CSV 401 anon, 404 cross-org; CSV neutralisation for = + - @ TAB CR, leading space/NBSP, HYPERLINK, DDE, emails; newline/quote/comma names keep 6 columns (RFC 4180); Content-Disposition attachment, no CR/LF/path chars; 50-ticket export fast; /health 200.
+Not tested: attendee names via import path (import route out of scope here); filename is static.

@@ -1,0 +1,243 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J9/run/breaker-tests
+
+ ✓ security/scaffold.test.ts (12 tests) 426ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 673ms
+ ✓ security/orders.test.ts (14 tests) 811ms
+ ✓ security/orgs.test.ts (21 tests) 814ms
+ ✓ security/events.test.ts (27 tests) 1054ms
+ ✓ security/checkin.test.ts (15 tests) 1313ms
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 1877ms
+ ✓ events.test.ts (38 tests) 2037ms
+ ❯ checkin.test.ts (13 tests | 1 failed) 2586ms
+   ✓ check-in contract > 200 {ticket} checked_in with timestamp; staff and owner; second -> 409 232ms
+   ✓ check-in contract > paid ticket checks in; code case-sensitive; code with whitespace is unknown 180ms
+   ✓ check-in contract > auth: 401 no token, 404 non-member and attendee, unknown org/event/code 404 162ms
+   ✓ check-in contract > check order: 404 before 400 (bad body on unknown event), 400 on bad code shapes 167ms
+   ✓ check-in contract > SQL-ish / LIKE-ish code is just unknown 109ms
+   ✓ check-in contract > ticket of another event of same org -> 404; of other org -> 404 146ms
+   ✓ check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9) 197ms
+   × check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in 260ms
+     → expected error code "ticket_void", got "event_cancelled"
+   ✓ check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in 249ms
+   ✓ check-in race (X8) > 100 parallel check-ins of one code -> exactly 1 x 200, 99 x 409 already_checked_in 181ms
+   ✓ check-in race (X8) > parallel check-ins of different codes all succeed once each 257ms
+   ✓ check-in race (X8) > checked_in_at is not changed by later attempts; check-in of ticket does not leak codes in 409 208ms
+   ✓ check-in race (X8) > owner-removed staff cannot check in (404) 237ms
+ ✓ auth.test.ts (34 tests) 4187ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  1297ms
+   ✓ login limit (spec :145) > 429 replies are not counted: further attempts stay 429 and 400-validation not limited  622ms
+ ❯ orders.test.ts (27 tests | 2 failed) 4229ms
+   ✓ order create contract > 201 shape, pending, hold expires_at 63ms
+   ✓ order create contract > free order is paid with tickets, email default, random codes, unit_price 0 117ms
+   ✓ order create contract > auth 401, unknown/draft event 404, bad key 400 189ms
+   ✓ order create contract > bad items 400 107ms
+   ✓ order create contract > 100 lines allowed (merged), quantity MAX_SAFE_INTEGER -> 400 max_per_order / 409 never 5xx 60ms
+   ✓ order create contract > tt of another event 400, ghost tt 400 (also with valid line) 94ms
+   ✓ order create contract > max_per_order summed over split lines; exactly max ok 65ms
+   ✓ order create contract > max_per_order 400 beats sold_out; 400 beats idempotency replay 47ms
+   ✓ order create contract > sold_out all-or-nothing across types; nothing held 64ms
+   ✓ order create contract > public remaining reflects hold 46ms
+   ✓ order create contract > sales window: before start / after end / event started -> 409 sales_closed 121ms
+   × order create contract > cancelled event 404 35ms
+     → spawnSync /bin/sh ENOENT
+   ✓ order create contract > big price total no overflow (1e8 cents x 1000) 51ms
+   ✓ order create contract > sold_out when tt quantity exhausted by many buyers; 3rd party buyer isolation 103ms
+   ✓ idempotency > replay identical (status+body), no new hold; split/reorder same identity 49ms
+   ✓ idempotency > same key different body 409; different event 409; key per user 114ms
+   ✓ idempotency > failed request does not consume key (sold_out then success after capacity; 400 then ok) 49ms
+   ✓ idempotency > replay of 201 after sold out still returns original 201 34ms
+   × idempotency > replay after event cancelled / sales closed: contract says 404 event first 35ms
+     → spawnSync /bin/sh ENOENT
+   ✓ idempotency > same key 30 parallel same body -> exactly one order 157ms
+   ✓ idempotency > same key 20 parallel DIFFERENT bodies -> one 201, rest 409 idempotency_conflict 49ms
+   ✓ idempotency > different users same key parallel -> each gets own order 100ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1112ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  855ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  438ms
+   ✓ oversell race > one user, same type, 40 parallel distinct keys on 10 units -> exactly 10 sold 72ms
+   ✓ invariants (db) > no tt oversold; every order item sum <= quantity 0ms
+ ✓ orgs.test.ts (14 tests) 4329ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  1098ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  2267ms
+ ✓ attendees.test.ts (16 tests) 5039ms
+   ✓ attendees list > ? q with %, _, \ matched literally  314ms
+   ✓ attendees list > pagination: limit, cursor walk covers all once; default 50, cap 100; bad limit/cursor 400  321ms
+   ✓ attendees list > cursor scope: from another event, another q, or tampered -> 400; q+cursor continues  631ms
+   ✓ attendees list > same-seq stability: new ticket during paging does not duplicate  506ms
+   ✓ CSV export > X61: neutralised after leading whitespace in every column  1447ms
+ ❯ expiry.test.ts (5 tests | 4 failed) 4941ms
+   × hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold 2ms
+     → run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+   × hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer 1335ms
+     → expected 409 to be 201 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored 1283ms
+     → expected +0 to be 3 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx 1295ms
+     → expected +0 to be 5 // Object.is equality
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  1025ms
+ ❯ framework.test.ts (17 tests | 1 failed) 43873ms
+   ✓ framework: routing, ids and enumeration (every spec) > unknown route without token → 404 in the CONTRACT error shape (no global auth) 23ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 76ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 25ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 29ms
+   ✓ framework: routing, ids and enumeration (every spec) > id above Node's header limit (~16 KB): 431 is information only; never 414 or 5xx 3ms
+   ✓ framework: routing, ids and enumeration (every spec) > enumeration: missing id → missingIdStatus, wrong-format id → malformedIdStatus (two separate CONTRACT values) 30ms
+   ✓ framework: routing, ids and enumeration (every spec) > id route, other CONTRACT methods (idRouteMethods): missing and wrong-format id → CONTRACT statuses, never 5xx 34ms
+   ✓ framework: input > NUL byte (\u0000) in a string field → 400, never 500 2ms
+   ✓ framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503) 127ms
+   ✓ framework: tokens (C1 token / roles) > token signed with a wrong secret → 401 3ms
+   ✓ framework: tokens (C1 token / roles) > alg:none token → 401 3ms
+   ✓ framework: non-JSON success routes > each nonJson route: right status, header present, body is not the JSON error shape 0ms
+   × framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable 8027ms
+     → expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  368ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5020ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30027ms
+   ✓ framework: body limit and stalled bodies > /health is 200 after the bad requests above 1ms
+ ✓ security/auth.test.ts (63 tests) 66650ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  458ms
+   ✓ limiter (X63-X66) > X63 case variants share the counter; other email unaffected  834ms
+   ✓ limiter (X63-X66) > X63b whitespace/padded variants cannot dodge limiter  670ms
+   ✓ limiter (X63-X66) > X64 30 parallel wrong: 10x401 + 20x429; 20 parallel correct all 200  310ms
+   ✓ limiter (X63-X66) > X66 unknown email x11  396ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62173ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  checkin.test.ts > check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in
+Error: expected error code "ticket_void", got "event_cancelled"
+ ❯ expectError helpers.ts:63:11
+     61|   }
+     62|   if (code !== undefined && c !== code) {
+     63|     throw new Error(`expected error code "${code}", got "${c}"`);
+       |           ^
+     64|   }
+     65| }
+ ❯ checkin.test.ts:117:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold
+AssertionError: run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+ ❯ expiry.test.ts:22:83
+     20| describe("hold expiry (ORDER_HOLD_SECONDS small)", () => {
+     21|   it("stack has small hold", async () => {
+     22|     expect(HOLD, "run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the targ…
+       |                                                                                   ^
+     23|     const s = await setup({ name: "A", price_cents: 10, quantity: 1 });
+     24|     const r = await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer
+AssertionError: expected 409 to be 201 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 409[39m
+
+ ❯ expiry.test.ts:36:23
+     34|     await sleep(HOLD * 1000 + 1200);
+     35|     const r2 = await order(s.e.id, u2.token, [{ ticket_type_id: s.t.id…
+     36|     expect(r2.status).toBe(201);
+       |                       ^
+     37|   });
+     38|   it("after expiry public remaining restored", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored
+AssertionError: expected +0 to be 3 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:45:34
+     43|     const r = await api("GET", `/api/events/${s.e.id}`);
+     44|     const tt = (r.body.ticket_types ?? []).find((t: any) => t.id === s…
+     45|     if (tt) expect(tt.remaining).toBe(3);
+       |                                  ^
+     46|     void get;
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx
+AssertionError: expected +0 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:57:55
+     55|     const w2 = await wave();
+     56|     expect(w2.filter((r) => r.status >= 500).length).toBe(0);
+     57|     expect(w2.filter((r) => r.status === 201).length).toBe(5);
+       |                                                       ^
+     58|   });
+     59|   it("replay of an expired order returns original body (contract: repl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  framework.test.ts > framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable
+AssertionError: expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+
+[32m- Expected:[39m 
+/^HTTP\/1\.1 413/
+
+[31m+ Received:[39m 
+"HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+x-content-type-options: nosniff
+cache-control: no-store
+content-length: 65
+Date: Sat, 05 Dec 2026 17:17:22 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{\"error\":{\"code\":\"validation_error\",\"message\":\"Invalid request\"}}"
+
+ ❯ framework.test.ts:221:20
+    219|     const body = Buffer.alloc(BODY_LIMIT * 4, 65);
+    220|     const r = await raw(head(R.postRoute, `Content-Length: ${body.leng…
+    221|     expect(r.data).toMatch(/^HTTP\/1\.1 413/);
+       |                    ^
+    222|     expect(r.data.length).toBeGreaterThan(0); // readable response (er…
+    223|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  orders.test.ts > order create contract > cancelled event 404
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql orders.test.ts:26:28
+
+ ❯ orders.test.ts:129:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  orders.test.ts > idempotency > replay after event cancelled / sales closed: contract says 404 event first
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql orders.test.ts:26:28
+
+ ❯ orders.test.ts:188:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  4 failed | 12 passed (16)
+      Tests  8 failed | 390 passed | 3 skipped (401)
+   Start at  12:17:22
+   Duration  66.88s (transform 466ms, setup 0ms, collect 946ms, tests 144.84s, environment 1ms, prepare 620ms)
+

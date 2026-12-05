@@ -74,19 +74,20 @@ export const PROFILE: ApiProfile | null = {
     return r.body.token;
   },
   idRouteMethods: [], // CONTRACT: only GET exists on /api/orgs/{orgId}
-  // J5: parallel orders on ONE ticket type (5 units): must be only 201 / 409 sold_out, never 5xx.
+  // J9: parallel check-ins of ONE code: only 200 / 409, never 5xx.
   contended: { n: 10, run: async (i, token) => {
     contendedEv ??= (async () => {
       const u = await api("POST", "/api/auth/register", { email: uniqueEmail("ce"), password: "secret12345", name: "o" });
       const t = u.body.token;
       const o = (await api("POST", "/api/orgs", { name: "Org", slug: "c-" + contendedSlug }, { token: t })).body.org;
       const e = (await api("POST", `/api/orgs/${o.id}/events`, { title: "E", timezone: "UTC", starts_at_local: "2031-06-01T10:00", ends_at_local: "2031-06-01T12:00" }, { token: t })).body.event;
-      const tt = (await api("POST", `/api/orgs/${o.id}/events/${e.id}/ticket-types`, { name: "GA", price_cents: 100, quantity: 5 }, { token: t })).body.ticket_type;
+      const tt = (await api("POST", `/api/orgs/${o.id}/events/${e.id}/ticket-types`, { name: "GA", price_cents: 0, quantity: 5 }, { token: t })).body.ticket_type;
       await api("POST", `/api/orgs/${o.id}/events/${e.id}/publish`, undefined, { token: t });
-      return { eid: e.id as string, tt: tt.id as string };
+      const ord = await api("POST", `/api/events/${e.id}/orders`, { items: [{ ticket_type_id: tt.id, quantity: 1 }] }, { token: t, headers: { "idempotency-key": "c-" + contendedSlug } });
+      return { oid: o.id as string, eid: e.id as string, code: ord.body.tickets[0].code as string, owner: t as string };
     })();
-    const { eid, tt } = await contendedEv;
-    return api("POST", `/api/events/${eid}/orders`, { items: [{ ticket_type_id: tt, quantity: 1 }] }, { token, headers: { "idempotency-key": `c-${i}-${Math.random()}` } });
+    const c = await contendedEv;
+    return api("POST", `/api/orgs/${c.oid}/events/${c.eid}/check-in`, { code: c.code }, { token: c.owner });
   } },
 };
 
