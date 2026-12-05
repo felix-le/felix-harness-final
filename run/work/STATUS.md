@@ -9,13 +9,13 @@
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | — (C1 mode + others, set at G1) |
 | Session | s1 |
-| Step | 1 read spec |
+| Step | 1b+2 planner |
 | Gate | — |
 | Job | — / — (tier T1 / T2 / T3) |
 | Timebox | —' / —' |
 | Next fixed time | 10:45 G1 deadline |
 | Open escalations | none |
-| Last green commit | 2593d68 |
+| Last green commit | 9adf5e6 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
@@ -39,3 +39,7 @@ Update **Job, Gate, Branch, Last green commit, Next fixed time** on the base bra
 - Repo root = parent of run/. Decision (human 10:5x): root wrapper — root docker-compose.yml includes run/, root README/HARNESS/DECISIONS point into run/.
 - Decision (human): first commit 7ade3c6 dated 10:44:33 ET (pushed 10:46:57) kept as is; no force-push.
 - Preflight 20261205-1049: PREFLIGHT: READY · External AI: allowed · Muse API: ON · Gemini API: ON
+- 10:51 created work/checks.md (copied from work/templates/checks.md)
+- 10:51 created work/INDEX.md (copied from work/templates/INDEX.md)
+- 10:51 created LICENSE at run/ root (copied from work/templates/LICENSE)
+- 10:51 created work/usage-log.md (calibration header + token-proxy row at run_start, tier hypothesis; U_base not given so implied % not given)

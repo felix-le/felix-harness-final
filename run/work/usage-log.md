@@ -1,0 +1,9 @@
+# Claude usage log
+
+Calibration: tokens_per_point = tokens_U0_to_hit / (100 − U0_that_run). Seed (2026-12-03 practice, hypothesis): 44M / (100 − 23) ≈ 0.57M per point. Baseline (U_base%, base_utc) = (U0%, run_start_utc); reset at UX resume to (post-reset 5h%, 0 if not given; reset_utc). Replace the seed with measured values at the first real hit.
+
+## Token proxy rows
+
+| Time ET | Boundary | Tokens since baseline | Implied 5h % |
+|---|---|---|---|
+| 10:51 (15:51 UTC) | start (run_start, /start §4c) | 654680 | not given (U_base% not given; ≈ 1.15 points of seed calibration since base, not a %) · tier hypothesis |
