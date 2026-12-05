@@ -21,6 +21,11 @@ Every gate decision, every default used without an answer, and everything we cho
 | G1-C3 | 11:23 | C-3: J1 owns `tests/helpers/{http,db}.ts` and `api/src/jobs/loop.ts`; stubs listed in the job that fills them | §9 disjoint files | G1 | judge |
 | G1-C4 | 11:23 | C-4: total lock order event → ticket types asc → org → orders/tickets asc; FOR SHARE on event row; 40P01/40001 retry max 3; J13 race test | §1.4; CARD C2 rule 7 | G1 | judge |
 | G1-C5 | 11:23 | C-5: R144 split; R144a minimum README/HARNESS/DECISIONS in J1 (T1, never cut); R144b polish in J15 (T3) | §1.1 spec :24-26 | G1 | judge |
+| D51 | 13:28 | One lock rule: team create/move/delete, member add/remove take `lockOrgFor` first, then the target user's membership row `FOR UPDATE`, then count teams (org -> membership -> team) | twist-delta-1 R171 | G2 | judge |
+| D52 | 13:28 | Membership row lock makes "last team" counting race-free (X74) | R171 | G2 | judge |
+| D53 | 13:28 | A lead adds a user only if the user is in a team of the union of subtrees of all teams the lead leads and the target team is inside it | C1 | G2 | judge |
+| D54-D60 | 13:28 | Webhook ownership and lead-filter decisions (owner sees all; same team_id on PATCH no-op; filter at emit time; public events carry team_id; NULL-creator lead hook receives nothing; queued jobs stay; edge cases accepted); implemented in J17a/J19 | twist-delta-1 | G2 | judge |
+| M6 | 13:28 | Accepted risk: a lead moving an event down via an ancestor lead role counts as "leading the new team" | twist-delta-1 M6 | G2 | judge |
 
 Human overrides of a judge decision after a gate are recorded here too.
 

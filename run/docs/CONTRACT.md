@@ -39,7 +39,9 @@ Approved at G1 (and G2 for twist changes). Source of truth for maker and breaker
 | user | `id, email, name, created_at` |
 | org | `id, name, slug, created_at` (`GET /orgs` items add `role`) |
 | member item | `{user, role}` |
-| event | `id, org_id, title, description, timezone, starts_at_local, ends_at_local, starts_at, ends_at, status, cover_url (null|"/api/events/{id}/cover"), created_at, updated_at`; local times `YYYY-MM-DDTHH:mm` (`:ss` only if seconds != 0) |
+| team | `id, org_id, name, parent_team_id (null for a root), created_at` |
+| team member item | `{user, role}` (`role` lead\|member); POST returns `{team_id, user, role}` |
+| event | `id, org_id, title, description, timezone, starts_at_local, ends_at_local, starts_at, ends_at, status, cover_url (null|"/api/events/{id}/cover"), team_id (null|team id), created_at, updated_at`; local times `YYYY-MM-DDTHH:mm` (`:ss` only if seconds != 0) |
 | ticket_type | `id, event_id, name, price_cents, quantity, max_per_order, sales_start, sales_end, remaining, created_at` (`sales_*` null when omitted) |
 | order | `id, event_id, user_id, status, total_cents, items:[{ticket_type_id, quantity, unit_price_cents}], expires_at, card_last4 (null|"4242"), created_at, paid_at (null|ts)`. `status` is the **effective** status (pending past `expires_at` reads as `expired`) |
 | ticket | `id, order_id (null for comp), event_id, ticket_type_id, ticket_type_name, holder_email, holder_name, code, status, price_cents, checked_in_at (null|ts), created_at` |
@@ -73,6 +75,22 @@ Legend: auth `-` public, `U` any user, `M` member, `O` owner, `S` owner or staff
 | POST /api/orgs/{orgId}/members | O | `email`, `role` (`owner`\|`staff`) | 201 `{user, role}` | 404 org / unknown user email; 403 staff; 400; 409 already_member |
 | PATCH /api/orgs/{orgId}/members/{userId} | O | `role` | 200 `{user, role}` | 404 org / target not member; 403; 400; 409 last_owner |
 | DELETE /api/orgs/{orgId}/members/{userId} | O | - | 204 (hard delete; an owner may remove self) | 404; 403; 409 last_owner |
+
+### Teams (twist 1, J16)
+
+Auth: `M` any org member; `O` owner; `L` owner or lead (see rules). Depth: root = level 1, max 5.
+
+| Method path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /api/orgs/{orgId}/teams | O root; O or lead of the parent or of an ancestor for a child | `name` (1..200), `parent_team_id?` | 201 `{team}` | 404 org / parent (callers with a manage right somewhere); 403; 400 team_too_deep |
+| GET /api/orgs/{orgId}/teams | M | - | 200 list of team | 404; 400 |
+| PATCH /api/orgs/{orgId}/teams/{teamId} | O | `name?`, `parent_team_id?` (null = root), at least one | 200 `{team}` | 404 org / team / parent; 403; 400 validation_error, team_cycle, team_too_deep |
+| DELETE /api/orgs/{orgId}/teams/{teamId} | O | - | 204 (memberships removed) | 404; 403; 409 team_not_empty (child team or event) |
+| GET .../teams/{teamId}/members | M | - | 200 list `{user, role}` | 404; 400 |
+| POST .../teams/{teamId}/members | O, or lead of the team or an ancestor | `user_id`, `role` (`lead`\|`member`) | 201 `{team_id, user, role}` | 404 org / team / user not an org member; 403; 400; 409 already_member (any role) |
+| DELETE .../teams/{teamId}/members/{userId} | same as add | - | 204 | 404 org / team / user not in the team; 403 |
+
+Check order (one rule): 401 -> org 404 -> team 404 -> manage-right 403 -> body 400 -> body `user_id` / `parent_team_id` 404 -> first-team / subtree 403 -> cycle 400 -> depth 400 -> 409. A caller with no manage right gets 403 even for an unknown `user_id`; POST with no manage right anywhere gets 403 for an unknown `parent_team_id`, a manager gets 404 (M4). A lead adds a user only if the user is in a team inside the union of the subtrees of all teams the lead leads (D53); only an owner adds a user to their first team or removes one from their last team (lead: 403, self-removal included). Deleting an org member deletes that user's team rows. Events carry `team_id`; this job only returns it (null until J17a makes it settable). Errors: 400 `team_too_deep`, `team_cycle`; 409 `team_not_empty`, `already_member`.
 
 ### Events, ticket types
 
