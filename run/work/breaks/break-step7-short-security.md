@@ -1,0 +1,5 @@
+# Break report: step 7 short security pass (9932218)
+Result: 0 findings. 26 tests pass (breaker-tests/security/step7-short.test.ts, raw work/raw/step7-short-sec.txt).
+Covered: promo role matrix (owner, no-team staff, covered staff/member/lead = 201/200; uncovered and outsider = 404 identical to ghost id; anon 401); promo IDOR across orgs, events, ids; ticket GET/transfer 404 for non-holders (owner, staff, other org); new code not in transfer response, omitted from buyer order views, old code check-in 404; seat map 404 for draft/cross-event tt, only {label,status}; mass assignment (promo PATCH, transfer body, order body); injection/type/oversize/NUL in promo code, seat labels, to_email, promo_code; CSV prefix for '-' seat labels and +,-,=,@ holder emails; fee/tax/discount bounds incl. 2^63, 1e308; max order total 2.5e11 exact; 60-burst create; health 200.
+Not run: webhook ticket.transferred payload body (no receiver); guard proof (shortened pass).
+Notes (not findings): PATCH ends_at in the past accepted (spec silent).
