@@ -423,3 +423,6 @@ Cut order: J25b, J24b2, J27 trim, J24b1. Never J22, J23, J24a, J25; never an I33
 
 ## Missed owners (G2 twist 2)
 M1 schedule -> orchestrator 16:45/17:30 check. M2 usage U0 + token-proxy row before J22 -> orchestrator + scribe. M3 5,000-label create, body size, seat page cap -> J24a test (X96) + step 7. M4 BIGINT overflow -> J22 X92/X93. M5 webhook serializer no code, transfer_count in responses, lead-scoped hooks -> J25b (or accepted risk). M6 promo list pagination cap, cursor scope, team 404 not empty -> J23 X101. M7 twist 1 missed rows -> scribe before G3. M8 503/lock-timeout paths -> J23, J24a, J25 one test each. M9 affected old tests -> each maker runs the grep in its job file. M10 accepted-risk rows D62, D68, D73, transfer no-code, invalid_promo_code before sales_closed -> scribe, DECISIONS.
+
+## Schedule change 17:05 ET (human, second)
+Feature freeze moved 17:30 → 18:15. Until 18:15 only fix-sized jobs, and only for a real problem found by the G3 rerun. After 18:15 docs and checks only. 19:00 submit deadline is fixed: tag submission, push and cleanup finish before 19:00.
