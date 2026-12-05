@@ -121,3 +121,27 @@ Every place where the spec is silent or ambiguous, with the option the build use
 | D48 | Safety-net codes outside spec list | `internal` (500), `service_unavailable` (503) only if infrastructure fails; unmapped constraint = bug caught by the constraints test | T1 | low |
 | D49 | Root layout | repo root holds `docker-compose.yml` (`include: run/docker-compose.yml`), README.md, HARNESS.md, DECISIONS.md; app and harness in `run/` | T1 | medium (clean-clone check mandatory) |
 | D50 | Logging | pino default request log (method, url, status, time); redact `authorization`, `card_number`, `password`, `secret` | C1 | low |
+
+## Run decisions (taken during the build)
+
+| Id | Decision | Reason |
+|---|---|---|
+| R-1 | The first commit (7ade3c6, dated 10:44:33 ET, pushed 10:46:57) is kept as is; no force-push | The human decided at 10:5x; commit time is before 10:45, a risk that belongs to the human (G1 Missed M13) |
+| R-2 | Root `docker-compose.yml` is a wrapper that `include`s `run/docker-compose.yml`; root README, HARNESS and DECISIONS point into `run/` | The spec asks for `docker compose up` from the repo root; the app and harness live in `run/` (A40, D49); clean-clone check is mandatory |
+| R-3 | The ticket `code` is shown in the attendee list and in order and ticket reads for the buyer | The log records that the spec allows it (J9, 12:21); webhook payloads strip `code` |
+| R-4 | A webhook with an event type outside the five known ones is rejected with 400 `validation_error` | Unknown types would never fire (A7, D9); failing early is clearer |
+| R-5 | Check-in on a cancelled event's ticket returns 409 `ticket_void` | Cancel voids every ticket (A8); found and fixed after the J9 test-breaker run (commit 9ca5d2e) |
+| R-6 | Opaque session tokens (hash stored in Postgres) instead of the JWT hint in SCAFFOLD.md | Logout must revoke at once (spec :144); no `@fastify/jwt` (D-G1-7) |
+| R-7 | Refund in a fully refunded order is `invalid_order_state`; refund without `Idempotency-Key` is 400 | Accepted risk at G1 (D-G1-1, D-G1-2): medium hidden-test risk |
+| R-8 | Public `remaining` is 0 while a waitlist is non-empty | Release and promotion share one transaction (I12); fixed after J8 breaker finding F1 (commit 13230bd) |
+| R-9 | Webhook registration accepts a host that does not resolve; the connect-time check enforces the block | A name may resolve later; the guard that matters runs at delivery (D37) |
+| R-10 | `package.json` lives in `run/`, not the repo root | Everything harness and app code sits under `run/` (D-G1-4, A40) |
+| R-11 | Muse and Gemini were allowed as architect advisers this run | Organizer gate at preflight; advice only, Opus reconciles (see `HARNESS.md`) |
+
+## Not decided by the spec and not built
+
+| Item | Why |
+|---|---|
+| Rate limiting beyond the spec's login limit | The spec names only the login limit (429 after 10 failures per email in 60 s); anything else would change described behaviour |
+| JWT tokens, an ORM, extra npm packages | Outside the approved stack list; opaque tokens and hand-written multipart cover the need |
+| Backups and replication | One database node; see Known limitations in `README.md` and `run/docs/CAPACITY.md` §5 |
