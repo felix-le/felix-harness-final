@@ -6,6 +6,8 @@ const map: ConstraintMap = {
   webhooks_seq_key: INTERNAL,
   webhooks_org_id_fkey: { status: 404, code: 'not_found' },
   webhooks_events_chk: { status: 400, code: 'validation_error' },
+  webhooks_created_by_fkey: { status: 404, code: 'not_found' },
+  webhooks_scope_chk: { status: 400, code: 'validation_error' },
   webhook_events_pkey: INTERNAL,
   webhook_events_org_id_fkey: { status: 404, code: 'not_found' },
   webhook_jobs_pkey: INTERNAL,

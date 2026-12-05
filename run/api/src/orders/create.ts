@@ -84,7 +84,7 @@ export async function createOrder(tx: Tx, userId: string, eventId: string, keyHe
   const { rows } = await tx.query(`SELECT ${ORDER_COLS} FROM orders o WHERE o.id = $1`, [orderId]);
   const order = toOrder(rows[0], lines);
   const out = { order, tickets };
-  if (free) await emit(tx, ev.org_id, 'order.paid', { order, tickets: tickets.map(({ code: _c, ...t }: any) => t) });
+  if (free) await emit(tx, ev.org_id, 'order.paid', { order, tickets: tickets.map(({ code: _c, ...t }: any) => t) }, eventId);
   await idem.store(tx, userId, 'order', key, hash, 201, out);
   return { status: 201, body: out };
 }

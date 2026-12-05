@@ -55,6 +55,6 @@ export async function payOrder(tx: Tx, userId: string, orderId: string, raw: unk
   const fresh = await visibleOrder(tx, orderId, userId);
   await tx.query(`INSERT INTO ledger_entries (id, org_id, order_id, type, amount_cents) VALUES ($1, $2, $3, 'payment', $4)`, [newId('led'), v.org_id, orderId, v.total_cents]);
   const body = await getOrderBody(tx, fresh);
-  await emit(tx, v.org_id, 'order.paid', { order: body.order, tickets: body.tickets });
+  await emit(tx, v.org_id, 'order.paid', { order: body.order, tickets: body.tickets }, v.event_id);
   return body;
 }
