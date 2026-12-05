@@ -4,18 +4,18 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J20-twist1-*, job/J21-twist1-* |
-| Worktrees open | wt-J20 (:8081), wt-J21, wt-J15 (parked) |
+| Branch | main |
+| Worktrees open | wt-J15 (docs, parked) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s2 |
-| Step | 6 twist 1 — delta jobs (J16 first) |
-| Gate | G2 APPROVE WITH CONDITIONS (C1-C3) |
-| Job | J20 race tests ∥ J21 profile+docs (twist 1); J15 docs parked |
+| Step | 7 full break next (twist 1 delta merged) |
+| Gate | G2 APPROVED, conditions met; G3 pending |
+| Job | none running; J15 docs parked (job/J15-docs, wt-J15) |
 | Timebox | 0' / 25' |
-| Next fixed time | 16:30 feature freeze |
+| Next fixed time | 16:30 feature freeze (fixes only) |
 | Open escalations | none |
-| Last green commit | 3a82b34 |
+| Last green commit | da3ba98 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
@@ -54,3 +54,10 @@ Next after these: J8 waitlist (needs J7) → J13 event cancel → J15 docs (work
 Resume: open a new session in run/ and type /resume-flow.
 | 12:27 | s1 status lines estimated elapsed time instead of reading `date` (showed 3:10 elapsed at the pause; real 1:35) | elapsed and time-to-freeze now computed from `date` and run_start 10:50 |
 - 13:03 Organizer emphasis for twist 1 (via the human): roles must be correct → role matrix (every route × every actor → exact status) is T1 for the twist delta; every twist breaker run tests it.
+
+## Handoff after twist 1 (14:36 ET)
+1. Where: step 7 (full break) next; all build jobs J1-J14 and twist jobs J16-J21 merged; J15 docs parked on job/J15-docs (rebase on main, add teams content in step 8).
+2. Just finished: twist 1 (Addendum A: Teams) — G2 approved, role matrix verified independently in every job (no cell disagrees), J20 fixed a deadlock and a refund-race 500.
+3. Next: step 7 full break on main (both breakers, all suites, load), with the logged step-7 items: guard proofs J1-J3; refund lock proof; webhook X52/X54/X55 with real emits; stored CSV injection import→export; flaky events.test "lists published only" + waitlist (a) +700 ms; test isolation (running api worker vs test DB); kit BODY_LIMIT default; FK 23503→404 mapping on team delete paths; X78 guard proof 2/3; breaker env vars (DC_PROJECT/DB_CONTAINER); ledger p95 now that J7 is merged; I2 test fixtures.
+4. Waiting on: nothing from the human (spec + addendum hold all requirements). Before 19:00 the human emails the repo link.
+5. Last commit: da3ba98 on main (pushed).
