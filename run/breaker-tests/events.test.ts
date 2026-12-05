@@ -19,9 +19,9 @@ describe("events create + shape", () => {
     const r = await mkEv(o, u, { description: undefined, starts_at_local: "2031-06-01T10:00:30", ends_at_local: "2031-06-01T12:00:00" });
     expect(r.status).toBe(201);
     const e = r.body.event;
-    expect(Object.keys(e).sort()).toEqual(["cover_url","created_at","description","ends_at","ends_at_local","id","org_id","starts_at","starts_at_local","status","timezone","title","updated_at"]);
+    expect(Object.keys(e).sort()).toEqual(["cover_url","created_at","description","ends_at","ends_at_local","id","org_id","starts_at","starts_at_local","status","team_id","timezone","title","updated_at"]);
     expect(e.id).toMatch(/^evt_[A-Za-z0-9_-]{22}$/);
-    expect(e.status).toBe("draft"); expect(e.description).toBe(""); expect(e.cover_url).toBeNull();
+    expect(e.status).toBe("draft"); expect(e.description).toBe(""); expect(e.cover_url).toBeNull(); expect(e.team_id).toBeNull();
     expect(e.starts_at_local).toBe("2031-06-01T10:00:30"); expect(e.ends_at_local).toBe("2031-06-01T12:00");
     expect(e.starts_at).toBe("2031-06-01T10:00:30.000Z"); expect(e.org_id).toBe(o.id);
   });
