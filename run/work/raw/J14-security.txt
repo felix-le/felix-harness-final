@@ -1,0 +1,294 @@
+PASS events limit="0" -> 400 validation_error
+PASS events limit="-1" -> 400 validation_error
+PASS events limit="abc" -> 400 validation_error
+PASS events limit="1.5" -> 400 validation_error
+PASS events limit="" -> 400 validation_error
+PASS events limit="1e2" -> 400 validation_error
+PASS events limit="0x10" -> 400 validation_error
+PASS events limit=" 5" -> 400 validation_error
+PASS events limit="5 " -> 400 validation_error
+PASS events limit="+5" -> 400 validation_error
+PASS events limit="00005" -> 200 5
+PASS events limit="99999999999999999999" -> 400 validation_error
+PASS events limit="101" -> 200 100
+PASS events limit="100000" -> 200 100
+PASS events repeated limit -> 400
+PASS events empty cursor -> 400
+PASS events repeated cursor -> 400
+PASS events forged cursor garbage -> 400
+PASS events forged cursor AAAA -> 400
+PASS events forged cursor eyJzZXEiOjB9 -> 400
+PASS events forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS events forged cursor ' OR 1=1-- -> 400
+PASS events forged cursor %00 -> 400
+PASS events forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS events forged cursor -1 -> 400
+PASS events forged cursor 99999999999999999999 -> 400
+PASS orgevents limit="0" -> 400 validation_error
+PASS orgevents limit="-1" -> 400 validation_error
+PASS orgevents limit="abc" -> 400 validation_error
+PASS orgevents limit="1.5" -> 400 validation_error
+PASS orgevents limit="" -> 400 validation_error
+PASS orgevents limit="1e2" -> 400 validation_error
+PASS orgevents limit="0x10" -> 400 validation_error
+PASS orgevents limit=" 5" -> 400 validation_error
+PASS orgevents limit="5 " -> 400 validation_error
+PASS orgevents limit="+5" -> 400 validation_error
+PASS orgevents limit="00005" -> 200 5
+PASS orgevents limit="99999999999999999999" -> 400 validation_error
+PASS orgevents limit="101" -> 200 100
+PASS orgevents limit="100000" -> 200 100
+PASS orgevents repeated limit -> 400
+PASS orgevents empty cursor -> 400
+PASS orgevents repeated cursor -> 400
+PASS orgevents forged cursor garbage -> 400
+PASS orgevents forged cursor AAAA -> 400
+PASS orgevents forged cursor eyJzZXEiOjB9 -> 400
+PASS orgevents forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS orgevents forged cursor ' OR 1=1-- -> 400
+PASS orgevents forged cursor %00 -> 400
+PASS orgevents forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS orgevents forged cursor -1 -> 400
+PASS orgevents forged cursor 99999999999999999999 -> 400
+PASS orders limit="0" -> 400 validation_error
+PASS orders limit="-1" -> 400 validation_error
+PASS orders limit="abc" -> 400 validation_error
+PASS orders limit="1.5" -> 400 validation_error
+PASS orders limit="" -> 400 validation_error
+PASS orders limit="1e2" -> 400 validation_error
+PASS orders limit="0x10" -> 400 validation_error
+PASS orders limit=" 5" -> 400 validation_error
+PASS orders limit="5 " -> 400 validation_error
+PASS orders limit="+5" -> 400 validation_error
+PASS orders limit="00005" -> 200 5
+PASS orders limit="99999999999999999999" -> 400 validation_error
+PASS orders limit="101" -> 200 100
+PASS orders limit="100000" -> 200 100
+PASS orders repeated limit -> 400
+PASS orders empty cursor -> 400
+PASS orders repeated cursor -> 400
+PASS orders forged cursor garbage -> 400
+PASS orders forged cursor AAAA -> 400
+PASS orders forged cursor eyJzZXEiOjB9 -> 400
+PASS orders forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS orders forged cursor ' OR 1=1-- -> 400
+PASS orders forged cursor %00 -> 400
+PASS orders forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS orders forged cursor -1 -> 400
+PASS orders forged cursor 99999999999999999999 -> 400
+PASS meorders limit="0" -> 400 validation_error
+PASS meorders limit="-1" -> 400 validation_error
+PASS meorders limit="abc" -> 400 validation_error
+PASS meorders limit="1.5" -> 400 validation_error
+PASS meorders limit="" -> 400 validation_error
+PASS meorders limit="1e2" -> 400 validation_error
+PASS meorders limit="0x10" -> 400 validation_error
+PASS meorders limit=" 5" -> 400 validation_error
+PASS meorders limit="5 " -> 400 validation_error
+PASS meorders limit="+5" -> 400 validation_error
+PASS meorders limit="00005" -> 200 5
+PASS meorders limit="99999999999999999999" -> 400 validation_error
+PASS meorders limit="101" -> 200 100
+PASS meorders limit="100000" -> 200 100
+PASS meorders repeated limit -> 400
+PASS meorders empty cursor -> 400
+PASS meorders repeated cursor -> 400
+PASS meorders forged cursor garbage -> 400
+PASS meorders forged cursor AAAA -> 400
+PASS meorders forged cursor eyJzZXEiOjB9 -> 400
+PASS meorders forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS meorders forged cursor ' OR 1=1-- -> 400
+PASS meorders forged cursor %00 -> 400
+PASS meorders forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS meorders forged cursor -1 -> 400
+PASS meorders forged cursor 99999999999999999999 -> 400
+PASS metickets limit="0" -> 400 validation_error
+PASS metickets limit="-1" -> 400 validation_error
+PASS metickets limit="abc" -> 400 validation_error
+PASS metickets limit="1.5" -> 400 validation_error
+PASS metickets limit="" -> 400 validation_error
+PASS metickets limit="1e2" -> 400 validation_error
+PASS metickets limit="0x10" -> 400 validation_error
+PASS metickets limit=" 5" -> 400 validation_error
+PASS metickets limit="5 " -> 400 validation_error
+PASS metickets limit="+5" -> 400 validation_error
+PASS metickets limit="00005" -> 200 5
+PASS metickets limit="99999999999999999999" -> 400 validation_error
+PASS metickets limit="101" -> 200 100
+PASS metickets limit="100000" -> 200 100
+PASS metickets repeated limit -> 400
+PASS metickets empty cursor -> 400
+PASS metickets repeated cursor -> 400
+PASS metickets forged cursor garbage -> 400
+PASS metickets forged cursor AAAA -> 400
+PASS metickets forged cursor eyJzZXEiOjB9 -> 400
+PASS metickets forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS metickets forged cursor ' OR 1=1-- -> 400
+PASS metickets forged cursor %00 -> 400
+PASS metickets forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS metickets forged cursor -1 -> 400
+PASS metickets forged cursor 99999999999999999999 -> 400
+PASS attendees limit="0" -> 400 validation_error
+PASS attendees limit="-1" -> 400 validation_error
+PASS attendees limit="abc" -> 400 validation_error
+PASS attendees limit="1.5" -> 400 validation_error
+PASS attendees limit="" -> 400 validation_error
+PASS attendees limit="1e2" -> 400 validation_error
+PASS attendees limit="0x10" -> 400 validation_error
+PASS attendees limit=" 5" -> 400 validation_error
+PASS attendees limit="5 " -> 400 validation_error
+PASS attendees limit="+5" -> 400 validation_error
+PASS attendees limit="00005" -> 200 5
+PASS attendees limit="99999999999999999999" -> 400 validation_error
+PASS attendees limit="101" -> 200 100
+PASS attendees limit="100000" -> 200 100
+PASS attendees repeated limit -> 400
+PASS attendees empty cursor -> 400
+PASS attendees repeated cursor -> 400
+PASS attendees forged cursor garbage -> 400
+PASS attendees forged cursor AAAA -> 400
+PASS attendees forged cursor eyJzZXEiOjB9 -> 400
+PASS attendees forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS attendees forged cursor ' OR 1=1-- -> 400
+PASS attendees forged cursor %00 -> 400
+PASS attendees forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS attendees forged cursor -1 -> 400
+PASS attendees forged cursor 99999999999999999999 -> 400
+PASS orgs limit="0" -> 400 validation_error
+PASS orgs limit="-1" -> 400 validation_error
+PASS orgs limit="abc" -> 400 validation_error
+PASS orgs limit="1.5" -> 400 validation_error
+PASS orgs limit="" -> 400 validation_error
+PASS orgs limit="1e2" -> 400 validation_error
+PASS orgs limit="0x10" -> 400 validation_error
+PASS orgs limit=" 5" -> 400 validation_error
+PASS orgs limit="5 " -> 400 validation_error
+PASS orgs limit="+5" -> 400 validation_error
+PASS orgs limit="00005" -> 200 1
+PASS orgs limit="99999999999999999999" -> 400 validation_error
+PASS orgs limit="101" -> 200 1
+PASS orgs limit="100000" -> 200 1
+PASS orgs repeated limit -> 400
+PASS orgs empty cursor -> 400
+PASS orgs repeated cursor -> 400
+PASS orgs forged cursor garbage -> 400
+PASS orgs forged cursor AAAA -> 400
+PASS orgs forged cursor eyJzZXEiOjB9 -> 400
+PASS orgs forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS orgs forged cursor ' OR 1=1-- -> 400
+PASS orgs forged cursor %00 -> 400
+PASS orgs forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS orgs forged cursor -1 -> 400
+PASS orgs forged cursor 99999999999999999999 -> 400
+PASS members limit="0" -> 400 validation_error
+PASS members limit="-1" -> 400 validation_error
+PASS members limit="abc" -> 400 validation_error
+PASS members limit="1.5" -> 400 validation_error
+PASS members limit="" -> 400 validation_error
+PASS members limit="1e2" -> 400 validation_error
+PASS members limit="0x10" -> 400 validation_error
+PASS members limit=" 5" -> 400 validation_error
+PASS members limit="5 " -> 400 validation_error
+PASS members limit="+5" -> 400 validation_error
+PASS members limit="00005" -> 200 1
+PASS members limit="99999999999999999999" -> 400 validation_error
+PASS members limit="101" -> 200 1
+PASS members limit="100000" -> 200 1
+PASS members repeated limit -> 400
+PASS members empty cursor -> 400
+PASS members repeated cursor -> 400
+PASS members forged cursor garbage -> 400
+PASS members forged cursor AAAA -> 400
+PASS members forged cursor eyJzZXEiOjB9 -> 400
+PASS members forged cursor eyJzZXEiOjAsInNjb3Bl -> 400
+PASS members forged cursor ' OR 1=1-- -> 400
+PASS members forged cursor %00 -> 400
+PASS members forged cursor aaaaaaaaaaaaaaaaaaaa -> 431
+PASS members forged cursor -1 -> 400
+PASS members forged cursor 99999999999999999999 -> 400
+PASS cursors issued {"events":true,"orgevents":true,"orders":true,"meorders":true,"metickets":true,"attendees":true,"orgs":false,"members":false}
+PASS events own cursor works -> 200
+PASS events tampered tail -> 400
+PASS events tampered mid -> 400
+PASS cursor events -> orgevents -> 400
+PASS cursor events -> orders -> 400
+PASS cursor events -> meorders -> 400
+PASS cursor events -> metickets -> 400
+PASS cursor events -> attendees -> 400
+PASS cursor events -> orgs -> 400
+PASS cursor events -> members -> 400
+PASS orgevents own cursor works -> 200
+PASS orgevents tampered tail -> 400
+PASS orgevents tampered mid -> 400
+PASS cursor orgevents -> events -> 400
+PASS cursor orgevents -> orders -> 400
+PASS cursor orgevents -> meorders -> 400
+PASS cursor orgevents -> metickets -> 400
+PASS cursor orgevents -> attendees -> 400
+PASS cursor orgevents -> orgs -> 400
+PASS cursor orgevents -> members -> 400
+PASS orders own cursor works -> 200
+PASS orders tampered tail -> 400
+PASS orders tampered mid -> 400
+PASS cursor orders -> events -> 400
+PASS cursor orders -> orgevents -> 400
+PASS cursor orders -> meorders -> 400
+PASS cursor orders -> metickets -> 400
+PASS cursor orders -> attendees -> 400
+PASS cursor orders -> orgs -> 400
+PASS cursor orders -> members -> 400
+PASS meorders own cursor works -> 200
+PASS meorders tampered tail -> 400
+PASS meorders tampered mid -> 400
+PASS cursor meorders -> events -> 400
+PASS cursor meorders -> orgevents -> 400
+PASS cursor meorders -> orders -> 400
+PASS cursor meorders -> metickets -> 400
+PASS cursor meorders -> attendees -> 400
+PASS cursor meorders -> orgs -> 400
+PASS cursor meorders -> members -> 400
+PASS metickets own cursor works -> 200
+PASS metickets tampered tail -> 400
+PASS metickets tampered mid -> 400
+PASS cursor metickets -> events -> 400
+PASS cursor metickets -> orgevents -> 400
+PASS cursor metickets -> orders -> 400
+PASS cursor metickets -> meorders -> 400
+PASS cursor metickets -> attendees -> 400
+PASS cursor metickets -> orgs -> 400
+PASS cursor metickets -> members -> 400
+PASS attendees own cursor works -> 200
+PASS attendees tampered tail -> 400
+PASS attendees tampered mid -> 400
+PASS cursor attendees -> events -> 400
+PASS cursor attendees -> orgevents -> 400
+PASS cursor attendees -> orders -> 400
+PASS cursor attendees -> meorders -> 400
+PASS cursor attendees -> metickets -> 400
+PASS cursor attendees -> orgs -> 400
+PASS cursor attendees -> members -> 400
+PASS ownerB reads orgA orgevents -> 404
+PASS orgA cursor on orgB orgevents -> 400
+PASS ownerB reads orgA orders -> 404
+PASS orgA cursor on orgB orders -> 400
+PASS ownerB reads orgA attendees -> 404
+PASS orgA cursor on orgB attendees -> 404
+PASS ownerB reads orgA members -> 404
+PASS orgA orders contain no orgB event n=5000
+PASS orgB orders contain no orgA event n=200
+PASS orgA events all orgA n=100
+PASS public events no drafts/cancelled n=120
+PASS me/orders only own n=520
+PASS me/tickets only own email n=1040
+PASS me/orders only own n=520
+PASS me/tickets only own email n=1040
+PASS orgevents no token -> 401
+PASS orgevents non-member -> 404
+PASS orders no token -> 401
+PASS orders non-member -> 404
+PASS attendees no token -> 401
+PASS attendees non-member -> 404
+PASS members no token -> 401
+PASS members non-member -> 404
+PASS orgA orders walk no dup 
+FAILS: 0 of 293
