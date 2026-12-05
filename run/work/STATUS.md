@@ -9,13 +9,13 @@
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s5 |
-| Step | step 8 docs done (review 2 fixes merged J30); G3 next |
+| Step | G3: judge next |
 | Gate | G2 twist 2 APPROVED WITH CONDITIONS (C1-C5, 0 escalations) |
 | Job | all build, twist and doc jobs merged (J1–J30, J26 unused); X52 breaker filter fix running |
 | Timebox | 0' / 25' |
 | Next fixed time | 18:15 feature freeze (moved from 17:30 by the human at 17:05; fix-sized jobs only, and only for a real problem found by the G3 rerun; after 18:15 docs and checks only; 19:00 submit deadline unchanged) |
 | Open escalations | none |
-| Last green commit | 42c612a (J31; maker suite 537/537 x3 on the branch, ran; clean-clone rerun pending) |
+| Last green commit | 8f37d7b (maker suite 537/537 on main with the app stack up, ran 17:25) |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
