@@ -56,3 +56,8 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J9 guard proof check-in conditional UPDATE (drop `AND status='valid'`, checkin.ts:30) | proof stack :8089, breaker tests | 1 | 6 fail for that reason; api/ diff 0 | test-breaker J9 | 12:18 | ran |
 | F1 RED: cancelled-event check-in expected ticket_void got event_cancelled | npx vitest run tests/checkin.test.ts | 1 | Fail (RED) | maker | 12:20 | T1 |
 | F1 GREEN full suite | docker compose -p j9 run --build --rm test | 0 | Pass | maker | 12:20 | T1 |
+| J14 RED: ledger_org_type_idx missing (expected 1 got 0); list p95 already 8-30 ms | docker compose -p j14 run --build --rm test npx vitest run tests/perf.test.ts | 1 | Fail (RED) | maker J14 | 12:26 | T2 |
+| J14 GREEN perf.test.ts (p95 ms: public events 30, org orders 19, attendees 9, attendees?q 8, me/tickets 8, me/orders 10, org events 10; ledger route absent = NOT RUN) | same | 0 | Pass 9/9 | maker J14 | 12:26 | T2 |
+| J14 full suite | docker compose -p j14 run --build --rm test | 0 | Pass | maker J14 | 12:26 | T2 |
+| J14 smoke | API_PORT=8083 docker compose -p j14 up --build -d; GET :8083/health | 0 | Pass (200) | maker J14 | 12:26 | T2 |
+| J14 full suite re-run with api container stopped (running api worker shares DB and steals webhook jobs) | docker compose -p j14 run --rm test | 0 | Pass 277/277 | maker J14 | 12:30 | T2 |
