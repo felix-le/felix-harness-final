@@ -23,3 +23,6 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J3 GREEN full suite 147/147 (incl. auth, framework, constraints) | docker compose -p j3 run --build --rm test | 0 | Pass: 147 passed / 0 failed / 0 skipped | maker J3 | 11:51 | T1 |
 | J3 smoke | API_PORT=8081 docker compose -p j3 up --build -d --wait; GET :8081/health | 0 | Pass (200) | maker J3 | 11:51 | T1 |
 | J3 security: breaker-tests/security/orgs.test.ts (tenancy, roles, injection) | API_URL=http://localhost:8081 npm --prefix breaker-tests test -- security/orgs | 0 | Pass: 21 passed / 0 failed / 0 skipped; guard proof NOT RUN | security-breaker J3 | 11:52 | ran |
+| J4 RED events.test.ts (routes withheld): `expected 404 to be 201`, `expected 404 to be 400` | docker compose -p j4 run --build --rm test npx vitest run tests/events.test.ts | 1 | Fail (assertion on status, as required) | maker J4 | 11:57 | T1 |
+| J4 GREEN full suite 180/180 (events 24, time 9, existing 147) | docker compose -p j4 run --build --rm test | 0 | Pass: 180 passed / 0 failed / 0 skipped | maker J4 | 11:58 | T1 |
+| J4 smoke | API_PORT=8081 docker compose -p j4 up --build -d; GET :8081/health | 0 | Pass (200) | maker J4 | 11:58 | T1 |
