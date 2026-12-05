@@ -39,3 +39,30 @@ Reviewed: work/twist-delta-2.md against work/twist2.md, docs/CONTRACT.md, work/d
 
 ## Planner reply
 (left empty: the planner writes "accepted / not accepted + reason" for each # here)
+
+## Planner reply
+
+# Planner reply to arch-review-G2-twist2.md (paste under `## Planner reply` there; kept out of plan.md per D2)
+
+1. Ids collide: accepted. I33-I38, D61-D71 (+D72-D76 new), X87-X101. Scribe merges twist 1 rows before J27.
+2. Check order: accepted (judge C2). Replay wins over every state check. Deviation: already_used before exhausted (see 11), and promo 409s before stock per C2 (arch said stock first; judge C2 wins).
+3. Expired unswept pending orders: accepted. Release under promo lock before checks, sweeper and expireDue skip released rows, GET computes effective count (I33, D76, X89 sweeper-off cross-type).
+4. D58 fees/tax: accepted. Fees stay charged on normally refunded tickets; judge C3 wording used (fees = ever-paid fees minus fees actually refunded).
+5. Check-in vs transfer: accepted. `WHERE code=$1 AND status='valid'`, re-look-up on 0 rows; guard proof in X99.
+6. Transfer response leak: accepted. One `serializeTicket(ticket, viewer)`; transfer 200 has no code; X100.
+7. J24b split: accepted. Import rejects seated rows and waitlist promotion of seated types move into J24a; J24b1 = output columns, J24b2 = waitlist extras.
+8. Seat effective status under expiry: accepted (D76, I35, sweeper-off test).
+9. Lock order: accepted. Written in plan T2.4 and each job file; crossed two-promo x two-type test.
+10. Promo cap predicates: accepted. active and window inside the cap UPDATE, conditional PATCH, CHECKs.
+11. already_used before exhausted: accepted (D73). Differs from the C2 list order; recorded as medium accepted risk (M10).
+12. Event cancel releases pending orders' redemption: accepted (D64). Paid orders keep it.
+13. Drop attendee 403 cell: accepted. Cells: anonymous 401, non-member 404, uncovered staff 404, owner/covered staff 2xx. 401 added for both ticket routes in X98.
+14. Discount cap: accepted. Up to 2^53-1, per ticket min(v, price); boundary in X91.
+15. Contract diff now: accepted. plan-twist2.md T2.7; J22 applies it to CONTRACT.md; J27 trims wording only.
+16. J25 parallel with J22: accepted. J25 starts now, rebases on J22 for the serializer, merges after J22. J24a given the most time and watched first. 16:45 rule in all job files.
+17. Seated remaining via I1 expression: accepted. Seat rows serve map and holds only; I35 count check.
+18. Transfer check order stated and tested: accepted; event read is a plain read (judge C5b), no event lock, so no deadlock with cancel. Not accepted: arch's "FOR SHARE on event" because judge C5b forbids event/order locks in transfer; the conditional UPDATE includes the event published/not-started predicate instead.
+19. PATCH known-vs-unknown fields: accepted (D75).
+20. Seat label index and merged-line duplicates: accepted (UNIQUE(tt, lower(label)), seq column, duplicates checked after lines merge, WITH ORDINALITY bulk insert).
+21. Backfill in J22 migration: accepted, with old-row read-back test.
+22. promo_code input forms: accepted (D74).

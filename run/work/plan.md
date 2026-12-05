@@ -319,3 +319,107 @@ C-1..C-5 and M1..M15 are owned as listed in `work/plan-g1-conditions.md`; the pl
 
 ## Schedule change 14:55 ET (human, twist 2)
 Feature freeze moved 16:30 → 17:30 for the twist 2 delta jobs. After 17:30: shortened step 7 (changed areas + invariants), docs (J15 + twist records), G3 before 19:00 (fixed; commits after 19:00 are ignored). Cut order if short: T3, then T2 of the twist plan; never the deadline.
+
+
+## Twist 2 (Addendum B) — planner pass after G2 (APPROVE WITH CONDITIONS C1-C5)
+Base: last R = R172, last job = J21 (grep of docs: no R173+; confirmed). New: R173-R197, I33-I38, D61-D76, X87-X101, migrations 140+. Cards unchanged: C1 roles, C2, C3, C4 (4 of 4). Freeze 17:30; G3 before 19:00. Renumbering (C1): I27-I32 -> I33-I38, D51-D61 -> D61-D71, X68-X82 -> X87-X101. Twist 1 domain rows (I27-I32, D51-D60, X70-X86) are not yet in work/domain/*; scribe merges them before J27. Delta file's old ids are stale; this section wins.
+
+### T2.1 Mapping (R -> invariant / attack)
+| R/A | Invariant or T1 item | Card |
+|---|---|---|
+| R173, R174, R197 | X87b role matrix = X101 (cells: anon 401, non-member 404, uncovered staff 404, owner/covered staff 2xx; no 403 cell); X91 boundaries | C1 |
+| R175, R176 | I33, I34, X87, X88, X89, X90 | C2 |
+| R177 | idempotency order (check order), X90 | C2 |
+| R178, R179, R180 | I36, I38, X92, X93 | T1 |
+| R181, R182 | I36, X94 | T1 |
+| R183 | X97 (import seat rows), tier T2 (price part in J22) | C4 |
+| R184, R185, R186 | I35, X96 | C2/C4 |
+| R187 | I35, X95; waitlist seat part X97 | C2 |
+| R188 | X97 output columns | T2 |
+| R189-R194 | I37, X98, X99, X100 | C1/C2 |
+| R195 | X100 webhook no code | T2 |
+| R196 | error-code table below | T1 |
+
+### T2.2 Decision table (two options each, order mixed)
+| Id | Label | Question | Option 1 | Option 2 |
+|---|---|---|---|---|
+| D61 | [SPEC] | Promo code uniqueness case | UNIQUE(event_id, code_lc) | UNIQUE(event_id, code) exact |
+| D62 | [SPEC] | Paid then refunded order and already_used/cap | still counts | released on refund |
+| D63 | [NGẦM] | One-sided window, PATCH ends_at null, raise max | open side, null and raise allowed | both sides required, null rejected |
+| D64 | [NGẦM] | Promo on cancelled event; event cancel and redemptions | POST/PATCH 409 event_cancelled, GET ok; cascade releases pending orders' redemption, paid keep it | all redemptions kept |
+| D65 | [NGẦM] | Duplicate seat labels at create (case-insensitive) | 400 validation_error | silently de-duplicate |
+| D66 | [NGẦM] | Seat map non-published; imported tickets transferable | 404; transferable | 409; not transferable |
+| D67 | [SPEC] | Partly eligible order | discount on eligible tickets only, fee and tax on all, one redemption | order rejected invalid_promo_code |
+| D68 | [SPEC] | Summary fees_cents / tax_cents | fees = fees of ever-paid orders' tickets minus fees actually refunded (event-cancel void); tax = tax of non-void tickets of ever-paid orders | both = non-void tickets only |
+| D69 | [NGẦM] | Amount discount upper bound | up to 2^53-1 (isSafeInteger), per ticket min(v, price) | cap at 100,000,000 |
+| D70 | [SPEC] | to_email compare and store | compare case-insensitive, store lower-cased | store as given |
+| D71 | [SPEC] | Transfer idempotency | none; repeat by old holder = 404 | idempotent by key |
+| D72 | [SPEC] | Order-create check order | 401, 404 event, 400 static, idempotency lookup, invalid_promo_code, sales_closed, already_used, exhausted, sold_out/seat_unavailable | promo 409s after stock |
+| D73 | [SPEC] | Same user, cap 1, second order | promo_code_exhausted | promo_code_already_used |
+| D74 | [NGẦM] | promo_code input forms | null = absent; trimmed, upper-cased; non-string 400 validation_error; malformed (3 chars, underscore, empty after trim) 400 invalid_promo_code | empty string treated as absent |
+| D75 | [NGẦM] | Promo PATCH rules | known non-editable fields, empty PATCH, ends_at <= starts_at all 400 validation_error; unknown names ignored | any extra field 400 |
+| D76 | [NGẦM] | Expired-unswept pending order vs seat/promo | counts as released (effective status by expires_at > clock_timestamp()); release materialised under promo/seat locks | only after sweeper |
+Notes: the planner's choice per row is recorded in docs/DECISIONS.md by the scribe; D72 follows judge C2 text with D73 = option 2 (spec line 46 literal; arch #11): already_used is checked before exhausted. This differs from the C2 list order (exhausted, then already_used) and is a medium accepted-risk row (M10).
+
+### T2.3 Data model (migrations 140_fees_tax.sql J22, 150_promo.sql J23, 160_seats.sql J24a, 170_transfers.sql J25)
+| Table / column | Definition | Constraint -> error |
+|---|---|---|
+| ticket_types.fee_cents | BIGINT NOT NULL DEFAULT 0 | tt_fee_range CHECK 0..100000000 -> 400 validation_error |
+| ticket_types.seated | BOOLEAN NOT NULL DEFAULT false; quantity stays = seat count (remaining = quantity - sold_qty - held, I1 expression; seat rows are for map and holds only) | n/a |
+| events.tax_rate_bps | BIGINT NOT NULL DEFAULT 0 | ev_tax_range CHECK 0..2500 -> 400 |
+| tickets.price_paid_cents, fee_cents, tax_cents, refunded_cents | BIGINT NOT NULL DEFAULT 0 (refunded_cents NULL until void); backfill price_paid = price_cents, fee 0, tax 0; void rows refunded = old refund share | tk_amounts CHECK >= 0, tk_refunded_le CHECK refunded <= paid+fee+tax -> never surfaced (internal) |
+| orders.subtotal_cents, discount_cents, fees_cents, tax_cents | BIGINT NOT NULL DEFAULT 0; backfill subtotal = total, others 0; total = subtotal - discount + fees + tax | ord_total_identity CHECK |
+| orders.promo_id | UUID NULL FK promo_codes | n/a |
+| promo_codes | id, event_id FK, code, code_lc, discount_type CHECK IN ('percent','amount'), discount_value BIGINT CHECK >=1 (percent <=100 via promo_pct_range), ticket_type_ids UUID[] (empty = all), starts_at, ends_at, CHECK (ends_at > starts_at when both), max_redemptions BIGINT NULL CHECK >=1, redemptions BIGINT NOT NULL DEFAULT 0 CHECK >=0, CHECK (max_redemptions IS NULL OR redemptions <= max_redemptions), active BOOL DEFAULT true, created_at | promo_event_code_lc UNIQUE(event_id, code_lc) -> 409 promo_code_taken; promo_cap_ck -> 409 promo_code_exhausted (backstop, should not fire); promo_window_ck, promo_pct_range -> 400 validation_error |
+| promo_redemptions | id, promo_id FK, order_id UNIQUE FK, user_id FK, created_at, released_at NULL | promo_redemptions_live_user UNIQUE(promo_id,user_id) WHERE released_at IS NULL -> 409 promo_code_already_used |
+| seats | id, ticket_type_id FK, label, seq BIGINT, status IN ('available','held','sold'), order_id NULL FK, ticket_id NULL | seats_tt_label_lc UNIQUE(ticket_type_id, lower(label)) -> 400 validation_error (create) ; seats_status_ck; seats_tt_seq UNIQUE(ticket_type_id, seq) |
+| order_items.seats | TEXT[] NULL (labels as ordered); tickets.seat TEXT NULL | n/a |
+| tickets.transfer_count | INT NOT NULL DEFAULT 0 | tk_transfer_ck CHECK 0..3 -> 409 transfer_limit_reached (backstop) |
+| indexes | tickets(lower(holder_email)), tickets(code) already UNIQUE, seats(ticket_type_id, seq), promo_redemptions(promo_id) WHERE released_at IS NULL | |
+Every new constraint name is added to the constraintCodes map in the same job (B14).
+
+### T2.4 Lock order (all write paths: create, expire, cancel, refund, waitlist promotion)
+event row FOR SHARE -> ticket-type rows ascending id -> promo rows ascending id (`SELECT ... ORDER BY id FOR UPDATE`) -> seat rows ascending id (all seat writes under the ticket-type lock) -> orders -> tickets ascending id. Transfer takes only the ticket row lock (plain read of event; judge C5b), so it cannot deadlock with refund/cancel. Test: two promos x two ticket types crossed, parallel create + expire + cancel, 0 x 5xx.
+
+### T2.5 Invariants (I33-I38)
+| Id | Invariant | Enforced by | Proving test |
+|---|---|---|---|
+| I33 | promo redemptions <= max_redemptions; `redemptions` = live holding orders | one `UPDATE promo_codes SET redemptions=redemptions+1 WHERE id=$1 AND active AND (starts_at IS NULL OR starts_at<=clock_timestamp()) AND (ends_at IS NULL OR ends_at>clock_timestamp()) AND (max_redemptions IS NULL OR redemptions<max_redemptions) RETURNING`; on 0 rows re-read once to classify; PATCH max = one conditional UPDATE `WHERE id=$1 AND ($2 IS NULL OR redemptions<=$2)`; CHECKs; release in same transaction as expire/cancel; before checks, under the promo lock, release rows of pending orders with expires_at<=clock_timestamp() (set released_at, redemptions -= n; sweeper and expireDue skip released rows); GET/list compute the effective count the same way | X87 + guard proof (drop conditional UPDATE: test fails), X89 sweeper-off cross-type case |
+| I34 | one live redemption per (promo,user) | partial UNIQUE index; 23505 -> 409 promo_code_already_used; pre-check already_used before the cap UPDATE | X88 + guard proof (drop index) |
+| I35 | seat held/sold by at most one live order; count(seats held or sold) = sold_qty + held | conditional `UPDATE seats SET status='held', order_id=$o WHERE id = ANY(ids ascending) AND (status='available' OR effective-expired)` with row-count = requested; same transaction as order; effective status uses orders.expires_at > clock_timestamp() in seat map, hold and remaining | X95, X96 + guard proof (drop conditional seat UPDATE), sweeper-off tiny-hold test |
+| I36 | total = sum(price_paid+fee+tax); refund.amount_cents = sum(refunded_cents); net = sum over tickets of paid orders of (price_paid+fee+tax - coalesce(refunded_cents,0)); net >= fees_cents + tax_cents | stored at create, void sets refunded_cents in the same transaction; check queries in tests | X92, X94 (refund one fee ticket then cancel event; zero fee; .5 tax) |
+| I37 | transfer, check-in and refund on one ticket: exactly one wins | transfer = conditional `UPDATE tickets SET holder_email,code,transfer_count+1 WHERE id=$1 AND status='valid' AND lower(holder_email)=$2 AND transfer_count<3 AND <event published, not started> RETURNING`; on 0 rows diagnostic read: 404 not holder, then ticket_void, ticket_checked_in, transfer_closed, transfer_limit_reached; check-in UPDATE `WHERE code=$1 AND status='valid'` (id+code, 0 rows -> re-look-up by code: none 404, checked_in 409); CHECK transfer_count<=3 | X99 + guard proofs (drop code predicate; drop holder predicate) |
+| I38 | tax = (x*bps+5000)/10000 in BIGINT, x = paid+fee; no overflow (max 2e8*2500 = 5e11 < 2^53) | SQL/TS integer math, no floats | X93 |
+
+### T2.6 Attack cases (renumbered; X87 = old X68 ... X101 = old X82)
+X87 50 parallel orders same promo, max 5 -> 5 x 201, rest 409 exhausted. X88 20 parallel same-user same-code (different keys) -> 1 x 201, rest 409 already_used; also cap 1 + same user twice -> already_used. X89 release: expire/cancel releases (sweeper off, cross-type), reuse OK; refund and paid-order keep; event cancel releases pending orders only. X90 replay with promo -> same body, +1 redemption only, even after deactivation/exhaustion/seat sold; different code or code-vs-none -> 409 idempotency_conflict; seats order-insensitive and case-insensitive in hash. X91 promo boundaries (3/4/32/33, underscore, mixed-case dup, percent 0/1/100/101, amount 0/1/2^53-1/2^53, ends=starts, foreign tt ids, PATCH known non-editable/empty, lower below used, DELETE 404, one-sided window). X92 math (percent floor, amount > price, mixed lines, bps 0/2500/2501, fee 0/1e8/1e8+1, price 0 + fee not free, 100% + fee). X93 tax half-up .5 cases. X94 total identity; later price/fee/tax change leaves old orders; refund excludes fee, cancel includes fee, sum refunded = amount, summary fees/tax after partial refund; old row read-back after migration. X95 30 overlapping seat orders parallel -> each seat in <=1 order, only 201/409, 0 x 5xx. X96 seat validation (dup in line, dup across merged lines, unknown, case-insensitive, quantity on seated, seats on unseated, both/neither, 0/5001 labels, 11-char, dup labels, PATCH seats/quantity, max_per_order counts seats, 5,000-label create one bulk statement + seat map pagination). X97 seat lifecycle: expiry/cancel/refund free seats, waitlist seat promotion, import seated rows in `errors`, seat map order and 404 on draft, seat in check-in/attendees/export. X98 transfer access (buyer after transfer 404, other 404, staff 404 on holder routes, 401 anonymous on both, long id, bad/same-holder email case variants 400, void/checked-in/started/draft, old code 404, new code works, check order 404 -> 400 -> 409s, void-by-cancel gives ticket_void). X99 transfer races (vs old-code check-in, vs refund, 10 parallel = 1 x 200 rest 404, 4th 409, 0 x 5xx). X100 code leakage (transfer 200 has no code, buyer no code on transferred tickets, old holder /me/tickets empty, webhook no code, owner/staff see new code and seat). X101 promo role matrix (cells in T2.1).
+
+### T2.7 Contract diff (applied by J22 to docs/CONTRACT.md at G2; J27 trims wording only)
+New/changed endpoints (11): POST/GET `/api/orgs/{orgId}/events/{eventId}/promo-codes`, PATCH `.../promo-codes/{promoId}` (owner+staff, team scope); GET `/api/events/{id}/ticket-types/{ttId}/seats?cursor&limit` (public, published only else 404, `{items:[{label,status}], next_cursor}` creation order); POST `/api/tickets/{ticketId}/transfer` `{to_email}` -> 200 `{ticket}` (no code); GET `/api/tickets/{ticketId}` (holder only); changed: POST `/api/events/{id}/orders` (+`promo_code`, line `seats`), ticket-type create (`seats` XOR `quantity`, `fee_cents`), PATCH (`fee_cents`; seats/quantity 400 on seated), event create/PATCH (`tax_rate_bps`).
+Shapes: promo_code `{id, code (UPPER), discount_type, discount_value, max_redemptions|null, redemptions, ticket_type_ids, starts_at|null, ends_at|null, active, created_at}`. ticket_type adds `fee_cents`, `seated`; seated `remaining` = quantity - sold - held. event adds `tax_rate_bps`. order adds `subtotal_cents, discount_cents, fees_cents, tax_cents, total_cents`; free iff total_cents = 0. ticket adds `seat|null, price_paid_cents, fee_cents, tax_cents, refunded_cents|null, transfer_count, holder_email`; `code` per viewer rule only. Ledger payment entry = total_cents; summary adds `fees_cents`, `tax_cents`; gross = ever-paid totals; refunded = sum refunded_cents of void tickets; net = gross - refunded. Export header `seat` after `ticket_type`. Webhook types + `ticket.transferred` `{ticket (no code), from_email, to_email}`.
+Order-create check order (D72): 401, 404 event, 400 static (header, lines, seat labels unknown/duplicate/case, quantity-for-seated, seats-for-unseated, promo_code type/format, foreign tt, max_per_order counting seats), idempotency lookup (hash = event + lines merged by tt + seats lower-cased sorted + promo trimmed upper-cased, null = absent; replay returns stored 201, touches no promo/seat), 400 invalid_promo_code, 409 sales_closed, 409 promo_code_already_used, 409 promo_code_exhausted, 409 sold_out / seat_unavailable. One transaction; failed request stores nothing.
+Viewer-aware `serializeTicket(ticket, viewer)`: `code` only to current holder (email, case-insensitive) and org owner/staff (team scope); used by order create/get/pay/refund, /me/orders, /me/tickets, GET ticket, transfer 200, attendees, check-in, webhooks.
+Errors added: 400 invalid_promo_code; 409 promo_code_taken, promo_code_exhausted, promo_code_already_used, max_redemptions_below_used, seat_unavailable, transfer_closed, transfer_limit_reached; 409 event_cancelled for promo POST/PATCH on cancelled event (D64). Other 400s = validation_error.
+Cascade text: event cancel refunds paid + fee + tax per ticket (stores refunded_cents), cancels pending orders and releases their promo redemption and seats in the same transaction; paid orders keep redemption. Refund (normal) = price_paid + tax per ticket.
+
+### T2.8 Constraint -> code additions
+promo_event_code_lc 409 promo_code_taken; promo_redemptions_live_user 409 promo_code_already_used; promo_cap_ck 409 promo_code_exhausted; promo_window_ck/promo_pct_range/tt_fee_range/ev_tax_range 400 validation_error; seats_tt_label_lc 400 validation_error; tk_transfer_ck 409 transfer_limit_reached; ord_total_identity, tk_amounts, tk_refunded_le internal (a failure is a bug; mapped 500 only via safety net, proved unreachable by X92/X94).
+
+### T2.9 Job list (twist 2)
+| Job | R ids | Tier | Files | Order | File-independent of |
+|---|---|---|---|---|---|
+| J22 pricing core + hooks + serializer + CONTRACT diff | R178-R182, R183 price, R196 | T1 | migrations/140, pricing module, orders/refunds/ledger/import/events, serializeTicket, docs/CONTRACT.md | 1 (40' hard) | none |
+| J23 promo | R173-R177, R197 | T1 | migrations/150, promo module, expiry/cancel release | 2 after J22 | J24a, J25 except order-create hook |
+| J24a seats core (+import reject seated, waitlist seat promotion, waitlist join) | R184-R187 | T1 | migrations/160, seats module | 2 after J22 | J23, J25 |
+| J25 transfers | R189-R194 | T1 | migrations/170, tickets routes, check-in UPDATE | start parallel with J22 (see note), merge after J22 | J23, J24a |
+| J24b1 seat in check-in/attendees/export | R188 | T2 | attendees, export, check-in serializers | after J24a | J23, J25 |
+| J24b2 waitlist tests + remainder of waitlist seat part | R187 waitlist part | T2 | waitlist module | after J24a | |
+| J25b webhook ticket.transferred | R195 | T2 | webhooks/outbox | after J25 | |
+| J27 docs | all | T2 | docs/ only | after freeze | |
+Note (arch #7, blocking, accepted): import rejects seated rows and waitlist promotion of seated types move into J24a (otherwise cutting J24b leaves seatless tickets breaking I35). J24b2 keeps the extra waitlist tests only; J24b1 keeps output columns.
+J25 parallel with J22: YES for the route module, migration 170, conditional UPDATEs and tests (no pricing logic). It rebases on J22 for `serializeTicket` and merges after J22 (merge order J22, J23, J24a, J25). Hard rule: J25 touches refund paths only for `status` conditional; rebase conflict risk accepted.
+Cut order: J25b, J24b2, J27 trim, J24b1. Never J22, J23, J24a, J25; never an I33-I38 guard or role-matrix row.
+16:45 rule: any job not merged at 16:45 is cut to its T1 core (J22: fee/tax/total/refund; J23: create + cap + once-per-user + release; J24a: create, map, hold/release, seat_unavailable; J25: transfer + code swap + old-code 404); rest parked as accepted-risk rows in TWIST-LOG and DECISIONS. Orchestrator checks 16:45 and 17:30. J22 over 45' -> split refunds/ledger as J22b (merges before J25).
+
+## Missed owners (G2 twist 2)
+M1 schedule -> orchestrator 16:45/17:30 check. M2 usage U0 + token-proxy row before J22 -> orchestrator + scribe. M3 5,000-label create, body size, seat page cap -> J24a test (X96) + step 7. M4 BIGINT overflow -> J22 X92/X93. M5 webhook serializer no code, transfer_count in responses, lead-scoped hooks -> J25b (or accepted risk). M6 promo list pagination cap, cursor scope, team 404 not empty -> J23 X101. M7 twist 1 missed rows -> scribe before G3. M8 503/lock-timeout paths -> J23, J24a, J25 one test each. M9 affected old tests -> each maker runs the grep in its job file. M10 accepted-risk rows D62, D68, D73, transfer no-code, invalid_promo_code before sales_closed -> scribe, DECISIONS.
