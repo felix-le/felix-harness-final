@@ -1,0 +1,6 @@
+# Break J31 (webhook worker concurrent deliveries), branch job/J31-fix-webhook-timing, 0b1ee8b (ran)
+Verdict: no defects found. Stack: compose project bj31 :8095, WEBHOOK_ALLOWED_HOSTS=receiver,host.docker.internal,localhost,127.0.0.1, retry base 1 s, scratch receiver bj31-recv (alias receiver, admin :9140). Raw: work/raw/break-J31-*.txt
+Each file alone, 3 runs: security/step7-webhooks-real 5/5 x3 (X52 gap + 5 attempts ok); security/webhook-delivery 6/6 x3; webhook-transfer 5/5 x3; webhook-delivery (J12) 6 pass / 10 skipped x3 (skip = file's own ON flag, NOT RUN for those 10, same as before; X52 gap limit test is within the 6 passed run).
+Concurrency (new breaker-tests/security/j31-concurrency.test.ts, 1/1): 20 healthy deliveries arrived max 679 ms with a /hang receiver in flight (first try 1127 ms, had leftover hang jobs from other file; purged and rerun); hang hook exactly 5 POSTs, hit gaps 6.1/7.1/9.1/13.2 s = 5 s timeout + 1/2/4/8 s backoff; 5 delivery rows for hang, 20 for healthy, no duplicate (event, attempt).
+Invariants I1,I2,I3,I8,I11,I13,I19: 0 rows / 0. orders+pay quick files: 4 files, 75/75.
+Note: first concurrency run showed 7 /hang hits: leftover pending hang jobs of security/webhook-delivery on the shared receiver (test isolation, not product).

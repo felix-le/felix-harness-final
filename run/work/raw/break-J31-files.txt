@@ -1,0 +1,249 @@
+## security/step7-webhooks-real run 1
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-webhooks-real
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75274ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22035ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9034ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8296ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27743ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8089ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:54:06
+   Duration  75.43s (transform 19ms, setup 0ms, collect 19ms, tests 75.27s, environment 0ms, prepare 26ms)
+
+## security/step7-webhooks-real run 2
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-webhooks-real
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75234ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22036ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9031ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8262ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27749ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8086ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:55:22
+   Duration  75.39s (transform 18ms, setup 0ms, collect 19ms, tests 75.23s, environment 0ms, prepare 22ms)
+
+## security/step7-webhooks-real run 3
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-webhooks-real
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75197ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22031ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9031ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8273ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27727ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8077ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:56:38
+   Duration  75.34s (transform 19ms, setup 0ms, collect 19ms, tests 75.20s, environment 0ms, prepare 26ms)
+
+## security/webhook-delivery run 1
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 15567ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  354ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2250ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5685ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  5105ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1595ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  534ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:57:53
+   Duration  15.72s (transform 19ms, setup 0ms, collect 20ms, tests 15.57s, environment 0ms, prepare 25ms)
+
+## security/webhook-delivery run 2
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 15064ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  358ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2528ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5380ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  4259ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1606ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  879ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:58:09
+   Duration  15.21s (transform 19ms, setup 0ms, collect 19ms, tests 15.06s, environment 0ms, prepare 25ms)
+
+## security/webhook-delivery run 3
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 16186ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  350ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2531ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5653ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  5098ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1592ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  922ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:58:25
+   Duration  16.34s (transform 19ms, setup 0ms, collect 19ms, tests 16.19s, environment 0ms, prepare 25ms)
+
+## webhook-transfer run 1
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-transfer
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ webhook-transfer.test.ts (5 tests) 21658ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6121ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3452ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4184ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3621ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4274ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:58:41
+   Duration  21.81s (transform 20ms, setup 0ms, collect 20ms, tests 21.66s, environment 0ms, prepare 26ms)
+
+## webhook-transfer run 2
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-transfer
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ webhook-transfer.test.ts (5 tests) 21640ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6105ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3413ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4199ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3628ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4290ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:59:04
+   Duration  21.79s (transform 20ms, setup 0ms, collect 20ms, tests 21.64s, environment 0ms, prepare 25ms)
+
+## webhook-transfer run 3
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-transfer
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ webhook-transfer.test.ts (5 tests) 21622ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6093ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3457ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4183ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3619ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4263ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:59:26
+   Duration  21.79s (transform 20ms, setup 0ms, collect 21ms, tests 21.62s, environment 0ms, prepare 26ms)
+
+## webhook-delivery run 1
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-delivery
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/webhook-delivery.test.ts (6 tests) 14987ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  363ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2576ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5370ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  4816ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1282ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  538ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  6 passed | 10 skipped (16)
+   Start at  16:59:48
+   Duration  15.14s (transform 32ms, setup 0ms, collect 41ms, tests 14.99s, environment 0ms, prepare 50ms)
+
+## webhook-delivery run 2
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-delivery
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/webhook-delivery.test.ts (6 tests) 15389ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  670ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2573ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5372ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  4931ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1279ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  522ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  6 passed | 10 skipped (16)
+   Start at  17:00:03
+   Duration  15.56s (transform 35ms, setup 0ms, collect 52ms, tests 15.39s, environment 0ms, prepare 51ms)
+
+## webhook-delivery run 3
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-delivery
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/webhook-delivery.test.ts (6 tests) 14651ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  353ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2514ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5649ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  3944ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1594ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  556ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  6 passed | 10 skipped (16)
+   Start at  17:00:19
+   Duration  14.82s (transform 26ms, setup 0ms, collect 42ms, tests 14.65s, environment 0ms, prepare 50ms)
+

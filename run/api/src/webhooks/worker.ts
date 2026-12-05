@@ -64,10 +64,29 @@ async function processOne(c: Claimed): Promise<void> {
   });
 }
 
+const MAX_IN_FLIGHT = 50;
+const BATCH = 10;
+let inFlight = 0;
+
+/** Claims due jobs and starts each one independently (never awaited here), so a receiver that hangs for the 5 s
+ *  deadline cannot hold back other jobs or the next poll. Keeps claiming while a full batch comes back. */
 export async function tick(): Promise<void> {
   await sweepExhausted();
-  const claimed = await claimDue(10);
-  await Promise.allSettled(claimed.map((c) => processOne(c)));
+  for (;;) {
+    const room = MAX_IN_FLIGHT - inFlight;
+    if (room <= 0) return;
+    const limit = Math.min(BATCH, room);
+    const claimed = await claimDue(limit);
+    for (const c of claimed) {
+      inFlight++;
+      processOne(c)
+        .catch((err) => console.error({ loop: 'webhook-worker', err: String(err?.message ?? err) }, 'delivery failed'))
+        .finally(() => {
+          inFlight--;
+        });
+    }
+    if (claimed.length < limit) return;
+  }
 }
 
 export function startWorker(intervalMs = 500): WorkerHandle {

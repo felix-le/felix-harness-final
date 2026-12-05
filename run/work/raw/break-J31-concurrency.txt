@@ -1,0 +1,23 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/j31-concurrency
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+stdout | security/j31-concurrency.test.ts > hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps
+healthy arrived [33m20[39m max ms [33m679[39m
+
+stdout | security/j31-concurrency.test.ts > hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps
+hang attempts [33m5[39m gaps s [ [33m6.1[39m, [33m7.1[39m, [33m9.1[39m, [33m13.2[39m ]
+deliveries rows whk_1CUTD0PWXN9RZaZbVwC-mw|20|1
+whk_aaMY0s9gzsTOjwxKFNtMBQ|5|5
+
+ ✓ security/j31-concurrency.test.ts (1 test) 57440ms
+   ✓ hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps  57439ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:01:42
+   Duration  57.58s (transform 17ms, setup 0ms, collect 16ms, tests 57.44s, environment 0ms, prepare 24ms)
+

@@ -1,0 +1,27 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' orders.test pay.test
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J31/run/breaker-tests
+
+ ✓ security/pay.test.ts (16 tests) 383ms
+ ✓ security/orders.test.ts (14 tests) 445ms
+ ✓ orders.test.ts (27 tests) 3470ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1026ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  789ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  366ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ pay.test.ts (18 tests) 4904ms
+   ✓ pay success > parallel double-pay: exactly one 200, one ledger row, tickets once  1546ms
+   ✓ pay success > pay vs cancel race: consistent end state  1547ms
+   ✓ invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run  406ms
+
+ Test Files  4 passed (4)
+      Tests  75 passed (75)
+   Start at  17:02:50
+   Duration  5.06s (transform 92ms, setup 0ms, collect 134ms, tests 9.20s, environment 0ms, prepare 99ms)
+
