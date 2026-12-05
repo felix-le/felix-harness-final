@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.env
+/harness/
+brain/**
+!brain/*/
+!brain/*/v4-PLAN.md
+.claude/commands/brain-combat.md
+debate/
+run-*.tgz
+dist
+.claude/settings.local.json
+.claude/worktrees/
+*.key
