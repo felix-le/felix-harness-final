@@ -3,6 +3,8 @@ import { startServer, type TestServer } from './helpers/http.js';
 import { setupDb, closeDb, pool } from './helpers/db.js';
 import { mkUser } from './helpers/orgs.js';
 import { mkSale, placeOrder, remainingOf } from './helpers/orders-create.js';
+import { startSweeper } from '../api/src/jobs/sweeper.js';
+import { mkPending, payOrder } from './helpers/pay-cancel-expiry.js';
 
 let srv: TestServer;
 beforeAll(async () => {
@@ -40,5 +42,28 @@ describe('expiry (R76, R77)', () => {
     const us = await Promise.all(Array.from({ length: 20 }, () => mkUser(srv.baseUrl)));
     const rs = await Promise.all(us.map((u) => placeOrder(srv.baseUrl, u.token, s.event.id, [{ ticket_type_id: id, quantity: 1 }])));
     expect(rs.filter((r) => r.status === 201)).toHaveLength(5);
+  });
+});
+
+describe('sweeper (R90)', () => {
+  it('sweeper materialises expiry', async () => {
+    const a = await mkPending(srv.baseUrl, 2);
+    const b = await mkPending(srv.baseUrl, 2);
+    await payOrder(srv.baseUrl, b.buyer.token, b.order.id);
+    await pool.query(`UPDATE orders SET expires_at = now() - interval '1 second' WHERE id = $1`, [a.order.id]);
+    expect((await pool.query(`SELECT status FROM orders WHERE id = $1`, [a.order.id])).rows[0].status).toBe('pending');
+    const h = startSweeper(50);
+    try {
+      let st = 'pending';
+      for (let i = 0; i < 60 && st !== 'expired'; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        st = (await pool.query(`SELECT status FROM orders WHERE id = $1`, [a.order.id])).rows[0].status;
+      }
+      expect(st).toBe('expired');
+    } finally {
+      h.stop();
+    }
+    expect((await pool.query(`SELECT status FROM orders WHERE id = $1`, [b.order.id])).rows[0].status).toBe('paid');
+    expect(await remainingOf(srv.baseUrl, a.event.id, a.ttId)).toBe(20);
   });
 });
