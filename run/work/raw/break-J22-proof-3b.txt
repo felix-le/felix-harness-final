@@ -1,0 +1,15 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' pricing-j22 -t lock order
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J22/run/breaker-tests
+
+ ✓ pricing-j22.test.ts (34 tests | 33 skipped) 1841ms
+   ✓ J22 refund lock order (guard for removed ticket-type / order / ticket locks) > parallel multi-type refunds in opposite type orders: no 5xx (deadlock), order refunded, ledger consistent  1840ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 33 skipped (34)
+   Start at  15:32:38
+   Duration  2.04s (transform 29ms, setup 0ms, collect 34ms, tests 1.84s, environment 0ms, prepare 32ms)
+

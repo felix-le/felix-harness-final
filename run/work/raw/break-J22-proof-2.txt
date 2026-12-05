@@ -1,0 +1,43 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' pricing-j22
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J22/run/breaker-tests
+
+ ✓ pricing-j22.test.ts (33 tests) 31689ms
+   ✓ J22 tax rounding and totals > price 5 fee 0 bps 1000: tax half-up, total identity, stored on tickets  936ms
+   ✓ J22 tax rounding and totals > price 4 fee 0 bps 1000: tax half-up, total identity, stored on tickets  890ms
+   ✓ J22 tax rounding and totals > price 15 fee 0 bps 1000: tax half-up, total identity, stored on tickets  889ms
+   ✓ J22 tax rounding and totals > price 14 fee 0 bps 1000: tax half-up, total identity, stored on tickets  889ms
+   ✓ J22 tax rounding and totals > price 3 fee 2 bps 1000: tax half-up, total identity, stored on tickets  907ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 500: tax half-up, total identity, stored on tickets  895ms
+   ✓ J22 tax rounding and totals > price 199 fee 1 bps 1300: tax half-up, total identity, stored on tickets  861ms
+   ✓ J22 tax rounding and totals > price 9999 fee 0 bps 1: tax half-up, total identity, stored on tickets  870ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 2500: tax half-up, total identity, stored on tickets  888ms
+   ✓ J22 tax rounding and totals > price 0 fee 1 bps 2500: tax half-up, total identity, stored on tickets  855ms
+   ✓ J22 tax rounding and totals > price 100000000 fee 100000000 bps 2500: tax half-up, total identity, stored on tickets  832ms
+   ✓ J22 tax rounding and totals > price 7 fee 0 bps 0: tax half-up, total identity, stored on tickets  842ms
+   ✓ J22 tax rounding and totals > multi-line order: totals are per-ticket sums, rounding per ticket not per order  646ms
+   ✓ J22 tax rounding and totals > price 0 + fee is not free: pending, payable, ledger payment = total  792ms
+   ✓ J22 tax rounding and totals > pay of a pending order uses frozen amounts, not the current event/ticket values  673ms
+   ✓ J22 existing orders unchanged by PATCH > price, fee and tax PATCH do not change paid/pending orders, tickets, or refund amounts  681ms
+   ✓ J22 refunds, event cancel, ledger > refund = paid + tax, fee kept; refunded_cents per void ticket; summary  982ms
+   ✓ J22 refunds, event cancel, ledger > refund of price-0 fee ticket: refunds just tax; amount may be 0 without breaking identities  808ms
+   ✓ J22 refunds, event cancel, ledger > refund one fee ticket, then cancel event: remaining refunded paid+fee+tax; ledger sums  1102ms
+   ✓ J22 refunds, event cancel, ledger > event cancel with fee-only (price 0) paid order refunds fee + tax  858ms
+   ✓ J22 refunds, event cancel, ledger > cancel pending/expired do not touch fees_cents; gross counts only paid  813ms
+   ✓ J22 refunds, event cancel, ledger > order refunded fully: order.status refunded; per-order sum of refunded_cents + kept fees = total  796ms
+   ✓ J22 refunds, event cancel, ledger > CSV import tickets cost 0: price, fee and tax 0, no ledger effect, refunded_cents sane after cancel  1049ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion order carries fee and tax (maker edit of waitlist.ts)  807ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion of price-0 + fee ticket is pending (not free)  1550ms
+   ✓ J22 concurrency > parallel refunds of different tickets of one order: order ends refunded, ledger consistent (detects removed order/ticket locks)  1820ms
+   ✓ J22 concurrency > same ticket refunded in parallel with different keys: exactly one 201, rest 409, one refund row  731ms
+   ✓ J22 concurrency > refund racing event cancel: every ticket void once, refunded_cents correct, ledger = sum  5631ms
+   ✓ J22 concurrency > parallel payments and refunds across orders: payment entries = totals, no 5xx  1067ms
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  15:31:10
+   Duration  31.85s (transform 27ms, setup 0ms, collect 30ms, tests 31.69s, environment 0ms, prepare 27ms)
+

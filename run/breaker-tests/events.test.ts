@@ -19,7 +19,7 @@ describe("events create + shape", () => {
     const r = await mkEv(o, u, { description: undefined, starts_at_local: "2031-06-01T10:00:30", ends_at_local: "2031-06-01T12:00:00" });
     expect(r.status).toBe(201);
     const e = r.body.event;
-    expect(Object.keys(e).sort()).toEqual(["cover_url","created_at","description","ends_at","ends_at_local","id","org_id","starts_at","starts_at_local","status","team_id","timezone","title","updated_at"]);
+    expect(Object.keys(e).sort()).toEqual(["cover_url","created_at","description","ends_at","ends_at_local","id","org_id","starts_at","starts_at_local","status","tax_rate_bps","team_id","timezone","title","updated_at"]);
     expect(e.id).toMatch(/^evt_[A-Za-z0-9_-]{22}$/);
     expect(e.status).toBe("draft"); expect(e.description).toBe(""); expect(e.cover_url).toBeNull(); expect(e.team_id).toBeNull();
     expect(e.starts_at_local).toBe("2031-06-01T10:00:30"); expect(e.ends_at_local).toBe("2031-06-01T12:00");
@@ -112,7 +112,7 @@ describe("ticket types", () => {
     const { u, o, e } = await setup();
     const r = await mkTt(o, e.id, u); expect(r.status).toBe(201);
     const t = r.body.ticket_type;
-    expect(Object.keys(t).sort()).toEqual(["created_at","event_id","id","max_per_order","name","price_cents","quantity","remaining","sales_end","sales_start"]);
+    expect(Object.keys(t).sort()).toEqual(["created_at","event_id","fee_cents","id","max_per_order","name","price_cents","quantity","remaining","sales_end","sales_start"]);
     expect(t.id).toMatch(/^tt_[A-Za-z0-9_-]{22}$/);
     expect(t.max_per_order).toBe(10); expect(t.remaining).toBe(10); expect(t.sales_start).toBeNull(); expect(t.sales_end).toBeNull();
     const r2 = await mkTt(o, e.id, u, { sales_start: "2030-01-01T10:00:00+02:00", sales_end: "2030-01-02T00:00:00Z" });

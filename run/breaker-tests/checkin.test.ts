@@ -47,7 +47,7 @@ describe("check-in contract", () => {
     expect(r.body.ticket.status).toBe("checked_in"); expect(r.body.ticket.id).toBe(t[0].id);
     expect(Date.parse(r.body.ticket.checked_in_at)).toBeGreaterThan(Date.now() - 60000);
     expect(r.body.ticket.checked_in_at).toMatch(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
-    expect(Object.keys(r.body.ticket).sort()).toEqual(["checked_in_at","code","created_at","event_id","holder_email","holder_name","id","order_id","price_cents","status","ticket_type_id","ticket_type_name"]);
+    expect(Object.keys(r.body.ticket).sort()).toEqual(["checked_in_at","code","created_at","event_id","fee_cents","holder_email","holder_name","id","order_id","price_cents","price_paid_cents","refunded_cents","status","tax_cents","ticket_type_id","ticket_type_name"]);
     expectError(await s.ci(s.ev.e.id, t[0].code, s.owner.token), 409, "already_checked_in");
     expectError(await s.ci(s.ev.e.id, t[0].code, s.staff.token), 409, "already_checked_in");
     const r2 = await s.ci(s.ev.e.id, t[1].code, s.owner.token);

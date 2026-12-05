@@ -21,6 +21,7 @@ const CreateEvent = Type.Object({
   timezone: Str(1, 64),
   starts_at_local: Str(1, 32),
   ends_at_local: Str(1, 32),
+  tax_rate_bps: Type.Optional(Type.Integer({ minimum: 0, maximum: 2500 })),
 });
 const TeamRef = Type.Union([Type.String({ maxLength: 200 }), Type.Null()]);
 const CreateEventBody = Type.Composite([CreateEvent, Type.Object({ team_id: Type.Optional(TeamRef) })]);
@@ -90,9 +91,9 @@ export default async function events(app: FastifyInstance) {
       const t = resolveTimes(b.timezone, b.starts_at_local, b.ends_at_local);
       const id = newId('evt');
       await tx.query(
-        `INSERT INTO events (id, org_id, title, description, timezone, starts_local, ends_local, starts_at, ends_at, team_id)
-         VALUES ($1, $2, $3, $4, $5, $6::timestamp, $7::timestamp, $8, $9, $10)`,
-        [id, orgId, b.title, b.description ?? '', b.timezone, t.startLocal, t.endLocal, t.sUtc, t.eUtc, b.team_id ?? null],
+        `INSERT INTO events (id, org_id, title, description, timezone, starts_local, ends_local, starts_at, ends_at, team_id, tax_rate_bps)
+         VALUES ($1, $2, $3, $4, $5, $6::timestamp, $7::timestamp, $8, $9, $10, $11)`,
+        [id, orgId, b.title, b.description ?? '', b.timezone, t.startLocal, t.endLocal, t.sUtc, t.eUtc, b.team_id ?? null, b.tax_rate_bps ?? 0],
       );
       return (await load(tx, orgId, id, req.user!.id)).row;
     });
@@ -146,8 +147,8 @@ export default async function events(app: FastifyInstance) {
       const t = resolveTimes(next.timezone, next.starts, next.ends);
       await tx.query(
         `UPDATE events SET title = $2, description = $3, timezone = $4, starts_local = $5::timestamp, ends_local = $6::timestamp,
-                starts_at = $7, ends_at = $8, team_id = $9, updated_at = now() WHERE id = $1 AND org_id = $10`,
-        [eventId, next.title, next.description, next.timezone, t.startLocal, t.endLocal, t.sUtc, t.eUtc, nextTeam, orgId],
+                starts_at = $7, ends_at = $8, team_id = $9, tax_rate_bps = $11, updated_at = now() WHERE id = $1 AND org_id = $10`,
+        [eventId, next.title, next.description, next.timezone, t.startLocal, t.endLocal, t.sUtc, t.eUtc, nextTeam, orgId, b.tax_rate_bps ?? cur.tax_rate_bps],
       );
       return (await load(tx, orgId, eventId, req.user!.id)).row;
     });

@@ -1,4 +1,5 @@
-// Refund of specific tickets. Lock order (plan.md): event FOR SHARE -> ticket types ascending id -> order -> tickets ascending id.
+// Refund of specific tickets: price_paid + tax per ticket, the fee is kept; refunded_cents is stored in the same UPDATE as the void (I36).
+// Lock order (plan.md): event FOR SHARE -> ticket types ascending id -> order -> tickets ascending id.
 import { createHash } from 'node:crypto';
 import type { Tx } from './db.js';
 import { AppError, conflict, notFound, validation } from './errors.js';
@@ -56,7 +57,7 @@ export async function refundTickets(tx: Tx, userId: string, orgId: string, order
   const locked = (await tx.query(`SELECT status FROM orders WHERE id = $1 AND org_id = $2 FOR UPDATE`, [orderId, orgId])).rows[0];
   if (!locked || (locked.status !== 'paid' && locked.status !== 'partially_refunded')) throw conflict('Order cannot be refunded', 'invalid_order_state');
   const trows = (
-    await tx.query(`SELECT id, status, price_cents, ticket_type_id FROM tickets WHERE order_id = $1 AND id = ANY($2::text[]) ORDER BY id FOR UPDATE`, [orderId, ids])
+    await tx.query(`SELECT id, status, price_paid_cents, tax_cents, ticket_type_id FROM tickets WHERE order_id = $1 AND id = ANY($2::text[]) ORDER BY id FOR UPDATE`, [orderId, ids])
   ).rows;
   const byId = new Map(trows.map((t: any) => [t.id as string, t]));
   for (const id of ids) {
@@ -65,7 +66,7 @@ export async function refundTickets(tx: Tx, userId: string, orgId: string, order
     if (t.status === 'checked_in') throw conflict('Ticket already checked in', 'ticket_checked_in');
   }
 
-  const upd = await tx.query(`UPDATE tickets SET status = 'void' WHERE order_id = $1 AND id = ANY($2::text[]) AND status = 'valid' RETURNING ticket_type_id`, [orderId, ids]);
+  const upd = await tx.query(`UPDATE tickets SET status = 'void', refunded_cents = price_paid_cents + tax_cents WHERE order_id = $1 AND id = ANY($2::text[]) AND status = 'valid' RETURNING ticket_type_id`, [orderId, ids]);
   if (upd.rowCount !== ids.length) throw conflict('Ticket already refunded', 'already_refunded');
   const perType = new Map<string, number>();
   for (const r of upd.rows) perType.set(r.ticket_type_id, (perType.get(r.ticket_type_id) ?? 0) + 1);
@@ -74,7 +75,7 @@ export async function refundTickets(tx: Tx, userId: string, orgId: string, order
     [[...perType.keys()], [...perType.values()]],
   );
 
-  const amount = trows.reduce((s: number, t: any) => s + (t.price_cents as number), 0);
+  const amount = trows.reduce((s: number, t: any) => s + Number(t.price_paid_cents) + Number(t.tax_cents), 0);
   const refundId = newId('ref');
   const ins = await tx.query(
     `INSERT INTO refunds (id, org_id, order_id, amount_cents, reason) VALUES ($1, $2, $3, $4, 'refund') RETURNING id, order_id, amount_cents, created_at`,

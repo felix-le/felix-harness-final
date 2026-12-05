@@ -1,0 +1,56 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' waitlist
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J22/run/breaker-tests
+
+ ✓ security/waitlist.test.ts (10 tests) 1023ms
+stdout | waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero
+remaining reads=426 after-expiry=403 nonzero-while-waitlisted=0 []
+
+ ❯ waitlist.test.ts (18 tests | 1 failed) 84325ms
+   ✓ waitlist join checks and FIFO releases > join check order: 401, 404 unknown/draft/foreign tt, not_sold_out, already_on_waitlist, sales_closed first  387ms
+   ✓ waitlist join checks and FIFO releases > FIFO: cancel promotes first, positions shift, leave/me/delete 188ms
+   ✓ waitlist join checks and FIFO releases > release of 3 units with 1 waiter and 2 waiters: promotes exactly waiters, rest public  312ms
+   ✓ waitlist join checks and FIFO releases > refund release promotes FIFO; free ticket promotion is paid with ticket 295ms
+   ✓ waitlist join checks and FIFO releases > X62 import with non-empty waitlist -> 409 sold_out, 0 tickets 239ms
+   ✓ waitlist join checks and FIFO releases > race: 50 join while one unit released; none lost, positions unique, I12  1846ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > stack has small hold 0ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+0ms: nobody but waiter gets the unit  3741ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+5ms: nobody but waiter gets the unit  3644ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+20ms: nobody but waiter gets the unit  3705ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+60ms: nobody but waiter gets the unit  3735ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+150ms: nobody but waiter gets the unit  3840ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+300ms: nobody but waiter gets the unit  3927ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+450ms: nobody but waiter gets the unit  4078ms
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+700ms: nobody but waiter gets the unit 4348ms
+     → expected 'expired' to be 'pending' // Object.is equality
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero  10386ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > X67 expired hold + new buyer: 409 sold_out, waiter pending order (repeat 10)  33050ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > promoted order expires -> next in line promoted  6601ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+700ms: nobody but waiter gets the unit
+AssertionError: expected 'expired' to be 'pending' // Object.is equality
+
+Expected: [32m"pending"[39m
+Received: [31m"expired"[39m
+
+ ❯ waitlist.test.ts:161:28
+    159|       const wo = await myOrders(w.token);
+    160|       expect(wo.length, "waiter has an order").toBe(1);
+    161|       expect(wo[0].status).toBe("pending");
+       |                            ^
+    162|       expect(await remaining(s)).toBe(0);
+    163|     }, 20000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 27 passed (28)
+   Start at  15:28:17
+   Duration  84.51s (transform 39ms, setup 0ms, collect 52ms, tests 85.35s, environment 0ms, prepare 53ms)
+

@@ -115,7 +115,7 @@ describe("refund behaviour", () => {
     expectError(await refund(s, order.id, [tickets[0].id]), 409, "invalid_order_state");
     expectError(await refund(s, order.id, tickets.map((t) => t.id)), 409, "invalid_order_state");
     const l = await ledger(s);
-    expect(l.body.summary).toEqual({ gross_cents: 3000, refunded_cents: 3000, net_cents: 0 });
+    expect(l.body.summary).toMatchObject({ gross_cents: 3000, refunded_cents: 3000, net_cents: 0 });
     expect(l.body.items.map((i: any) => [i.type, i.amount_cents])).toEqual([["payment", 3000], ["refund", 1000], ["refund", 2000]]);
   });
   it("per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing", async () => {
@@ -149,7 +149,7 @@ describe("refund behaviour", () => {
     expect(r2.status, r2.text).toBe(201); expect(r2.body.order.status).toBe("refunded");
     const l = await ledger(s);
     expect(l.body.items.map((i: any) => [i.type, i.amount_cents])).toEqual([["refund", 0], ["refund", 0]]);
-    expect(l.body.summary).toEqual({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
+    expect(l.body.summary).toMatchObject({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
     expect(cnt(`select count(*) from tickets where order_id='${order.id}' and status='void'`)).toBe(2);
   });
   it("price copied at issue: refund uses ticket price even after ticket type price change", async () => {

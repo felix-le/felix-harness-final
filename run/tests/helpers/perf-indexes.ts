@@ -27,16 +27,16 @@ export async function seedPerf(baseUrl: string): Promise<PerfFx> {
   const { rows: u } = await q(`SELECT id FROM users WHERE email_lc = $1`, [buyer.email.toLowerCase()]);
   // 5,000 paid orders x 2 tickets = 10,000 tickets, 5,000 payment ledger rows.
   await q(
-    `INSERT INTO orders (id, user_id, event_id, org_id, status, total_cents, expires_at, paid_at, card_last4)
-     SELECT ${pad('ord')}, $1, $2, $3, 'paid', 2000, now() + interval '1 hour', now(), '4242' FROM generate_series(1, 5000) g`,
+    `INSERT INTO orders (id, user_id, event_id, org_id, status, total_cents, subtotal_cents, expires_at, paid_at, card_last4)
+     SELECT ${pad('ord')}, $1, $2, $3, 'paid', 2000, 2000, now() + interval '1 hour', now(), '4242' FROM generate_series(1, 5000) g`,
     [u[0].id, ev1, orgId]);
   await q(
-    `INSERT INTO order_items (order_id, ticket_type_id, quantity, unit_price_cents)
-     SELECT ${pad('ord')}, $1::text, 2, 1000 FROM generate_series(1, 5000) g`, [tt1]);
+    `INSERT INTO order_items (order_id, ticket_type_id, quantity, unit_price_cents, paid_unit_cents)
+     SELECT ${pad('ord')}, $1::text, 2, 1000, 1000 FROM generate_series(1, 5000) g`, [tt1]);
   await q(
-    `INSERT INTO tickets (id, order_id, event_id, ticket_type_id, holder_email, holder_email_lc, holder_name, code, status, price_cents)
+    `INSERT INTO tickets (id, order_id, event_id, ticket_type_id, holder_email, holder_email_lc, holder_name, code, status, price_cents, price_paid_cents)
      SELECT 'tkt_' || lpad((g * 2 + s)::text, 22, '0'), ${pad('ord')}, $1::text, $2::text, $3::text, lower($3::text), 'Holder ' || g,
-            'code' || lpad((g * 2 + s)::text, 40, '0'), 'valid', 1000
+            'code' || lpad((g * 2 + s)::text, 40, '0'), 'valid', 1000, 1000
        FROM generate_series(1, 5000) g, generate_series(0, 1) s`,
     [ev1, tt1, buyer.email]);
   await q(

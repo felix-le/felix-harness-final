@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import type { Tx } from '../db.js';
 import { newId } from '../ids.js';
 
-export const ORDER_COLS = `o.id, o.user_id, o.event_id, o.org_id, o.total_cents, o.expires_at, o.card_last4, o.paid_at, o.created_at,
+export const ORDER_COLS = `o.id, o.user_id, o.event_id, o.org_id, o.total_cents, o.subtotal_cents, o.discount_cents, o.fees_cents, o.tax_cents, o.expires_at, o.card_last4, o.paid_at, o.created_at,
   (CASE WHEN o.status = 'pending' AND o.expires_at <= clock_timestamp() THEN 'expired' ELSE o.status END) AS status`;
 
 export const toOrder = (r: any, items: any[]) => ({
@@ -11,6 +11,10 @@ export const toOrder = (r: any, items: any[]) => ({
   event_id: r.event_id,
   user_id: r.user_id,
   status: r.status,
+  subtotal_cents: r.subtotal_cents,
+  discount_cents: r.discount_cents,
+  fees_cents: r.fees_cents,
+  tax_cents: r.tax_cents,
   total_cents: r.total_cents,
   items: items.map((i) => ({ ticket_type_id: i.ticket_type_id, quantity: i.quantity, unit_price_cents: i.unit_price_cents })),
   expires_at: r.expires_at.toISOString(),
@@ -19,7 +23,10 @@ export const toOrder = (r: any, items: any[]) => ({
   paid_at: r.paid_at ? r.paid_at.toISOString() : null,
 });
 
-export const toTicket = (r: any) => ({
+/** Who is looking. J25 fills the rule (code only to holder and org owner/staff); today every viewer sees the code. */
+export type Viewer = { userId?: string; email?: string; staffOfOrg?: boolean } | null | undefined;
+
+export const serializeTicket = (r: any, _viewer?: Viewer) => ({
   id: r.id,
   order_id: r.order_id ?? null,
   event_id: r.event_id,
@@ -30,32 +37,41 @@ export const toTicket = (r: any) => ({
   code: r.code,
   status: r.status,
   price_cents: r.price_cents,
+  price_paid_cents: r.price_paid_cents,
+  fee_cents: r.fee_cents,
+  tax_cents: r.tax_cents,
+  refunded_cents: r.refunded_cents ?? null,
   checked_in_at: r.checked_in_at ? r.checked_in_at.toISOString() : null,
   created_at: r.created_at.toISOString(),
 });
+
+export const toTicket = (r: any) => serializeTicket(r);
 
 /** 192 random bits, base64url (I18). */
 export const newCode = () => randomBytes(24).toString('base64url');
 
 export type Holder = { email: string; name: string };
-export type IssueLine = { ticket_type_id: string; name: string; quantity: number; unit_price_cents: number };
+export type IssueLine = { ticket_type_id: string; name: string; quantity: number; unit_price_cents: number; paid_unit_cents: number; fee_unit_cents: number; tax_unit_cents: number };
 
 /** Insert one ticket per unit (set-based, one statement) and bump sold_qty in the caller's transaction. */
 export async function issueTickets(tx: Tx, orderId: string, eventId: string, holder: Holder, lines: IssueLine[]) {
-  const ids: string[] = [], tts: string[] = [], prices: number[] = [], codes: string[] = [];
+  const ids: string[] = [], tts: string[] = [], prices: number[] = [], paids: number[] = [], fees: number[] = [], taxes: number[] = [], codes: string[] = [];
   for (const l of lines)
     for (let i = 0; i < l.quantity; i++) {
       ids.push(newId('tkt'));
       tts.push(l.ticket_type_id);
       prices.push(l.unit_price_cents);
+      paids.push(l.paid_unit_cents);
+      fees.push(l.fee_unit_cents);
+      taxes.push(l.tax_unit_cents);
       codes.push(newCode());
     }
   const { rows } = await tx.query(
-    `INSERT INTO tickets (id, order_id, event_id, ticket_type_id, holder_email, holder_email_lc, holder_name, code, price_cents)
-     SELECT u.id, $1, $2, u.tt, $3, lower($3), $4, u.code, u.price
-       FROM unnest($5::text[], $6::text[], $7::text[], $8::bigint[]) AS u(id, tt, code, price)
-     RETURNING id, order_id, event_id, ticket_type_id, holder_email, holder_name, code, status, price_cents, checked_in_at, created_at, seq`,
-    [orderId, eventId, holder.email, holder.name, ids, tts, codes, prices],
+    `INSERT INTO tickets (id, order_id, event_id, ticket_type_id, holder_email, holder_email_lc, holder_name, code, price_cents, price_paid_cents, fee_cents, tax_cents)
+     SELECT u.id, $1, $2, u.tt, $3, lower($3), $4, u.code, u.price, u.paid, u.fee, u.tax
+       FROM unnest($5::text[], $6::text[], $7::text[], $8::bigint[], $9::bigint[], $10::bigint[], $11::bigint[]) AS u(id, tt, code, price, paid, fee, tax)
+     RETURNING id, order_id, event_id, ticket_type_id, holder_email, holder_name, code, status, price_cents, price_paid_cents, fee_cents, tax_cents, refunded_cents, checked_in_at, created_at, seq`,
+    [orderId, eventId, holder.email, holder.name, ids, tts, codes, prices, paids, fees, taxes],
   );
   rows.sort((a: any, b: any) => a.seq - b.seq);
   const nameOf = new Map(lines.map((l) => [l.ticket_type_id, l.name]));

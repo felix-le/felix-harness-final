@@ -115,7 +115,7 @@ describe("J18 lead ledger", () => {
     const full = await w.ledger(w.O); expect(full.status).toBe(200);
     const fullOrders = full.body.items.map((x: any) => x.order_id);
     for (const e of Object.values(evs)) expect(fullOrders).toContain(e.orderId);
-    expect(full.body.summary).toEqual({ gross_cents: 1400 + 2000 + 600 + 1000 + 1800, refunded_cents: 1000 + 1000 + 900 + 300, net_cents: 6800 - 3200 });
+    expect(full.body.summary).toMatchObject({ gross_cents: 1400 + 2000 + 600 + 1000 + 1800, refunded_cents: 1000 + 1000 + 900 + 300, net_cents: 6800 - 3200 });
     const expectFor = async (u: U, evKeys: (keyof typeof evs)[]) => {
       const r = await w.ledger(u); expect(r.status, r.text).toBe(200);
       const allowed = new Set(evKeys.map((x) => evs[x].orderId));
@@ -124,7 +124,7 @@ describe("J18 lead ledger", () => {
       expect(r.body.items.length).toBe(exp.length);
       const gross = exp.filter((x: any) => x.type === "payment").reduce((s: number, x: any) => s + x.amount_cents, 0);
       const ref = exp.filter((x: any) => x.type === "refund").reduce((s: number, x: any) => s + x.amount_cents, 0);
-      expect(r.body.summary).toEqual({ gross_cents: gross, refunded_cents: ref, net_cents: gross - ref });
+      expect(r.body.summary).toMatchObject({ gross_cents: gross, refunded_cents: ref, net_cents: gross - ref });
       return r;
     };
     await expectFor(LMu, ["Mu", "J"]);
@@ -137,7 +137,7 @@ describe("J18 lead ledger", () => {
     expect((await w.ledger(null)).status).toBe(401);
     // exact numbers for LMu: Music 2000 gross, 1000 refunded; Jazz 600 gross 300 refunded
     const r = await w.ledger(LMu);
-    expect(r.body.summary).toEqual({ gross_cents: 2600, refunded_cents: 1300, net_cents: 1300 });
+    expect(r.body.summary).toMatchObject({ gross_cents: 2600, refunded_cents: 1300, net_cents: 1300 });
   });
 
   it("cursor walk never leaks; replay across callers 400; summary stable over pages", async () => {
@@ -179,7 +179,7 @@ describe("J18 lead ledger", () => {
     const L2 = await w.inTeam(w.Mu, "lead");
     expect((await api("PATCH", `/api/orgs/${w.org}/events/${e.e.id}`, { team_id: w.Sp }, { token: w.O.token })).status).toBe(200);
     expect((await w.ledger(L2)).body.items.length).toBe(0);
-    expect((await w.ledger(L2)).body.summary).toEqual({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
+    expect((await w.ledger(L2)).body.summary).toMatchObject({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
     expect((await w.refund(L2, e.orderId, [e.tickets[0]])).status).toBe(404);
   });
 

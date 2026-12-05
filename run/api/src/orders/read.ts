@@ -22,7 +22,7 @@ export async function itemsOf(db: Db, orderIds: string[]): Promise<Map<string, a
 export async function ticketsOf(db: Db, orderId: string) {
   const { rows } = await db.query(
     `SELECT t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name, t.code,
-            t.status, t.price_cents, t.checked_in_at, t.created_at
+            t.status, t.price_cents, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at
        FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id WHERE t.order_id = $1 ORDER BY t.seq`,
     [orderId],
   );
@@ -92,7 +92,7 @@ export async function listOrders(db: Db, where: 'user_id' | 'org_id', ownerId: s
 export async function listMyTickets(db: Db, userId: string, afterSeq: number | null, limitPlus1: number) {
   const { rows } = await db.query(
     `SELECT t.seq, t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name, t.code,
-            t.status, t.price_cents, t.checked_in_at, t.created_at
+            t.status, t.price_cents, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at
        FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id
       WHERE t.holder_email_lc = (SELECT lower(email) FROM users WHERE id = $1) AND ($2::bigint IS NULL OR t.seq > $2)
       ORDER BY t.seq LIMIT $3`,

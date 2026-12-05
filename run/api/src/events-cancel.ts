@@ -22,16 +22,16 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
   // Tickets to void, then void them.
   await tx.query(
     `CREATE TEMP TABLE cx_t ON COMMIT DROP AS
-       SELECT t.id, t.order_id, t.price_cents FROM tickets t WHERE t.event_id = $1 AND t.status <> 'void'`,
+       SELECT t.id, t.order_id, (t.price_paid_cents + t.fee_cents + t.tax_cents) AS refund_cents FROM tickets t WHERE t.event_id = $1 AND t.status <> 'void'`,
     [eventId],
   );
-  await tx.query(`UPDATE tickets t SET status = 'void' FROM cx_t WHERE t.id = cx_t.id`);
+  await tx.query(`UPDATE tickets t SET status = 'void', refunded_cents = cx_t.refund_cents FROM cx_t WHERE t.id = cx_t.id`);
 
   // Paid orders with money and voided tickets: one refund each.
   await tx.query(
     `CREATE TEMP TABLE cx_o ON COMMIT DROP AS
        SELECT o.id AS order_id, ${SQL_ID('ref')} AS refund_id, ${SQL_ID('whe')} AS whe_id, ${SQL_ID('led')} AS led_id,
-              SUM(c.price_cents)::bigint AS amount, clock_timestamp() AS created_at
+              SUM(c.refund_cents)::bigint AS amount, clock_timestamp() AS created_at
          FROM orders o JOIN cx_t c ON c.order_id = o.id
         WHERE o.event_id = $1 AND o.status IN ('paid', 'partially_refunded') AND o.total_cents > 0
         GROUP BY o.id`,
@@ -55,7 +55,7 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
        SELECT x.whe_id, $1, 'order.refunded',
               jsonb_build_object('id', x.whe_id, 'type', 'order.refunded', 'created_at', ${ISO('clock_timestamp()')},
                 'data', jsonb_build_object(
-                  'order', jsonb_build_object('id', o.id, 'event_id', o.event_id, 'user_id', o.user_id, 'status', o.status, 'total_cents', o.total_cents,
+                  'order', jsonb_build_object('id', o.id, 'event_id', o.event_id, 'user_id', o.user_id, 'status', o.status, 'subtotal_cents', o.subtotal_cents, 'discount_cents', o.discount_cents, 'fees_cents', o.fees_cents, 'tax_cents', o.tax_cents, 'total_cents', o.total_cents,
                      'items', COALESCE((SELECT jsonb_agg(jsonb_build_object('ticket_type_id', i.ticket_type_id, 'quantity', i.quantity, 'unit_price_cents', i.unit_price_cents) ORDER BY i.ticket_type_id)
                                           FROM order_items i WHERE i.order_id = o.id), '[]'::jsonb),
                      'expires_at', ${ISO('o.expires_at')}, 'card_last4', o.card_last4, 'created_at', ${ISO('o.created_at')}, 'paid_at', ${ISO('o.paid_at')}),

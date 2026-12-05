@@ -9,6 +9,7 @@ import { check } from '../validate.js';
 import { expireDue } from './expiry.js';
 import * as idem from './idempotency.js';
 import { ORDER_COLS, issueTickets, toOrder } from './tickets.js';
+import { insertPricedOrder, priceLines, reserveSeats, resolvePromo } from './pricing.js';
 
 export const OrderBody = Type.Object({
   items: Type.Array(
@@ -26,7 +27,7 @@ export type CreateResult = { status: number; body: any };
  */
 export async function createOrder(tx: Tx, userId: string, eventId: string, keyHeader: unknown, rawBody: unknown): Promise<CreateResult> {
   const ev = EVT_ID_RE.test(eventId)
-    ? (await tx.query(`SELECT id, org_id, starts_at FROM events WHERE id = $1 AND status = 'published' FOR SHARE`, [eventId])).rows[0]
+    ? (await tx.query(`SELECT id, org_id, starts_at, tax_rate_bps FROM events WHERE id = $1 AND status = 'published' FOR SHARE`, [eventId])).rows[0]
     : undefined;
   if (!ev) throw notFound();
 
@@ -53,7 +54,7 @@ export async function createOrder(tx: Tx, userId: string, eventId: string, keyHe
   await tx.query(`SELECT id FROM ticket_types WHERE id = ANY($1::text[]) ORDER BY id FOR UPDATE`, [ids]);
   await expireDue(tx, ids);
   const { rows: tts } = await tx.query(
-    `SELECT t.id, t.name, t.price_cents, t.quantity, t.sold_qty,
+    `SELECT t.id, t.name, t.price_cents, t.fee_cents, t.quantity, t.sold_qty,
             ((t.sales_start IS NOT NULL AND clock_timestamp() < t.sales_start)
               OR (t.sales_end IS NOT NULL AND clock_timestamp() >= t.sales_end)
               OR clock_timestamp() >= $3::timestamptz) AS closed,
@@ -65,21 +66,20 @@ export async function createOrder(tx: Tx, userId: string, eventId: string, keyHe
   if (tts.some((t: any) => t.closed)) throw conflict('Sales are closed', 'sales_closed');
   for (const t of tts) if (merged.get(t.id)! > t.quantity - t.sold_qty - t.held) throw conflict('Not enough tickets left', 'sold_out');
 
+  // C2 hooks: promo (J23) and seats (J24a) run here, after idempotency and the ticket type locks; no-ops in J22.
+  const hookCtx = { userId, eventId, lines: [...merged].map(([ticket_type_id, quantity]) => ({ ticket_type_id, quantity })), body };
+  const discounts = await resolvePromo(tx, hookCtx);
+  await reserveSeats(tx, hookCtx);
+
   const u = (await tx.query(`SELECT email, name FROM users WHERE id = $1`, [userId])).rows[0];
-  const lines = tts.map((t: any) => ({ ticket_type_id: t.id, name: t.name, quantity: merged.get(t.id)!, unit_price_cents: t.price_cents }));
-  const total = lines.reduce((s, l) => s + l.quantity * l.unit_price_cents, 0);
+  const priced = priceLines(
+    tts.map((t: any) => ({ ticket_type_id: t.id, name: t.name, quantity: merged.get(t.id)!, unit_price_cents: Number(t.price_cents), fee_cents: Number(t.fee_cents), discount_unit_cents: discounts.get(t.id) ?? 0 })),
+    Number(ev.tax_rate_bps),
+  );
+  const lines = priced.lines;
   const orderId = newId('ord');
-  const free = total === 0;
-  await tx.query(
-    `INSERT INTO orders (id, user_id, event_id, org_id, status, total_cents, expires_at, paid_at)
-     VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + make_interval(secs => $7), CASE WHEN $5 = 'paid' THEN clock_timestamp() END)`,
-    [orderId, userId, eventId, ev.org_id, free ? 'paid' : 'pending', total, config.orderHoldSeconds],
-  );
-  await tx.query(
-    `INSERT INTO order_items (order_id, ticket_type_id, quantity, unit_price_cents)
-     SELECT $1, u.tt, u.q, u.p FROM unnest($2::text[], $3::int[], $4::bigint[]) AS u(tt, q, p)`,
-    [orderId, lines.map((l) => l.ticket_type_id), lines.map((l) => l.quantity), lines.map((l) => l.unit_price_cents)],
-  );
+  const free = priced.total === 0;
+  await insertPricedOrder(tx, { id: orderId, userId, eventId, orgId: ev.org_id, free, holdSeconds: config.orderHoldSeconds, source: 'purchase', priced });
   const tickets = free ? await issueTickets(tx, orderId, eventId, u, lines) : [];
   const { rows } = await tx.query(`SELECT ${ORDER_COLS} FROM orders o WHERE o.id = $1`, [orderId]);
   const order = toOrder(rows[0], lines);

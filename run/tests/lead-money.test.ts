@@ -129,7 +129,7 @@ describe('R6 ledger row x actors, R2 ledger filtered', () => {
     await ref(w, w.owner.token, eM);
     const { items, summary } = await allLedger(w, w.owner.token);
     expect(items).toHaveLength(4);
-    expect(summary).toEqual({ gross_cents: 9000, refunded_cents: 1000, net_cents: 8000 });
+    expect(summary).toEqual({ gross_cents: 9000, refunded_cents: 1000, net_cents: 8000, fees_cents: 0, tax_cents: 0 });
   });
   it('lead of TM sees only Music entries; summary equals those rows', async () => {
     const { w, eM, eS, eN } = await setup();
@@ -138,7 +138,7 @@ describe('R6 ledger row x actors, R2 ledger filtered', () => {
     const { items, summary } = await allLedger(w, w.lm.token);
     expect(items.map((i) => i.order_id).sort()).toEqual([eM.orderId, eM.orderId].sort());
     expect(items.some((i) => [eS.orderId, eN.orderId].includes(i.order_id))).toBe(false);
-    expect(summary).toEqual({ gross_cents: 3000, refunded_cents: 1000, net_cents: 2000 });
+    expect(summary).toEqual({ gross_cents: 3000, refunded_cents: 1000, net_cents: 2000, fees_cents: 0, tax_cents: 0 });
     const sum = (t: string) => items.filter((i) => i.type === t).reduce((s, i) => s + i.amount_cents, 0);
     expect(summary.gross_cents).toBe(sum('payment'));
     expect(summary.refunded_cents).toBe(sum('refund'));
@@ -148,7 +148,7 @@ describe('R6 ledger row x actors, R2 ledger filtered', () => {
     const { items, summary } = await allLedger(w, w.la.token);
     expect(new Set(items.map((i) => i.order_id))).toEqual(new Set([eM.orderId, eS.orderId]));
     expect(items.some((i) => i.order_id === eN.orderId)).toBe(false);
-    expect(summary).toEqual({ gross_cents: 6000, refunded_cents: 0, net_cents: 6000 });
+    expect(summary).toEqual({ gross_cents: 6000, refunded_cents: 0, net_cents: 6000, fees_cents: 0, tax_cents: 0 });
   });
   it('lead of no events: 200 empty zeros', async () => {
     const { w } = await setup();
@@ -160,7 +160,7 @@ describe('R6 ledger row x actors, R2 ledger filtered', () => {
     const r2 = await led(w2, w2.ls.token);
     expect(r2.status).toBe(200);
     expect(r2.body.items).toEqual([]);
-    expect(r2.body.summary).toEqual({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
+    expect(r2.body.summary).toEqual({ gross_cents: 0, refunded_cents: 0, net_cents: 0, fees_cents: 0, tax_cents: 0 });
   });
   it('lead cursor does not replay for another actor; removed lead gets 403 at once', async () => {
     const { w } = await setup();

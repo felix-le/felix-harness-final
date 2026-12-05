@@ -34,6 +34,16 @@ export default async function ledger(app: FastifyInstance) {
           owner ? [orgId] : [orgId, req.user!.id],
         )
       ).rows[0];
+      // fees_cents: fees of tickets of ever-paid orders minus fees actually refunded (event cancel refunds the fee, a normal refund does not).
+      // tax_cents: tax of the tickets still not void.
+      const f = (
+        await c.query(
+          `SELECT COALESCE(sum(t.fee_cents - GREATEST(COALESCE(t.refunded_cents, 0) - t.price_paid_cents - t.tax_cents, 0)), 0)::bigint AS fees,
+                  COALESCE(sum(t.tax_cents) FILTER (WHERE t.status <> 'void'), 0)::bigint AS tax
+             FROM tickets t WHERE t.order_id IN (SELECT order_id FROM ledger_entries WHERE org_id = $1 AND type = 'payment'${filter.replace('$4', '$2')})`,
+          owner ? [orgId] : [orgId, req.user!.id],
+        )
+      ).rows[0];
       await c.query('COMMIT');
       const page = await buildPage(
         rows.map((r: any) => ({ seq: r.seq as number, entry: { id: r.id, order_id: r.order_id, type: r.type, amount_cents: r.amount_cents as number, created_at: r.created_at.toISOString() } })),
@@ -41,7 +51,7 @@ export default async function ledger(app: FastifyInstance) {
         scope,
         (r) => r.entry,
       );
-      return { ...page, summary: { gross_cents: s.gross as number, refunded_cents: s.refunded as number, net_cents: (s.gross - s.refunded) as number } };
+      return { ...page, summary: { gross_cents: s.gross as number, refunded_cents: s.refunded as number, net_cents: (s.gross - s.refunded) as number, fees_cents: f.fees as number, tax_cents: f.tax as number } };
     } catch (e) {
       await c.query('ROLLBACK').catch(() => {});
       throw e;

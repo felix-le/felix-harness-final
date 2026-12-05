@@ -25,7 +25,7 @@ describe('ledger (R93-R103)', () => {
     const s = await mkSale(srv.baseUrl);
     const r = await ledger(srv.baseUrl, s.owner.token, s.org.id);
     expect(r.status).toBe(200);
-    expect(r.body).toEqual({ items: [], next_cursor: null, summary: { gross_cents: 0, refunded_cents: 0, net_cents: 0 } });
+    expect(r.body).toEqual({ items: [], next_cursor: null, summary: { gross_cents: 0, refunded_cents: 0, net_cents: 0, fees_cents: 0, tax_cents: 0 } });
   });
   it('auth: 401, non-member 404, staff 403, bad query 400', async () => {
     const s = await mkSale(srv.baseUrl);
@@ -49,7 +49,7 @@ describe('ledger (R93-R103)', () => {
     expect(all.body.items.map((e: any) => e.type)).toEqual(['payment', 'payment', 'refund']);
     expect(all.body.items[0]).toMatchObject({ order_id: p.order.id, type: 'payment', amount_cents: 3000 });
     expect(Object.keys(all.body.items[0]).sort()).toEqual(['amount_cents', 'created_at', 'id', 'order_id', 'type']);
-    expect(all.body.summary).toEqual({ gross_cents: 5000, refunded_cents: 1000, net_cents: 4000 });
+    expect(all.body.summary).toEqual({ gross_cents: 5000, refunded_cents: 1000, net_cents: 4000, fees_cents: 0, tax_cents: 0 });
     const pg1 = await ledger(srv.baseUrl, p.owner.token, p.org.id, '?limit=2');
     expect(pg1.body.items).toHaveLength(2);
     expect(pg1.body.next_cursor).toBeTruthy();

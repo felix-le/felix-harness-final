@@ -1,0 +1,404 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' pricing-j22
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J22/run/breaker-tests
+
+ ❯ pricing-j22.test.ts (33 tests | 10 failed) 26296ms
+   ✓ J22 tax rounding and totals > price 5 fee 0 bps 1000: tax half-up, total identity, stored on tickets  907ms
+   ✓ J22 tax rounding and totals > price 4 fee 0 bps 1000: tax half-up, total identity, stored on tickets  863ms
+   ✓ J22 tax rounding and totals > price 15 fee 0 bps 1000: tax half-up, total identity, stored on tickets  927ms
+   ✓ J22 tax rounding and totals > price 14 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1071ms
+   ✓ J22 tax rounding and totals > price 3 fee 2 bps 1000: tax half-up, total identity, stored on tickets  1096ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 500: tax half-up, total identity, stored on tickets  939ms
+   ✓ J22 tax rounding and totals > price 199 fee 1 bps 1300: tax half-up, total identity, stored on tickets  900ms
+   ✓ J22 tax rounding and totals > price 9999 fee 0 bps 1: tax half-up, total identity, stored on tickets  893ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 2500: tax half-up, total identity, stored on tickets  905ms
+   ✓ J22 tax rounding and totals > price 0 fee 1 bps 2500: tax half-up, total identity, stored on tickets  841ms
+   ✓ J22 tax rounding and totals > price 100000000 fee 100000000 bps 2500: tax half-up, total identity, stored on tickets  848ms
+   ✓ J22 tax rounding and totals > price 7 fee 0 bps 0: tax half-up, total identity, stored on tickets  847ms
+   ✓ J22 tax rounding and totals > multi-line order: totals are per-ticket sums, rounding per ticket not per order  657ms
+   ✓ J22 tax rounding and totals > price 0 + fee is not free: pending, payable, ledger payment = total  807ms
+   ✓ J22 tax rounding and totals > price 0, fee 0, bps 2500: free, paid at create, no ledger 177ms
+   ✓ J22 tax rounding and totals > pay of a pending order uses frozen amounts, not the current event/ticket values  745ms
+   ✓ J22 bounds and public fields > fee_cents and tax_rate_bps boundaries on create and PATCH 145ms
+   ✓ J22 bounds and public fields > max fee and tax: no overflow, no 5xx; total exact 28ms
+   ✓ J22 bounds and public fields > public event and ticket type responses show tax_rate_bps and fee_cents 29ms
+   × J22 existing orders unchanged by PATCH > price, fee and tax PATCH do not change paid/pending orders, tickets, or refund amounts 138ms
+     → expected 'ref_DHAAeczD6086Nk-K3MeVrw' to be '' // Object.is equality
+   × J22 refunds, event cancel, ledger > refund = paid + tax, fee kept; refunded_cents per void ticket; summary 108ms
+     → expected [ 'null', 'void' ] to deeply equal [ '1151', 'void' ]
+   × J22 refunds, event cancel, ledger > refund of price-0 fee ticket: refunds just tax; amount may be 0 without breaking identities 108ms
+     → expected 'ref_B9AKHCaakYk8C7aqRDj9zQ' to be '' // Object.is equality
+   × J22 refunds, event cancel, ledger > refund one fee ticket, then cancel event: remaining refunded paid+fee+tax; ledger sums 263ms
+     → expected [ 'null', '1301', '1301' ] to deeply equal [ '1151', '1301', '1301' ]
+   ✓ J22 refunds, event cancel, ledger > event cancel with fee-only (price 0) paid order refunds fee + tax  1021ms
+   ✓ J22 refunds, event cancel, ledger > cancel pending/expired do not touch fees_cents; gross counts only paid  858ms
+   × J22 refunds, event cancel, ledger > order refunded fully: order.status refunded; per-order sum of refunded_cents + kept fees = total 178ms
+     → expected 1684 to be +0 // Object.is equality
+   ✓ J22 refunds, event cancel, ledger > CSV import tickets cost 0: price, fee and tax 0, no ledger effect, refunded_cents sane after cancel  1159ms
+   × J22 refunds, event cancel, ledger > waitlist promotion order carries fee and tax (maker edit of waitlist.ts) 137ms
+     → expected 'ref_btAakpF19BFK3jcQ0SSxLg' to be '' // Object.is equality
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion of price-0 + fee ticket is pending (not free)  1563ms
+   × J22 concurrency > parallel refunds of different tickets of one order: order ends refunded, ledger consistent (detects removed order/ticket locks) 1336ms
+     → expected 'ref_VU7B8jD5Dvfn2Uhr9U4Egg\nref_vFLPb…' to be '' // Object.is equality
+   × J22 concurrency > same ticket refunded in parallel with different keys: exactly one 201, rest 409, one refund row 182ms
+     → expected 'ref_2UbCIi5qXpi7NMiBLF-xRw' to be '' // Object.is equality
+   × J22 concurrency > refund racing event cancel: every ticket void once, refunded_cents correct, ledger = sum 5411ms
+     → spawnSync /bin/sh ENOENT
+   × J22 concurrency > parallel payments and refunds across orders: payment entries = totals, no 5xx 206ms
+     → spawnSync /bin/sh ENOENT
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  pricing-j22.test.ts > J22 existing orders unchanged by PATCH > price, fee and tax PATCH do not change paid/pending orders, tickets, or refund amounts
+AssertionError: expected 'ref_DHAAeczD6086Nk-K3MeVrw' to be '' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[31m+ ref_DHAAeczD6086Nk-K3MeVrw[39m
+
+ ❯ identities pricing-j22.test.ts:38:219
+
+ ❯ pricing-j22.test.ts:169:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 refunds, event cancel, ledger > refund = paid + tax, fee kept; refunded_cents per void ticket; summary
+AssertionError: expected [ 'null', 'void' ] to deeply equal [ '1151', 'void' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "1151",[39m
+[31m+   "null",[39m
+[2m    "void",[22m
+[2m  ][22m
+
+ ❯ pricing-j22.test.ts:181:91
+    179|     expect(rf.status, rf.text).toBe(201);
+    180|     expect(rf.body.refund.amount_cents).toBe(2 * (paid + tax));
+    181|     for (const i of [0, 1]) { const row = tRow(r.tickets[i].id); expec…
+       |                                                                                           ^
+    182|     expect(tRow(r.tickets[2].id)[3]).toBe("null");
+    183|     const L = await summaryOk(s);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 refunds, event cancel, ledger > refund of price-0 fee ticket: refunds just tax; amount may be 0 without breaking identities
+AssertionError: expected 'ref_B9AKHCaakYk8C7aqRDj9zQ' to be '' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[31m+ ref_B9AKHCaakYk8C7aqRDj9zQ[39m
+
+ ❯ identities pricing-j22.test.ts:38:219
+
+ ❯ pricing-j22.test.ts:197:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 refunds, event cancel, ledger > refund one fee ticket, then cancel event: remaining refunded paid+fee+tax; ledger sums
+AssertionError: expected [ 'null', '1301', '1301' ] to deeply equal [ '1151', '1301', '1301' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "1151",[39m
+[31m+   "null",[39m
+[2m    "1301",[22m
+[2m    "1301",[22m
+[2m  ][22m
+
+ ❯ pricing-j22.test.ts:206:92
+    204|     const c = await api("POST", `${s.base}/cancel`, undefined, { token…
+    205|     const full = 1001 + 150 + tax;
+    206|     expect([tRow(r.tickets[0].id)[3], tRow(r.tickets[1].id)[3], tRow(r…
+       |                                                                                            ^
+    207|     expect(sql(`select amount_cents from refunds where order_id='${r.o…
+    208|     // free order tickets void, refunded_cents 0 or null but no ledger
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 refunds, event cancel, ledger > order refunded fully: order.status refunded; per-order sum of refunded_cents + kept fees = total
+AssertionError: expected 1684 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1684[39m
+
+ ❯ summaryOk pricing-j22.test.ts:51:28
+     49|   expect(L.gross_cents - L.refunded_cents).toBe(L.net_cents);
+     50|   expect(L.gross_cents).toBe(n(`select coalesce(sum(total_cents),0) fr…
+     51|   expect(L.refunded_cents).toBe(n(`select coalesce(sum(t.refunded_cent…
+       |                            ^
+     52|   return L;
+     53| };
+ ❯ pricing-j22.test.ts:239:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 refunds, event cancel, ledger > waitlist promotion order carries fee and tax (maker edit of waitlist.ts)
+AssertionError: expected 'ref_btAakpF19BFK3jcQ0SSxLg' to be '' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[31m+ ref_btAakpF19BFK3jcQ0SSxLg[39m
+
+ ❯ identities pricing-j22.test.ts:38:219
+
+ ❯ pricing-j22.test.ts:267:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 concurrency > parallel refunds of different tickets of one order: order ends refunded, ledger consistent (detects removed order/ticket locks)
+AssertionError: expected 'ref_VU7B8jD5Dvfn2Uhr9U4Egg\nref_vFLPb…' to be '' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[31m+ ref_VU7B8jD5Dvfn2Uhr9U4Egg[39m
+[31m+ ref_vFLPb7DoTg7Dbwv7W3hQ2Q[39m
+[31m+ ref_938O8moeK2OPDmcIEHvFWw[39m
+[31m+ ref_QTgvxguz0a3W8Bd0Z2EkdA[39m
+[31m+ ref_EOmu8IXQ5cVW16YTmO2J7w[39m
+[31m+ ref_6QpnWWRfqnQRbDEeVHP_0w[39m
+[31m+ ref_YgCQI6e5en9kvV8GL0biow[39m
+[31m+ ref_El9C2bV5TMwEEhzo1EamUA[39m
+[31m+ ref_gEw_2R2cQU_yp-YKXKxeRA[39m
+[31m+ ref_DvUwi1-cwF--n6g6VjnZtQ[39m
+[31m+ ref_EkVDehwqh60h2XCUGgKtfQ[39m
+[31m+ ref_Q1iEHaIU9prAkpWxPswfNw[39m
+[31m+ ref_ldUXSZtJn_idhzqZSJ84rw[39m
+[31m+ ref_WMMJTGNvBi-1owKyBWrLWA[39m
+[31m+ ref_fhp8ic9k-jTlBmxRIJrebA[39m
+[31m+ ref_Smn2t-NcG0iH7jHZk2xeHQ[39m
+[31m+ ref_bTqe5r01TTbBTvjEhBqvCw[39m
+[31m+ ref_yu0vMuCb_kHyrN28cTkJyQ[39m
+[31m+ ref_ijlPNiY84LzUZdkBjEyxGA[39m
+[31m+ ref_0ljniM1bPSrp0Xixf0v4uA[39m
+[31m+ ref_geJvOJ3sh2iBsDUsw-EVJA[39m
+[31m+ ref_Xbhgh5ahegbdEtcgZZe52A[39m
+[31m+ ref_ae0487oYq6n5wCAfV9hHog[39m
+[31m+ ref_uMhzNCLDIsIfdEk_OQBWYw[39m
+[31m+ ref_DkLaYmel7xifLCUPyvH-bg[39m
+[31m+ ref_L20_jSEaScaB6sOplbYo6Q[39m
+[31m+ ref_NPhtLoP-j3FO8H8MUxbjUg[39m
+[31m+ ref_TiuUWEv_b5f97pL7cR_UKw[39m
+[31m+ ref_Ybk7lyFqDbXe5T6Ghwwaeg[39m
+[31m+ ref_8CQ7uIh0QLK7oLBgcJjUHw[39m
+[31m+ ref_cXIh7X8-PxFA7URWGCBKeQ[39m
+[31m+ ref_sc3W2ecRsVKwrifCLckdMw[39m
+[31m+ ref_6ZnuOU6igz5iFIuaYzfk7A[39m
+[31m+ ref_1k6bwnF6uHN9uBLjARzGlw[39m
+[31m+ ref_UdG8JF1isY-k1PbQsLSsRw[39m
+[31m+ ref_L1-mZrAezdbh0Jri0NaJrQ[39m
+[31m+ ref_3Ixlg-8HQO4jRmhsESaq8Q[39m
+[31m+ ref_7knIz2cZtLPd9oIbiS1pVw[39m
+[31m+ ref_ISgftP3PjgeKhFWfv22ZPQ[39m
+[31m+ ref_XjJgDowKVKOGxetbz6VLDw[39m
+[31m+ ref_wTtkwhok4IcaVrY3Hgjm6Q[39m
+[31m+ ref_eZSjavoFtxASxk5bqTyPsQ[39m
+[31m+ ref_sDyF6CuFgHFZMh1Uj_38Ew[39m
+[31m+ ref_Qfo7MHUvrpbLD4vFppNHTg[39m
+[31m+ ref_LbFlL-R-QPUyBFN66maODQ[39m
+[31m+ ref_D7lnu270ljmoh_zd9kSp3A[39m
+[31m+ ref_mCzUYJ_NyGvzqPtXKvIfpg[39m
+[31m+ ref_JdhFtgjNjSUn0WfAKoTcyg[39m
+[31m+ ref_OQCXM4iDgQlppbem2LrwbQ[39m
+[31m+ ref_DblY21VJnxUFpFqDg-cYEQ[39m
+[31m+ ref_YKvYWMQq5cGZsFFDhUTMwg[39m
+[31m+ ref_CjfcBJx_rfDvW7U73XFiXw[39m
+[31m+ ref_N42sElQosoKurgnZBucNqQ[39m
+[31m+ ref_GGxgptu8EMOXDJnL_IfdjA[39m
+[31m+ ref_tV9_xjIWQr7PaUjGwV1zIA[39m
+[31m+ ref_oDkZTStGuq7OBAVgq3IOQA[39m
+[31m+ ref_KY-DyNWdAeXW-oDykWdd_Q[39m
+[31m+ ref_KoxVjdg3gj505UUTA3RPQg[39m
+[31m+ ref_dB-jCi1yrf6L0EsfFAV5BQ[39m
+[31m+ ref_ZK7y-2L7nvHftAthKvAoKA[39m
+[31m+ ref_eLRx5jhB5YEhKjIzBnAjsQ[39m
+[31m+ ref_X5CHMl0RI8T5auFI5uMf_Q[39m
+[31m+ ref_vU_w32llo1K0LA9FXXsmzQ[39m
+[31m+ ref_BVwRS0rHNhyRxrGTLgeHjw[39m
+[31m+ ref_7Gk45sRllTiqnc9BzLejhQ[39m
+[31m+ ref_yHFqfDhAqDgHn9Jxw3xerQ[39m
+[31m+ ref_sNL2baHI8zY3Y426eXEvyQ[39m
+[31m+ ref_vTkph1XUpG0PcbBQdFEpBg[39m
+[31m+ ref_8nRyPy5MkvU78u5k-2irTQ[39m
+[31m+ ref_5dFXADesMQYCD6YTRdparw[39m
+[31m+ ref_aBpcPCrCv9VAzogrQtOduA[39m
+[31m+ ref_75DRlO-0BjhYlKWjwAVvyg[39m
+[31m+ ref_0j4B4uPsTHe7fh73hvo3fw[39m
+[31m+ ref_mLD5E5f8VlStWKmb2HVFmQ[39m
+[31m+ ref_R2J0l6QhqxXFpHimRfO5bA[39m
+[31m+ ref_g-hStORdXNXAqvd7ujr2ig[39m
+[31m+ ref_U-1YQ7OHMexQCl6fhoJXpw[39m
+[31m+ ref_c5d2D6XbEsvm0Y2oxFWo0g[39m
+[31m+ ref_WGaj05rRyRMAIgWOQp9oxg[39m
+[31m+ ref_y7q5kh1FZki9I3_b6Iu6aQ[39m
+[31m+ ref_v-EiAWVZ_toh4T9ATUuhCQ[39m
+[31m+ ref_DhbXbgeEkzPIGFCelnoOAw[39m
+[31m+ ref_tv03Gb2MPiH8TFYV4BbISw[39m
+[31m+ ref_wfxeZ9Y2VcBuauZ3uTdrhw[39m
+[31m+ ref_zqO4x19w0PT8wYpPYbFsUA[39m
+[31m+ ref_rUF1H2J9BVcdIZr7vY-vew[39m
+[31m+ ref_svyXz4KIoUA733FHhOQgCw[39m
+[31m+ ref_mXH9oMCuOjirnqdD2NPB3w[39m
+[31m+ ref_c2NwOn2aKANBLM-1huzcuA[39m
+[31m+ ref__HxSEvYRpjdYO0QDo4Xy5A[39m
+[31m+ ref_y9nJ7H5oMNDAcbnXCbGMTA[39m
+[31m+ ref_087UPk0HnnfDOjqjwNp1gA[39m
+[31m+ ref__6UeXAFBSPtNADzX0mvvyg[39m
+[31m+ ref_XOGNVZOV8FkZrK03-M6gjQ[39m
+[31m+ ref_Mbt9ubQp9Ss3gKGdoNlLEw[39m
+[31m+ ref_UogJQ4_ySncgm7pRsVUWQQ[39m
+[31m+ ref_I5dQwxJRdYgOUEeZOjV5PA[39m
+[31m+ ref_AGAO0TlR65ZIaqIVva46cQ[39m
+[31m+ ref_NEvZPUHvf8Wh70Ib_uX0mw[39m
+[31m+ ref_-70DhxdOd6_5zf-Y4KAZKA[39m
+[31m+ ref_Sd8A6ndOChmbiFipp20ccQ[39m
+[31m+ ref_UpdE2HWsgWZ4uX1qOlsjYA[39m
+[31m+ ref_DRxHT9FYKgIj1dmPnoTyTQ[39m
+[31m+ ref_q93Vhvouc6hgFbv8fLSvfw[39m
+[31m+ ref_RI1ECGNB2n2tx2zdWzqoDg[39m
+[31m+ ref_Fj-tlAMr-5vU0w9EzAHGCg[39m
+[31m+ ref_kvs3DpYJL6w7YGaiqOQqgg[39m
+[31m+ ref_K644uqSMneGLFD3TkkoVwA[39m
+[31m+ ref_rhyeDmPY9yhF84ItgCmneA[39m
+[31m+ ref_StvEyRPdJT-zTYHPuNrK-g[39m
+[31m+ ref_6EUwYxjvJ1IjmWQUNtUYiQ[39m
+[31m+ ref_8dYxPDwuwQ90HoafjGEQSw[39m
+[31m+ ref_D9aqZ0EzfxdNfRfm3oZaoQ[39m
+[31m+ ref_ZRWEeeP73cKakSLF9zr5MA[39m
+[31m+ ref_NTfjTRdS1gWcOnLIHKoMPg[39m
+[31m+ ref_bDCwbPBJWkDRGIWyY3NAFw[39m
+[31m+ ref_RDf-y9Hex_yW3nffqh0__Q[39m
+[31m+ ref_ZFL4niTn7Wy0BdOMGJGx3g[39m
+[31m+ ref_HPUnLTAmHOmSSbVMsNhxqQ[39m
+[31m+ ref_AUIylhmAvZZk9WuzrUJFuA[39m
+[31m+ ref_6iE86VRI-F2X84G_pNvVtA[39m
+[31m+ ref_NAq1ZRjvfRCIMe4QAxcOIw[39m
+[31m+ ref_vIVDhrnRm0gpiQuFOE6Qlw[39m
+[31m+ ref_UnwbDh0DLDZ4lLZv4IFC5Q[39m
+[31m+ ref_7YWWImwZNpjOYeJQfQ9PJw[39m
+[31m+ ref_BX0_PBgwHtwKCSijSWOm2g[39m
+[31m+ ref_6l8yAo9qsKUYcrtd0K0V0g[39m
+[31m+ ref_gV_eOcfjGALAiRApSBDEpg[39m
+[31m+ ref_-Wd4ailUtHLPKJ9ejhJCPA[39m
+[31m+ ref_BEEUJlx7jQ4Jsslj6LdE1w[39m
+[31m+ ref_3AkrQKz1npDKo83f4h3iyA[39m
+[31m+ ref_1eUXQfYIiZLU6HlTJQNHKQ[39m
+[31m+ ref_qXBx7-147y3uxyFOEW-iDg[39m
+[31m+ ref_2iqAtm75Lc0y2qJ2UwGPBQ[39m
+[31m+ ref_UBsS12FSG_F0-GDvjC-GvQ[39m
+[31m+ ref_1RwRdIBmZSg5wSsB9q2QaA[39m
+[31m+ ref_YG1-FjLgsRf917-bVSot_A[39m
+[31m+ ref_odeNEcrVsR6O88HyFU5O2g[39m
+[31m+ ref_imW1v201w9KLD4gDIh3BUg[39m
+[31m+ ref_851Z2wCovLCm1F0MX8_LJw[39m
+[31m+ ref_F_fqNJ1wEsKhYLP4j0O5AA[39m
+[31m+ ref_aIexRV0GtjbbxwTShKwC9A[39m
+[31m+ ref_HQp28U3NoNwopu3XaS41rQ[39m
+[31m+ ref_ozT-yvxrvMAJf0Z125hZlw[39m
+[31m+ ref_-rvKBP0aeayMTHlK7TdObg[39m
+[31m+ ref_qbVzVHUjDCm6fnSDV8CUuw[39m
+[31m+ ref_3X3IjS2l8xOQxShCW9hRXA[39m
+[31m+ ref_6kORFkR8Pejja1g42nNNkQ[39m
+[31m+ ref_0sY7VxPn8UMTYIlqAXGQMA[39m
+[31m+ ref_EKEku590c5ZqT24HfpaPCw[39m
+[31m+ ref_02NX-7CSZTdIXnEa7A7l9g[39m
+[31m+ ref_Dyglmyci3vV2wq1y0PkDpw[39m
+[31m+ ref_qsYhTmoddXxCNQwO0xljJw[39m
+[31m+ ref_h_Knhlr0I5wDr5c5hKLv-w[39m
+[31m+ ref_Ax9FrI6JjXn2Vgpf_CNLAw[39m
+[31m+ ref_85WtcK4QBNaXTk05LG1xNQ[39m
+[31m+ ref_SmEtehxbrprLsqZHKZcmHw[39m
+[31m+ ref_cPc2Emg4S79XjtvLsGVn8w[39m
+[31m+ ref_qQdnVXdzsD1u_KehH6PRiQ[39m
+[31m+ ref_TwQULqqHhubmGWAvqlU3hg[39m
+[31m+ ref_WBUH8W--6IxIpFiIEC7fcg[39m
+[31m+ ref_--DkC8jXcjg9Yc427ZDmsQ[39m
+[31m+ ref_YvuQorxohK5KGl47yzGajg[39m
+[31m+ ref_94BPUGzo7G3c-0fTy7KNJA[39m
+[31m+ ref_2bcKVX0uvvpeprIxEr4dyQ[39m
+[31m+ ref_hvyX0v-mzOXXDpEJMYm_-g[39m
+[31m+ ref_KwrxHl6jIXcQ-hTr-wb8PA[39m
+[31m+ ref_7XPYwJPRrCSxw_iQBIWR5g[39m
+[31m+ ref_KBA5L9PFxgHPnjQQoowNEA[39m
+[31m+ ref_44scCZdEPa6tm4Y9BAQkow[39m
+[31m+ ref_hMVsZRmNFUddtNdszoIkEw[39m
+[31m+ ref_cjxtZL9E7HxVYDz88qpTrg[39m
+[31m+ ref_ljpIX6Xm-7BWGRsieEwY2g[39m
+[31m+ ref_VUOaTb1W2ewdbmqiZyHLwQ[39m
+[31m+ ref_S6H8K00B1zDfVf88H_f0cQ[39m
+[31m+ ref_tVQlDJyIECz9vGXLVVmUng[39m
+[31m+ ref_drfuTuczBBXjzdo1QiP8EQ[39m
+[31m+ ref_WlvV7LCrOh47ViQFNy2T9g[39m
+[31m+ ref_Kk8uVDeRaqM3YzDsE14jrA[39m
+[31m+ ref_G5Y_KMFE_v7uC3Hn6b7w_Q[39m
+[31m+ ref_w8Wn1gW-zzGcjQK9AbYnRg[39m
+[31m+ ref_LRodk7xOw_XArhdfLo6aWg[39m
+[31m+ ref_5TZ6OKzKE8gJA0OIxbZ1oQ[39m
+[31m+ ref_LgZ_QzCZzBlUvqyWGVwSQg[39m
+[31m+ ref_e2YcJGS9o9bdIWLAz7o5Hg[39m
+[31m+ ref_G_A7TBKC8qwp5GkkBVIkRA[39m
+[31m+ ref_mbtRZicnDL00AEW1UfPnGw[39m
+[31m+ ref_NZNgPnsd349Fn12rtMMdpg[39m
+[31m+ ref_JqnGhWJSN5gKosngJ642CQ[39m
+[31m+ ref_F4aQ2bO-WJHBwLHWV0mlKQ[39m
+[31m+ ref_Pt8aBuDdvwm58NaJbtcbXw[39m
+[31m+ ref_Ul5dP9JjbNjMMdnEYQOjPw[39m
+
+ ❯ identities pricing-j22.test.ts:38:219
+
+ ❯ pricing-j22.test.ts:292:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 concurrency > same ticket refunded in parallel with different keys: exactly one 201, rest 409, one refund row
+AssertionError: expected 'ref_2UbCIi5qXpi7NMiBLF-xRw' to be '' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[31m+ ref_2UbCIi5qXpi7NMiBLF-xRw[39m
+
+ ❯ identities pricing-j22.test.ts:38:219
+
+ ❯ pricing-j22.test.ts:303:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 concurrency > refund racing event cancel: every ticket void once, refunded_cents correct, ledger = sum
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pricing-j22.test.ts:6:28
+
+ ❯ identities pricing-j22.test.ts:45:10
+ ❯ pricing-j22.test.ts:312:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  pricing-j22.test.ts > J22 concurrency > parallel payments and refunds across orders: payment entries = totals, no 5xx
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pricing-j22.test.ts:6:28
+
+ ❯ n pricing-j22.test.ts:7:33
+ ❯ pricing-j22.test.ts:326:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 23 passed (33)
+   Start at  15:30:07
+   Duration  26.46s (transform 26ms, setup 0ms, collect 28ms, tests 26.30s, environment 0ms, prepare 24ms)
+

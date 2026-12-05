@@ -16,6 +16,7 @@ const Time = Type.Union([Type.String({ maxLength: 40 }), Type.Null()]);
 const CreateTT = Type.Object({
   name: Type.String({ minLength: 1, maxLength: 200 }),
   price_cents: Type.Integer({ minimum: 0, maximum: 100000000 }),
+  fee_cents: Type.Optional(Type.Integer({ minimum: 0, maximum: 100000000 })),
   quantity: Type.Integer({ minimum: 1, maximum: 1000000 }),
   max_per_order: Type.Optional(Type.Integer({ minimum: 1, maximum: 1000 })),
   sales_start: Type.Optional(Time),
@@ -61,9 +62,9 @@ export default async function ticketTypes(app: FastifyInstance) {
       if (status === 'cancelled') throw conflict('Event is cancelled', 'event_cancelled');
       const id = newId('tt');
       await tx.query(
-        `INSERT INTO ticket_types (id, event_id, name, price_cents, quantity, max_per_order, sales_start, sales_end)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [id, eventId, b.name, b.price_cents, b.quantity, b.max_per_order ?? 10, start, end],
+        `INSERT INTO ticket_types (id, event_id, name, price_cents, quantity, max_per_order, sales_start, sales_end, fee_cents)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [id, eventId, b.name, b.price_cents, b.quantity, b.max_per_order ?? 10, start, end, b.fee_cents ?? 0],
       );
       return ttRow(tx, id);
     });
@@ -95,8 +96,8 @@ export default async function ticketTypes(app: FastifyInstance) {
         if (quantity < cur.sold_qty + Number(held.rows[0].held)) throw conflict('Quantity below sold and held', 'quantity_below_sold');
       }
       await tx.query(
-        `UPDATE ticket_types SET name = $2, price_cents = $3, quantity = $4, max_per_order = $5, sales_start = $6, sales_end = $7 WHERE id = $1`,
-        [ttId, b.name ?? cur.name, b.price_cents ?? cur.price_cents, quantity, b.max_per_order ?? cur.max_per_order, start, end],
+        `UPDATE ticket_types SET name = $2, price_cents = $3, quantity = $4, max_per_order = $5, sales_start = $6, sales_end = $7, fee_cents = $8 WHERE id = $1`,
+        [ttId, b.name ?? cur.name, b.price_cents ?? cur.price_cents, quantity, b.max_per_order ?? cur.max_per_order, start, end, b.fee_cents ?? cur.fee_cents],
       );
       return ttRow(tx, ttId!);
     });

@@ -11,7 +11,7 @@ import { assertEventVisible } from '../orders/read.js';
 const auth = { config: { auth: true } };
 type P = { orgId: string; eventId: string };
 const COLS = `t.seq, t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name,
-  t.code, t.status, t.price_cents, t.checked_in_at, t.created_at`;
+  t.code, t.status, t.price_cents, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at`;
 const FROM = `FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id`;
 
 // Member of the org (404) and the event belongs to it (404); owner and staff are both allowed.

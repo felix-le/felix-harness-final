@@ -107,7 +107,7 @@ describe("J18 lead ledger: scope", () => {
     for (const i of la.body.items) expect(own.has(i.order_id), i.order_id).toBe(true);
     const pay = la.body.items.filter((i: any) => i.type === "payment").reduce((s: number, i: any) => s + i.amount_cents, 0);
     const ref = la.body.items.filter((i: any) => i.type === "refund").reduce((s: number, i: any) => s + i.amount_cents, 0);
-    expect(la.body.summary).toEqual({ gross_cents: pay, refunded_cents: ref, net_cents: pay - ref });
+    expect(la.body.summary).toMatchObject({ gross_cents: pay, refunded_cents: ref, net_cents: pay - ref });
     expect(all.body.items.length).toBeGreaterThan(la.body.items.length);
     // ancestor lead sees A,B,P events but not no-team
     const lp = await L("?limit=1000", LP.token); const ids = orderIds(lp);

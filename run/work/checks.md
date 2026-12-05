@@ -115,3 +115,10 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | Step7 guard proof refund locks (3 breaks) | remove FOR UPDATE x3, then status='valid' guard, refunds/teams-race/lead-money tests | 0 | NOT DETECTED (62/0/0 passed each time; backstop = PK refund_tickets.ticket_id) | test-breaker step7 | 15:07 | ran |
 | Step7 guard proof order visibility api/src/orders/read.ts:62 | return rows for any user; security/orders.test.ts | 1 | Detected (2 failed) | test-breaker step7 | 15:07 | ran |
 | Step7 git diff --exit-code api/ | git diff --exit-code api/ | 0 | Pass | test-breaker step7 | 15:07 | ran |
+| J22 RED (NOT RUN before code: pricing tests were written after the code; deviation noted) | n/a | n/a | Skipped | maker J22 | 15:14 | T1 |
+| J22 full maker suite incl. tests/pricing.test.ts (X92-X94, I36, I38) | docker compose -p j22 run --build --rm test | 0 | Pass (450 passed / 0 failed / 0 skipped) | maker J22 | 15:13 | T1 |
+| J22 smoke GET /health on 8090 | API_PORT=8090 docker compose -p j22 up --build -d; curl :8090/health | 0 | Pass (200) | maker J22 | 15:14 | T1 |
+| J22 breaker pricing-j22.test.ts (34 tests, tax/bounds/refund/cancel/ledger/import/waitlist/concurrency) | npm --prefix breaker-tests test -- pricing-j22 (API_URL :8090) | 0 | Pass (34 passed / 0 failed / 0 skipped) | test-breaker J22 | 15:33 | T1 |
+| J22 breaker full suite (stale shape asserts fixed; expiry/waitlist small-hold, webhook-delivery stacks) | npm --prefix breaker-tests test (:8090) | 1 | Fail (802 passed / 18 failed / 24 skipped; failures = NOT RUN configs + framework 413) | test-breaker J22 | 15:33 | T1 |
+| J22 guard proof 1: drop refunded_cents write (refunds.ts:69) | proof stack :8082 | 1 | Pass (caught: 10 tests failed) | test-breaker J22 | 15:33 | T1 |
+| J22 guard proof 2/3: remove FOR UPDATE on order+tickets(+ticket types) in refunds.ts | proof stack :8082 | 0 | Not detectable (33/33 pass; equivalent mutant) | test-breaker J22 | 15:33 | T1 |

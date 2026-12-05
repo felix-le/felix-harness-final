@@ -51,7 +51,7 @@ describe("attendees list", () => {
   it("attendee-visible 'code' field: spec/contract allow ticket shape (note only)", async () => {
     const s = await setup(); await s.buy(await reg("C"), 1);
     const r = await s.list("");
-    expect(Object.keys(r.body.items[0]).sort()).toEqual(["checked_in_at","code","created_at","event_id","holder_email","holder_name","id","order_id","price_cents","status","ticket_type_id","ticket_type_name"]);
+    expect(Object.keys(r.body.items[0]).sort()).toEqual(["checked_in_at","code","created_at","event_id","fee_cents","holder_email","holder_name","id","order_id","price_cents","price_paid_cents","refunded_cents","status","tax_cents","ticket_type_id","ticket_type_name"]);
   });
   it("?q= case-insensitive substring of name or email", async () => {
     const s = await setup();

@@ -46,12 +46,12 @@ export async function payOrder(tx: Tx, userId: string, orderId: string, raw: unk
   if (!upd.rowCount) throw invalid();
 
   const { rows: items } = await tx.query(
-    `SELECT oi.ticket_type_id, oi.quantity, oi.unit_price_cents, tt.name FROM order_items oi JOIN ticket_types tt ON tt.id = oi.ticket_type_id
+    `SELECT oi.ticket_type_id, oi.quantity, oi.unit_price_cents, oi.paid_unit_cents, oi.fee_unit_cents, oi.tax_unit_cents, tt.name FROM order_items oi JOIN ticket_types tt ON tt.id = oi.ticket_type_id
       WHERE oi.order_id = $1 ORDER BY oi.ticket_type_id`,
     [orderId],
   );
   const u = (await tx.query(`SELECT email, name FROM users WHERE id = $1`, [userId])).rows[0];
-  await issueTickets(tx, orderId, v.event_id, u, items.map((i: any) => ({ ticket_type_id: i.ticket_type_id, name: i.name, quantity: i.quantity, unit_price_cents: i.unit_price_cents })));
+  await issueTickets(tx, orderId, v.event_id, u, items.map((i: any) => ({ ticket_type_id: i.ticket_type_id, name: i.name, quantity: i.quantity, unit_price_cents: i.unit_price_cents, paid_unit_cents: i.paid_unit_cents, fee_unit_cents: i.fee_unit_cents, tax_unit_cents: i.tax_unit_cents })));
   const fresh = await visibleOrder(tx, orderId, userId);
   await tx.query(`INSERT INTO ledger_entries (id, org_id, order_id, type, amount_cents) VALUES ($1, $2, $3, 'payment', $4)`, [newId('led'), v.org_id, orderId, v.total_cents]);
   const body = await getOrderBody(tx, fresh);

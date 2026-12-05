@@ -138,7 +138,7 @@ describe("ledger", () => {
     expect((await ledger(org.id, B.token)).status).toBe(404);
     expect((await ledger(org.id, "")).status).toBe(401);
     expect((await ledger("org_AAAAAAAAAAAAAAAAAAAAAA")).status).toBe(404);
-    const o = await ledger(org2.id, C.token); expect(o.body.items).toEqual([]); expect(o.body.summary).toEqual({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
+    const o = await ledger(org2.id, C.token); expect(o.body.items).toEqual([]); expect(o.body.summary).toMatchObject({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
   });
   it("items scoped to org; summary arithmetic consistent", async () => {
     await paid(1);

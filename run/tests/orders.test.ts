@@ -17,7 +17,7 @@ const isErr = (r: { status: number; body: any }, s: number, c: string) => {
   expect(r.status).toBe(s);
   expect(r.body.error.code).toBe(c);
 };
-const ORDER_KEYS = ['card_last4', 'created_at', 'event_id', 'expires_at', 'id', 'items', 'paid_at', 'status', 'total_cents', 'user_id'];
+const ORDER_KEYS = ['card_last4', 'created_at', 'discount_cents', 'event_id', 'expires_at', 'fees_cents', 'id', 'items', 'paid_at', 'status', 'subtotal_cents', 'tax_cents', 'total_cents', 'user_id'];
 
 describe('orders: create (R64-R70)', () => {
   it('201 pending order with exact shape, holds inventory, tickets []', async () => {
@@ -55,7 +55,7 @@ describe('orders: create (R64-R70)', () => {
     expect(r.body.order.expires_at).toBeTruthy();
     expect(r.body.tickets).toHaveLength(2);
     const t = r.body.tickets[0];
-    expect(Object.keys(t).sort()).toEqual(['checked_in_at', 'code', 'created_at', 'event_id', 'holder_email', 'holder_name', 'id', 'order_id', 'price_cents', 'status', 'ticket_type_id', 'ticket_type_name']);
+    expect(Object.keys(t).sort()).toEqual(['checked_in_at', 'code', 'created_at', 'event_id', 'fee_cents', 'holder_email', 'holder_name', 'id', 'order_id', 'price_cents', 'price_paid_cents', 'refunded_cents', 'status', 'tax_cents', 'ticket_type_id', 'ticket_type_name']);
     expect(t.holder_email).toBe(s.buyer.email);
     expect(t.status).toBe('valid');
     expect(t.code.length).toBeGreaterThanOrEqual(32);

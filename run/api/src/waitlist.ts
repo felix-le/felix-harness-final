@@ -8,6 +8,7 @@ import { EVT_ID_RE, TT_ID_RE } from './inventory.js';
 import { emit } from './outbox-stub.js';
 import { expireDue } from './orders/expiry.js';
 import { ORDER_COLS, issueTickets, toOrder } from './orders/tickets.js';
+import { insertPricedOrder, priceLines } from './orders/pricing.js';
 
 const FREE_SQL = `(t.quantity - t.sold_qty - COALESCE((SELECT SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id
    WHERE oi.ticket_type_id = t.id AND o.status = 'pending' AND o.expires_at > clock_timestamp()), 0))::bigint`;
@@ -51,7 +52,7 @@ export async function promoteWaitlist(tx: Tx, ticketTypeIds: string[], settle = 
     if (w.rowCount) scheduleSettle(w.rows.map((r: any) => r.ticket_type_id));
   }
   const { rows: tts } = await tx.query(
-    `SELECT t.id, t.event_id, t.name, t.price_cents, e.org_id, ${FREE_SQL} AS free
+    `SELECT t.id, t.event_id, t.name, t.price_cents, t.fee_cents, e.tax_rate_bps, e.org_id, ${FREE_SQL} AS free
        FROM ticket_types t JOIN events e ON e.id = t.event_id
       WHERE t.id = ANY($1::text[]) AND e.status = 'published' ORDER BY t.id`,
     [ids],
@@ -69,15 +70,11 @@ export async function promoteWaitlist(tx: Tx, ticketTypeIds: string[], settle = 
 }
 
 async function promoteOne(tx: Tx, t: any, userId: string): Promise<void> {
-  const free = Number(t.price_cents) === 0;
+  const priced = priceLines([{ ticket_type_id: t.id, name: t.name, quantity: 1, unit_price_cents: Number(t.price_cents), fee_cents: Number(t.fee_cents) }], Number(t.tax_rate_bps));
+  const free = priced.total === 0;
   const orderId = newId('ord');
-  await tx.query(
-    `INSERT INTO orders (id, user_id, event_id, org_id, status, total_cents, expires_at, paid_at, source)
-     VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + make_interval(secs => $7), CASE WHEN $5 = 'paid' THEN clock_timestamp() END, 'waitlist')`,
-    [orderId, userId, t.event_id, t.org_id, free ? 'paid' : 'pending', t.price_cents, config.orderHoldSeconds],
-  );
-  await tx.query(`INSERT INTO order_items (order_id, ticket_type_id, quantity, unit_price_cents) VALUES ($1, $2, 1, $3)`, [orderId, t.id, t.price_cents]);
-  const line = { ticket_type_id: t.id, name: t.name, quantity: 1, unit_price_cents: t.price_cents };
+  await insertPricedOrder(tx, { id: orderId, userId, eventId: t.event_id, orgId: t.org_id, free, holdSeconds: config.orderHoldSeconds, source: 'waitlist', priced });
+  const line = priced.lines[0];
   const u = (await tx.query(`SELECT email, name FROM users WHERE id = $1`, [userId])).rows[0];
   const tickets = free ? await issueTickets(tx, orderId, t.event_id, u, [line]) : [];
   const { rows } = await tx.query(`SELECT ${ORDER_COLS} FROM orders o WHERE o.id = $1`, [orderId]);

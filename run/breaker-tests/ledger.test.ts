@@ -64,14 +64,14 @@ describe("ledger content", () => {
     const l = await ledger(s);
     expect(l.status).toBe(200);
     expect(l.body.items).toEqual([]); expect(l.body.next_cursor).toBeNull();
-    expect(l.body.summary).toEqual({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
+    expect(l.body.summary).toMatchObject({ gross_cents: 0, refunded_cents: 0, net_cents: 0 });
   });
   it("entry shape, oldest first, summary balance = payments - refunds at every step", async () => {
     const s = await setup(250);
     const a = await paid(s, 3), b = await paid(s, 2);
     const chk = async (g: number, r: number) => {
       const l = await ledger(s);
-      expect(l.body.summary).toEqual({ gross_cents: g, refunded_cents: r, net_cents: g - r });
+      expect(l.body.summary).toMatchObject({ gross_cents: g, refunded_cents: r, net_cents: g - r });
       const pay = l.body.items.filter((i: any) => i.type === "payment").reduce((x: number, i: any) => x + i.amount_cents, 0);
       const ref = l.body.items.filter((i: any) => i.type === "refund").reduce((x: number, i: any) => x + i.amount_cents, 0);
       expect([pay, ref]).toEqual([g, r]);
@@ -104,7 +104,7 @@ describe("ledger content", () => {
     do {
       const r: any = await ledger(s, `?limit=3${cur ? "&cursor=" + encodeURIComponent(cur) : ""}`);
       expect(r.status).toBe(200);
-      expect(r.body.summary).toEqual({ gross_cents: 700, refunded_cents: 0, net_cents: 700 });
+      expect(r.body.summary).toMatchObject({ gross_cents: 700, refunded_cents: 0, net_cents: 700 });
       seen.push(...r.body.items.map((i: any) => i.id)); cur = r.body.next_cursor; pages++;
       expect(pages).toBeLessThan(10);
     } while (cur);
@@ -162,7 +162,7 @@ describe("invariant queries (R103), whole database", () => {
     expect(sql(`SELECT o.id FROM orders o WHERE o.paid_at IS NOT NULL AND o.total_cents>0 AND (SELECT count(*) FROM ledger_entries l WHERE l.order_id=o.id AND l.type='payment')<>1`)).toBe("");
     expect(sql(`SELECT o.org_id FROM orders o GROUP BY o.org_id HAVING COALESCE(sum(o.total_cents) FILTER (WHERE o.paid_at IS NOT NULL),0) <> (SELECT COALESCE(sum(amount_cents),0) FROM ledger_entries l WHERE l.org_id=o.org_id AND l.type='payment')`)).toBe("");
     // refund rows vs ledger entries vs refund_tickets vs ticket prices
-    expect(sql(`SELECT r.id FROM refunds r WHERE r.amount_cents <> (SELECT COALESCE(sum(t.price_cents),0) FROM refund_tickets rt JOIN tickets t ON t.id=rt.ticket_id WHERE rt.refund_id=r.id)`)).toBe("");
+    expect(sql(`SELECT r.id FROM refunds r WHERE r.amount_cents <> (SELECT COALESCE(sum(t.refunded_cents),0) FROM refund_tickets rt JOIN tickets t ON t.id=rt.ticket_id WHERE rt.refund_id=r.id)`)).toBe("");
     expect(sql(`SELECT r.id FROM refunds r WHERE (SELECT count(*) FROM ledger_entries l WHERE l.refund_id=r.id AND l.type='refund' AND l.amount_cents=r.amount_cents)<>1`)).toBe("");
     expect(sql(`SELECT rt.ticket_id FROM refund_tickets rt JOIN tickets t ON t.id=rt.ticket_id WHERE t.status='valid'`)).toBe("");
     expect(sql(`SELECT ticket_id FROM refund_tickets GROUP BY ticket_id HAVING count(*)>1`)).toBe("");

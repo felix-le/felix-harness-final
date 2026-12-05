@@ -36,7 +36,7 @@ describe("order create contract", () => {
     expect(o.user_id).toBe(u.id); expect(o.event_id).toBe(e.id); expect(o.card_last4).toBeNull(); expect(o.paid_at).toBeNull();
     const dt = Date.parse(o.expires_at) - Date.now();
     expect(dt).toBeGreaterThan(0); expect(dt).toBeLessThanOrEqual(601_000);
-    expect(Object.keys(o).sort()).toEqual(["card_last4","created_at","event_id","expires_at","id","items","paid_at","status","total_cents","user_id"]);
+    expect(Object.keys(o).sort()).toEqual(["card_last4","created_at","discount_cents","event_id","expires_at","fees_cents","id","items","paid_at","status","subtotal_cents","tax_cents","total_cents","user_id"]);
   });
   it("free order is paid with tickets, email default, random codes, unit_price 0", async () => {
     const { u, e, ids } = await setup([{ name: "F", price_cents: 0, quantity: 20 }]);

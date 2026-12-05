@@ -190,7 +190,7 @@ describe("order reads", () => {
     const s = await setup(); const o = await mk(s, s.u.token); await cancel(o.id, s.u.token);
     const l = (await api("GET", `/api/me/orders`, undefined, { token: s.u.token })).body.items.find((x: any) => x.id === o.id);
     expect(l.status).toBe("cancelled");
-    expect(Object.keys(l).sort()).toEqual(["card_last4","created_at","event_id","expires_at","id","items","paid_at","status","total_cents","user_id"]);
+    expect(Object.keys(l).sort()).toEqual(["card_last4","created_at","discount_cents","event_id","expires_at","fees_cents","id","items","paid_at","status","subtotal_cents","tax_cents","total_cents","user_id"]);
   });
   it("/me/tickets: by holder email, case-insensitive, scoped; paid only", async () => {
     const s = await setup(); const o = await mk(s, s.u.token, 2); const other = await user();

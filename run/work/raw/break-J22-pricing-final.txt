@@ -1,0 +1,44 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' pricing-j22
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J22/run/breaker-tests
+
+ ✓ pricing-j22.test.ts (34 tests) 34275ms
+   ✓ J22 tax rounding and totals > price 5 fee 0 bps 1000: tax half-up, total identity, stored on tickets  902ms
+   ✓ J22 tax rounding and totals > price 4 fee 0 bps 1000: tax half-up, total identity, stored on tickets  882ms
+   ✓ J22 tax rounding and totals > price 15 fee 0 bps 1000: tax half-up, total identity, stored on tickets  885ms
+   ✓ J22 tax rounding and totals > price 14 fee 0 bps 1000: tax half-up, total identity, stored on tickets  890ms
+   ✓ J22 tax rounding and totals > price 3 fee 2 bps 1000: tax half-up, total identity, stored on tickets  872ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 500: tax half-up, total identity, stored on tickets  885ms
+   ✓ J22 tax rounding and totals > price 199 fee 1 bps 1300: tax half-up, total identity, stored on tickets  963ms
+   ✓ J22 tax rounding and totals > price 9999 fee 0 bps 1: tax half-up, total identity, stored on tickets  901ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 2500: tax half-up, total identity, stored on tickets  875ms
+   ✓ J22 tax rounding and totals > price 0 fee 1 bps 2500: tax half-up, total identity, stored on tickets  872ms
+   ✓ J22 tax rounding and totals > price 100000000 fee 100000000 bps 2500: tax half-up, total identity, stored on tickets  871ms
+   ✓ J22 tax rounding and totals > price 7 fee 0 bps 0: tax half-up, total identity, stored on tickets  845ms
+   ✓ J22 tax rounding and totals > multi-line order: totals are per-ticket sums, rounding per ticket not per order  662ms
+   ✓ J22 tax rounding and totals > price 0 + fee is not free: pending, payable, ledger payment = total  795ms
+   ✓ J22 tax rounding and totals > pay of a pending order uses frozen amounts, not the current event/ticket values  659ms
+   ✓ J22 existing orders unchanged by PATCH > price, fee and tax PATCH do not change paid/pending orders, tickets, or refund amounts  723ms
+   ✓ J22 refunds, event cancel, ledger > refund = paid + tax, fee kept; refunded_cents per void ticket; summary  1047ms
+   ✓ J22 refunds, event cancel, ledger > refund of price-0 fee ticket: refunds just tax; amount may be 0 without breaking identities  832ms
+   ✓ J22 refunds, event cancel, ledger > refund one fee ticket, then cancel event: remaining refunded paid+fee+tax; ledger sums  1152ms
+   ✓ J22 refunds, event cancel, ledger > event cancel with fee-only (price 0) paid order refunds fee + tax  902ms
+   ✓ J22 refunds, event cancel, ledger > cancel pending/expired do not touch fees_cents; gross counts only paid  825ms
+   ✓ J22 refunds, event cancel, ledger > order refunded fully: order.status refunded; per-order sum of refunded_cents + kept fees = total  832ms
+   ✓ J22 refunds, event cancel, ledger > CSV import tickets cost 0: price, fee and tax 0, no ledger effect, refunded_cents sane after cancel  1125ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion order carries fee and tax (maker edit of waitlist.ts)  883ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion of price-0 + fee ticket is pending (not free)  1563ms
+   ✓ J22 concurrency > parallel refunds of different tickets of one order: order ends refunded, ledger consistent (detects removed order/ticket locks)  2177ms
+   ✓ J22 concurrency > same ticket refunded in parallel with different keys: exactly one 201, rest 409, one refund row  767ms
+   ✓ J22 concurrency > refund racing event cancel: every ticket void once, refunded_cents correct, ledger = sum  5764ms
+   ✓ J22 concurrency > parallel payments and refunds across orders: payment entries = totals, no 5xx  989ms
+   ✓ J22 refund lock order (guard for removed ticket-type / order / ticket locks) > parallel multi-type refunds in opposite type orders: no 5xx (deadlock), order refunded, ledger consistent  1598ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  15:32:47
+   Duration  34.45s (transform 28ms, setup 0ms, collect 32ms, tests 34.28s, environment 0ms, prepare 27ms)
+
