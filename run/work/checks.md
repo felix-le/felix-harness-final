@@ -95,3 +95,7 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J18 RED tests/lead-money.test.ts: lead refund expected 403 to be 201; invisible expected 403 to be 404 (10 failed / 4 passed) | docker compose -p j18 run --build --rm test npx vitest run tests/lead-money.test.ts | 1 | Fail (assertion) | maker J18 | 13:58 | T1 |
 | J18 GREEN full suite (35 files, 431 tests; lead-money 14) | docker compose -p j18 run --build --rm test | 0 | Pass (431 passed / 0 failed / 0 skipped) | maker J18 | 13:58 | ran |
 | J18 smoke | API_PORT=8081 docker compose -p j18 up --build -d; GET :8081/health | 0 | Pass (200) | maker J18 | 13:58 | ran |
+| J20 RED teams-race (pre-fix: parallel move/refund/order gave 503 deadlocks; refund by lead whose event was moved away gave 500) | docker compose -p j20 run --build --rm test npx vitest run tests/teams-race.test.ts | 1 | Fail (assertion: expected [503,503,503] / [500] to deeply equal []) | maker J20 | 14:05 | T1 |
+| J20 teams-routes-count X71 (15 routes x invisible actor 404) | docker compose -p j20 run --build --rm test npx vitest run tests/teams-routes-count.test.ts | 0 | Pass (2/2) | maker J20 | 14:06 | T1 |
+| J20 full suite after lock fix (FOR NO KEY UPDATE on org and event row) | docker compose -p j20 run --build --rm test | 1 | Fail (1 failed / 439 passed; the failure is the open refund 500, api/src/refunds.ts out of scope) | maker J20 | 14:08 | T1 |
+| J20 smoke GET /health on 8081 | API_PORT=8081 docker compose -p j20 up --build -d; curl /health | 0 | Pass (200) | maker J20 | 14:09 | T1 |

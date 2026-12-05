@@ -50,7 +50,7 @@ export async function getOrgFor(db: Db, orgId: string, userId: string) {
 /** Same as getOrgFor but locks the org row (serialises owner changes: I8). Call inside a transaction. */
 export async function lockOrgFor(tx: Tx, orgId: string, userId: string): Promise<{ role: Role } | null> {
   const lock = await tx.query(
-    `SELECT o.id FROM orgs o JOIN memberships m ON m.org_id = o.id AND m.user_id = $2 WHERE o.id = $1 FOR UPDATE OF o`,
+    `SELECT o.id FROM orgs o JOIN memberships m ON m.org_id = o.id AND m.user_id = $2 WHERE o.id = $1 FOR NO KEY UPDATE OF o`,
     [orgId, userId],
   );
   if (!lock.rowCount) return null;

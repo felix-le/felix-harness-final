@@ -55,7 +55,7 @@ async function load(db: Pool_or_Tx, orgId: string, eventId: string, userId: stri
   const org = ok ? await (lock ? orgs.lockOrgFor(db as Tx, orgId, userId) : orgs.getOrgFor(db, orgId, userId)) : null;
   if (!org) throw notFound();
   const { rows } = await db.query(
-    `SELECT ${EVENT_COLS} FROM events e WHERE e.id = $1 AND e.org_id = $2 AND ($4::boolean OR ${coveredEventSql('e', '$2', '$3')})${lock ? ' FOR UPDATE OF e' : ''}`,
+    `SELECT ${EVENT_COLS} FROM events e WHERE e.id = $1 AND e.org_id = $2 AND ($4::boolean OR ${coveredEventSql('e', '$2', '$3')})${lock ? ' FOR NO KEY UPDATE OF e' : ''}`,
     [eventId, orgId, userId, org.role === 'owner'],
   );
   if (!rows[0]) throw notFound();
