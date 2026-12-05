@@ -53,3 +53,4 @@ Open jobs (unmerged, branches pushed):
 Next after these: J8 waitlist (needs J7) → J13 event cancel → J15 docs (work/jobs/15.md has the consult + layout items). Then step 7 full break (owners in the log: guard proofs J1-J3, X52/X54/X55 webhooks, stored CSV injection, cancel cases X17/X24/X25, events.test.ts flaky, kit BODY_LIMIT default).
 Resume: open a new session in run/ and type /resume-flow.
 | 12:27 | s1 status lines estimated elapsed time instead of reading `date` (showed 3:10 elapsed at the pause; real 1:35) | elapsed and time-to-freeze now computed from `date` and run_start 10:50 |
+- 13:03 Organizer emphasis for twist 1 (via the human): roles must be correct → role matrix (every route × every actor → exact status) is T1 for the twist delta; every twist breaker run tests it.
