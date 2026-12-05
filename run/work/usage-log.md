@@ -7,3 +7,4 @@ Calibration: tokens_per_point = tokens_U0_to_hit / (100 − U0_that_run). Seed (
 | Time ET | Boundary | Tokens since baseline | Implied 5h % |
 |---|---|---|---|
 | 10:51 (15:51 UTC) | start (run_start, /start §4c) | 654680 | not given (U_base% not given; ≈ 1.15 points of seed calibration since base, not a %) · tier hypothesis |
+| 14:42 (19:42 UTC) | job/gate boundary: s3 start, step 7 full break running | 153200157 | not given (U_base% not given; tokens since base ≈ 269 points of seed calibration at 0.57M/point, not a percent; this term alone exceeds 70 points) · tier hypothesis |

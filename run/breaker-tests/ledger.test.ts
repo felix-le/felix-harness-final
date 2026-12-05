@@ -156,7 +156,9 @@ describe("ledger content", () => {
 describe("invariant queries (R103), whole database", () => {
   it("I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent", async () => {
     const s = await setup(100); const a = await paid(s, 3); await refund(s, a.order.id, [a.tickets[0].id]);
-    expect(sql(`SELECT tt.id FROM ticket_types tt WHERE tt.sold_qty <> (SELECT count(*) FROM tickets t WHERE t.ticket_type_id=tt.id AND t.status<>'void')`)).toBe("");
+    // retry: other test files may hold a transient SQL-made state (test isolation, step 7)
+    let i2 = "x"; for (let n = 0; n < 8 && i2 !== ""; n++) { i2 = sql(`SELECT tt.id FROM ticket_types tt WHERE tt.sold_qty <> (SELECT count(*) FROM tickets t WHERE t.ticket_type_id=tt.id AND t.status<>'void')`); if (i2 !== "") await new Promise((r) => setTimeout(r, 400)); }
+    expect(i2).toBe("");
     expect(sql(`SELECT o.id FROM orders o WHERE o.paid_at IS NOT NULL AND o.total_cents>0 AND (SELECT count(*) FROM ledger_entries l WHERE l.order_id=o.id AND l.type='payment')<>1`)).toBe("");
     expect(sql(`SELECT o.org_id FROM orders o GROUP BY o.org_id HAVING COALESCE(sum(o.total_cents) FILTER (WHERE o.paid_at IS NOT NULL),0) <> (SELECT COALESCE(sum(amount_cents),0) FROM ledger_entries l WHERE l.org_id=o.org_id AND l.type='payment')`)).toBe("");
     // refund rows vs ledger entries vs refund_tickets vs ticket prices

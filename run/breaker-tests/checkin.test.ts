@@ -107,8 +107,7 @@ describe("check-in contract", () => {
     const s = await setup();
     const o = await s.buy(s.ev.e, s.ev.free, 2);
     const [a, b] = o.tickets;
-    sql(`UPDATE tickets SET status='void' WHERE id='${a.id}'`);
-    sql(`UPDATE ticket_types SET sold_qty = sold_qty - 1 WHERE id='${a.ticket_type_id}'`); // keep I2 true for the whole-DB check in ledger.test.ts
+    sql(`WITH v AS (UPDATE tickets SET status='void' WHERE id='${a.id}' RETURNING ticket_type_id) UPDATE ticket_types SET sold_qty = sold_qty - 1 WHERE id IN (SELECT ticket_type_id FROM v)`); // keep I2 true for the whole-DB check in ledger.test.ts
     expectError(await s.ci(s.ev.e.id, a.code, s.owner.token), 409, "ticket_void");
     expect((await s.ci(s.ev.e.id, b.code, s.owner.token)).status).toBe(200);
     const l = await api("GET", `/api/orgs/${s.o.id}/events/${s.ev.e.id}/attendees`, undefined, { token: s.owner.token });

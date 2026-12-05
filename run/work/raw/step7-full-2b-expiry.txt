@@ -1,0 +1,19 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' expiry.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ expiry.test.ts (6 tests) 25469ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer  4263ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored  4255ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx  4251ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  4039ms
+   ✓ J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx  8600ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  14:55:38
+   Duration  25.63s (transform 18ms, setup 0ms, collect 18ms, tests 25.47s, environment 0ms, prepare 24ms)
+

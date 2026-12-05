@@ -8,8 +8,8 @@ import { createHmac } from "node:crypto";
 import { API_URL, api, expectError, expectNoLeak, errorCode } from "./helpers.ts";
 import { PROFILE, requireProfile, authOpts, withId, type ApiProfile } from "./routes.ts";
 
-/** Body limit from docs/CAPACITY.md §3; fallback 10 KB. Set BODY_LIMIT if CAPACITY chose another value. */
-const BODY_LIMIT = Number(process.env.BODY_LIMIT ?? 10240);
+/** Body limit from docs/CAPACITY.md §3; default 131072 = CAPACITY §3 (128 KiB). */
+const BODY_LIMIT = Number(process.env.BODY_LIMIT ?? 131072);
 const UNKNOWN = "/__framework_probe_no_such_route__";
 
 const u = new URL(API_URL);

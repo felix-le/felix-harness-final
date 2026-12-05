@@ -1,0 +1,266 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' --exclude expiry.test.ts --exclude waitlist.test.ts --exclude security/webhook-delivery.test.ts --exclude security/step7-webhooks-real.test.ts --exclude load/** --exclude manual/**
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+stdout | teams-race.test.ts > J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500
+R2 refund status tally {"201":29,"404":19}
+
+stdout | teams-race.test.ts > J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200
+R4 outcomes (del/create/move) 409/201/200 204/404/404
+
+ ✓ security/step7-sweep.test.ts (24 tests) 2919ms
+   ✓ step7 auth: every authenticated route > 401 for every route x bad credential  488ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: path params  513ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: every body field x hostile value  1177ms
+ ✓ attendees.test.ts (16 tests) 3283ms
+   ✓ attendees list > event of another org -> 404; list is scoped to that event only  304ms
+   ✓ CSV export > X61: neutralised after leading whitespace in every column  882ms
+ ✓ teams-race.test.ts (9 tests) 3931ms
+   ✓ J20 races: team features > R1 membership add vs access on scoped routes: only 200/404, end state exact  685ms
+   ✓ J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500  844ms
+   ✓ J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200  500ms
+   ✓ J20 races: team features > R6 lead demotion vs ledger/refund/webhook create: 200|201 then definitively 403; no 5xx  396ms
+   ✓ J20 races: team features > R9 X74 parallel last-team removals by two leads: user keeps >= 1 team, only 204/403/404, no 5xx  674ms
+ ✓ teams.test.ts (19 tests) 4349ms
+   ✓ teams x actors > GET teams / GET members: every org member 200, non-member 404, anon 401  443ms
+   ✓ teams x actors > POST root: owner 201; staff S0, member, leads of any team 403; N 404; anon 401  371ms
+   ✓ teams x actors > POST child under A: owner/lead of A/lead of ancestor 201; member, S0, sibling lead, descendant lead 403; N 404  363ms
+   ✓ teams x actors > DELETE team: only owner 204; others 403; N 404; A 401; children -> 409 team_not_empty; other-org 404  314ms
+   ✓ team members x actors > add: owner any org member 201 (lead/member); non-org-member 404; bad body 400  372ms
+   ✓ team members x actors > add by lead: union rule D53  367ms
+stdout | security/webhook-lead.test.ts > J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?
+demoted-lead create [33m403[39m list [33m403[39m {"error":{"code":"forbidden","message":"Forbidden"}} hook whk_6jIjRffw-IN5-gDwUEvyEA
+
+ ✓ lead-money.test.ts (8 tests) 1738ms
+   ✓ J18 lead refunds x roles > refund matrix  372ms
+   ✓ J18 lead ledger > cursor walk never leaks; replay across callers 400; summary stable over pages  345ms
+   ✓ J18 refund atomicity > parallel lead + owner refunds of the same ticket -> one success, ledger balanced  420ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ ledger.test.ts (10 tests) 6680ms
+   ✓ ledger content > balance holds after racing refunds on many orders; ledger refunded equals refunds table  3029ms
+   ✓ invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent  1613ms
+   ✓ invariant queries (R103), whole database > I5 ledger append-only at DB level  613ms
+ ✓ checkin.test.ts (13 tests) 3729ms
+   ✓ check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9)  689ms
+   ✓ check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in  631ms
+   ✓ check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in  506ms
+   ✓ check-in race (X8) > 100 parallel check-ins of one code -> exactly 1 x 200, 99 x 409 already_checked_in  367ms
+   ✓ check-in race (X8) > parallel check-ins of different codes all succeed once each  431ms
+   ✓ check-in race (X8) > owner-removed staff cannot check in (404)  375ms
+ ✓ events.test.ts (38 tests) 3032ms
+   ✓ public events > public list pagination + 400s; cursor scope  418ms
+ ✓ teams-events.test.ts (5 tests) 4016ms
+   ✓ events x actors > GET / PATCH / publish exact status per actor x event; list filtered  595ms
+   ✓ events x actors > create: team_id rules  562ms
+   ✓ events x actors > move team_id  666ms
+   ✓ events x actors > rule 3: last-team removal by owner restores full visibility; lead cannot  916ms
+   ✓ events x actors > concurrency: parallel event moves vs team delete: no orphan, team_not_empty  1276ms
+ ✓ import-cover.test.ts (17 tests) 3309ms
+   ✓ J10 CSV import > X58 BOM+CRLF+quoted; partial errors rows from 1; comp tickets  382ms
+   ✓ J10 CSV import > sold_out -> 409 and nothing created  339ms
+   ✓ J10 CSV import > imports racing parallel orders never oversell  378ms
+   ✓ J10 CSV import > auth: 401, non-member 404, staff ok, cancelled event 409  571ms
+ ✓ orders.test.ts (27 tests) 8209ms
+   ✓ order create contract > cancelled event 404  3289ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1235ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  962ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  522ms
+ ✓ security/events.test.ts (27 tests) 1365ms
+ ✓ security/webhook-lead.test.ts (8 tests) 9776ms
+   ✓ J19 security: lead-owned webhooks > ownership: lead B cannot see/delete/list-deliveries of lead A hook; same 404 shape as missing; owner sees all  457ms
+   ✓ J19 security: lead-owned webhooks > cross-org: other org owner/lead gets 404 on every webhook route; other org's id in own org 404  600ms
+   ✓ J19 security: lead-owned webhooks > roles: staff (no team), member, non-member, anon cannot create/list/delete (403/404/401)  3303ms
+   ✓ J19 security: lead-owned webhooks > mass assignment: created_by / owner / scope / org_id / id / secret ignored or 400; hook stays owned by caller  973ms
+   ✓ J19 security: lead-owned webhooks > fire-time filter: lead hook gets only led events (subtree yes; ancestor/sibling/no-team no); owner gets all  2458ms
+   ✓ J19 security: lead-owned webhooks > other event types (refund, check-in, cancel) respect the lead filter; demoted lead receives nothing, regains on re-add  1320ms
+   ✓ J19 security: lead-owned webhooks > SQLi / bad ids / type confusion on webhook routes  395ms
+ ✓ security/team-events.test.ts (28 tests) 1496ms
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 1898ms
+   ✓ SSRF guard at registration > blocked addresses and encodings are all 400 validation_error  330ms
+ ✓ security/teams-chain.test.ts (21 tests) 2898ms
+   ✓ J20 chain: lead webhooks > webhook created while lead, event then moved out: no job for the lead; moved back: job again; demoted lead's hook keeps existing but is mute  738ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 10386ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH x actors x events  305ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > import x actors x events  571ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > cover PUT (bad) x actors x events  308ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > check-in (bad body) x actors x events  336ms
+   ✓ J17b attendee list / CSV / orders rows are filtered > org orders list: exactly the covered events' orders, all pages, with cursor replay across callers  397ms
+   ✓ J17b staff order read, pay, cancel non-buyer > pay / cancel by non-buyer: visible 403, invisible 404 (before 400 invalid_card), order untouched; buyer unaffected  624ms
+   ✓ J17b event cancel is owner-only > visible non-owner 403, invisible 404 (identical to missing), owner 200  507ms
+ ✓ auth.test.ts (34 tests) 2867ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  607ms
+ ✓ orgs.test.ts (14 tests) 3803ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  1083ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  1172ms
+ ✓ refunds.test.ts (17 tests) 10865ms
+   ✓ refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff  394ms
+   ✓ refund access and validation > 400 for bad key, bad ticket_ids; nothing changes  4038ms
+   ✓ refund behaviour > partial then full refund, amounts, statuses, ledger  388ms
+   ✓ refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing  710ms
+   ✓ refund behaviour > order state: pending / cancelled orders have no refundable ticket; free order refund writes 0 entry  359ms
+   ✓ refund behaviour > price copied at issue: refund uses ticket price even after ticket type price change  433ms
+   ✓ refund idempotency > replay returns same status and body; no second refund  368ms
+   ✓ refund idempotency > same key different body 409 idempotency_conflict, also across orders; other user may reuse key  664ms
+   ✓ refund idempotency > 20 parallel same-key requests: one refund, all answers identical  417ms
+   ✓ refund races > 20 parallel refunds of the same single ticket: exactly one 201  333ms
+   ✓ refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx  630ms
+   ✓ refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact  1066ms
+ ✓ security/event-scope.test.ts (41 tests) 1191ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ security/teams.test.ts (18 tests) 982ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ pay.test.ts (18 tests) 11304ms
+   ✓ pay check order > 400 invalid_card for bad cards, order stays pending, no ledger  3841ms
+   ✓ pay success > 200 shape, tickets, ledger, card not stored  341ms
+   ✓ pay success > parallel double-pay: exactly one 200, one ledger row, tickets once  2241ms
+   ✓ pay success > pay vs cancel race: consistent end state  2302ms
+   ✓ pay success > many orders on a scarce type paid in parallel never oversell  306ms
+   ✓ invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run  506ms
+ ✓ security/refunds.test.ts (16 tests) 1130ms
+ ✓ security/orders.test.ts (14 tests) 808ms
+ ✓ security/lead-money.test.ts (12 tests) 1493ms
+ ✓ security/orgs.test.ts (21 tests) 800ms
+ ✓ security/checkin.test.ts (15 tests) 1465ms
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/pay.test.ts (16 tests) 730ms
+ ✓ security/scaffold.test.ts (12 tests) 259ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 449ms
+ ✓ security/step7-role-matrix.test.ts (3 tests) 410ms
+   ✓ step7 team role matrix > every route x actor returns the exact contract status  306ms
+ ✓ security/event-cancel.test.ts (8 tests) 743ms
+ ✓ security/waitlist.test.ts (10 tests) 1063ms
+ ✓ webhook-lead.test.ts (9 tests) 12870ms
+   ✓ J19 webhook routes x roles (addendum Leads) > owner all; lead own only; staff / member 403; non-member 404; anon 401  551ms
+   ✓ J19 webhook routes x roles (addendum Leads) > lead of org X is nobody in org Y; lead who loses last team becomes plain staff (403) and regains on re-add; keeps webhook rows  566ms
+   ✓ J19 fire-time filter, all event types > per team of the event: owner hook always; lead hook only for ancestors-or-self; all 5 types incl. cancel cascade  6466ms
+   ✓ J19 fire-time filter, all event types > subscription still respected: lead hook subscribed to event.cancelled only gets only that  866ms
+   ✓ J19 fire-time filter, all event types > owner webhook gets event.cancelled even for a team event; draft-only event cancel; lead of unrelated team gets none  575ms
+   ✓ J19 fire-time filter, all event types > decided at fire time: remove lead -> nothing; re-add -> again; member role -> nothing; org removal -> nothing  1793ms
+   ✓ J19 fire-time filter, all event types > event moved between teams and team re-parented changes who receives (fire time)  1428ms
+   ✓ J19 fire-time filter, all event types > ticket.checked_in / order.refunded refund by owner reaches lead of the event only  417ms
+ ✓ security/upload.test.ts (21 tests) 16348ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15007ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  605ms
+ ✓ event-cancel.test.ts (11 tests) 19162ms
+   ✓ cancel access / state > 401, 404 non-member/unknown/malformed/wrong org, 403 staff (nothing changes), 200 owner, 409 second  553ms
+   ✓ cascade > tickets void incl checked-in/comp; refunds, ledger, webhooks, orders, waitlist, sold_qty  6848ms
+   ✓ cascade > cancelled event: edits 409, public 404, order/waitlist/import/cover/check-in/refund rules  700ms
+   ✓ cascade > pending order cancelled by cascade cannot be paid; no ledger; inventory freed  562ms
+   ✓ cascade > sold_qty recomputed with comp imports and quantity_below_sold before cancel  506ms
+   ✓ cascade > another event of the same org/buyer is untouched  948ms
+   ✓ races > double cancel in parallel: one 200, rest 409; exactly one cascade  985ms
+   ✓ races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold  4021ms
+   ✓ races > cancel vs parallel refunds of the same tickets: no double refund  426ms
+   ✓ races > cancel vs concurrent check-in: ticket ends void; checked-in response never leaves valid ticket  374ms
+   ✓ large cascade > 500 paid orders cancel quickly, constant counts  3237ms
+ ✓ framework.test.ts (17 tests) 36148ms
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  409ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5019ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30061ms
+ ✓ security/auth.test.ts (63 tests) 64817ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  406ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62172ms
+
+ Test Files  39 passed | 1 skipped (40)
+      Tests  763 passed | 13 skipped (776)
+   Start at  15:02:26
+   Duration  65.07s (transform 845ms, setup 0ms, collect 1.47s, tests 262.72s, environment 3ms, prepare 1.18s)
+
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' expiry.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ expiry.test.ts (6 tests) 25469ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer  4263ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored  4255ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx  4251ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  4039ms
+   ✓ J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx  8600ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  14:55:38
+   Duration  25.63s (transform 18ms, setup 0ms, collect 18ms, tests 25.47s, environment 0ms, prepare 24ms)
+
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' waitlist.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/waitlist.test.ts (10 tests) 551ms
+stdout | waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero
+remaining reads=417 after-expiry=393 nonzero-while-waitlisted=0 []
+
+ ✓ waitlist.test.ts (18 tests) 83725ms
+   ✓ waitlist join checks and FIFO releases > race: 50 join while one unit released; none lost, positions unique, I12  1707ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+0ms: nobody but waiter gets the unit  3681ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+5ms: nobody but waiter gets the unit  3681ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+20ms: nobody but waiter gets the unit  3697ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+60ms: nobody but waiter gets the unit  3730ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+150ms: nobody but waiter gets the unit  3833ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+300ms: nobody but waiter gets the unit  3926ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+450ms: nobody but waiter gets the unit  4086ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+700ms: nobody but waiter gets the unit  4334ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero  10415ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > X67 expired hold + new buyer: 409 sold_out, waiter pending order (repeat 10)  33043ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > promoted order expires -> next in line promoted  6611ms
+
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  14:59:25
+   Duration  83.89s (transform 37ms, setup 0ms, collect 49ms, tests 84.28s, environment 0ms, prepare 59ms)
+
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 23124ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  360ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2572ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5368ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  9316ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  4920ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  533ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  14:57:28
+   Duration  23.29s (transform 19ms, setup 0ms, collect 18ms, tests 23.12s, environment 0ms, prepare 23ms)
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ Container j12b-api-1 Restarting 
+ Container j12b-api-1 Started 
+ ✓ webhook-delivery.test.ts (10 tests) 92661ms
+   ✓ J12 webhook delivery (live receiver) > X48 allow-listed host delivers: headers, JSON body, delivered row, attempt listed  2311ms
+   ✓ J12 webhook delivery (live receiver) > X51 signature = HMAC(secret, ts.rawbody) over exact bytes; wrong secret / altered body fail  499ms
+   ✓ J12 webhook delivery (live receiver) > X52 500s: exactly 5 attempts, gaps >= base*2^(n-1), none after the 5th, 5 rows listed oldest first  33676ms
+   ✓ J12 webhook delivery (live receiver) > X50 redirect is a failure and is never followed  1581ms
+   ✓ J12 webhook delivery (live receiver) > X53 slow receiver: attempt ends by the 5 s deadline, status_code null  5374ms
+   ✓ J12 webhook delivery (live receiver) > X49/X54 connect-time guard: rows pointing at loopback / link-local / localhost that are NOT allow-listed are never connected  7008ms
+   ✓ J12 webhook delivery (live receiver) > X55 exactly-once under concurrency: 40 events, one webhook, each POSTed once  13381ms
+   ✓ J12 webhook delivery (live receiver) > X55 restart mid-delivery: no duplicate while the lease holds; at most one retry afterwards; <=5 attempts  24213ms
+   ✓ J12 webhook delivery (live receiver) > deleting the webhook drops pending deliveries (no further POSTs)  4591ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  15:03:53
+   Duration  92.81s (transform 20ms, setup 0ms, collect 21ms, tests 92.66s, environment 0ms, prepare 26ms)
+

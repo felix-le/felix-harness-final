@@ -1,0 +1,20 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 23124ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  360ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2572ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5368ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  9316ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  4920ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  533ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  14:57:28
+   Duration  23.29s (transform 19ms, setup 0ms, collect 18ms, tests 23.12s, environment 0ms, prepare 23ms)
+

@@ -1,0 +1,75 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' orders.test.ts security/orders.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ❯ security/orders.test.ts (14 tests | 2 failed) 410ms
+   ✓ order create attacks > draft / cancelled / unknown / malformed event -> 404 same shape 8ms
+   ✓ order create attacks > no token -> 401; bad token -> 401 1ms
+   ✓ order create attacks > price tampering and mass assignment ignored 4ms
+   ✓ order create attacks > bad quantities -> 400 19ms
+   ✓ order create attacks > huge but valid quantity -> 400/409 not 5xx 1ms
+   ✓ order create attacks > bad items shapes -> 400 26ms
+   ✓ order create attacks > duplicate lines cannot bypass max_per_order 6ms
+   ✓ order create attacks > bad Idempotency-Key -> 400; injection/long/odd keys safe 51ms
+   ✓ order create attacks > idempotency: cross-user replay reveals nothing; same key different user = own order 25ms
+   ✓ order create attacks > idempotency: conflict, merged-lines replay, failed request does not consume key 10ms
+   ✓ order create attacks > parallel same key -> one order 58ms
+   × order create attacks > free order: paid, tickets issued, free price not tamperable; code only to buyer/staff, not in public 28ms
+     → expected 200 to be 404 // Object.is equality
+   ✓ order create attacks > quantity max_per_order: requested above type limit -> 400; oversell never past quantity 51ms
+   × order create attacks > order read: other user 404, no leak of order via list 22ms
+     → expected 200 to be 404 // Object.is equality
+ ✓ orders.test.ts (27 tests) 3537ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1039ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  782ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  488ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/orders.test.ts > order create attacks > free order: paid, tickets issued, free price not tamperable; code only to buyer/staff, not in public
+AssertionError: expected 200 to be 404 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 200[39m
+
+ ❯ security/orders.test.ts:147:22
+    145|     const o = r.body.order.id;
+    146|     const g = await api("GET", `/api/orders/${o}`, undefined, { token:…
+    147|     expect(g.status).toBe(404); expect(g.text).not.toContain(code);
+       |                      ^
+    148|     const pubEv = await api("GET", `/api/events/${pub.id}`);
+    149|     expect(pubEv.text).not.toContain(code);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  security/orders.test.ts > order create attacks > order read: other user 404, no leak of order via list
+AssertionError: expected 200 to be 404 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 200[39m
+
+ ❯ security/orders.test.ts:170:27
+    168|       if (m === "GET" && p) continue; if (m === "POST" && !p) continue;
+    169|       const x = await api(m, `/api/orders/${r.body.order.id}${p}`, m =…
+    170|       expect(x.status, p).toBe(404);
+       |                           ^
+    171|     }
+    172|     const mine = await api("GET", "/api/me/orders", undefined, { token…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 39 passed (41)
+   Start at  15:07:20
+   Duration  3.71s (transform 44ms, setup 0ms, collect 60ms, tests 3.95s, environment 0ms, prepare 54ms)
+

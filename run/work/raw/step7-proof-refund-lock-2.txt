@@ -1,0 +1,34 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' refunds.test.ts teams-race.test.ts lead-money.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/refunds.test.ts (16 tests) 713ms
+ ✓ security/lead-money.test.ts (12 tests) 879ms
+stdout | teams-race.test.ts > J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500
+R2 refund status tally {"201":35,"404":13}
+
+stdout | teams-race.test.ts > J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200
+R4 outcomes (del/create/move) 204/404/404 409/201/200
+
+ ✓ lead-money.test.ts (8 tests) 1776ms
+   ✓ J18 lead refunds x roles > refund matrix  666ms
+ ✓ teams-race.test.ts (9 tests) 3249ms
+   ✓ J20 races: team features > R1 membership add vs access on scoped routes: only 200/404, end state exact  445ms
+   ✓ J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500  609ms
+   ✓ J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200  461ms
+   ✓ J20 races: team features > R6 lead demotion vs ledger/refund/webhook create: 200|201 then definitively 403; no 5xx  334ms
+   ✓ J20 races: team features > R9 X74 parallel last-team removals by two leads: user keeps >= 1 team, only 204/403/404, no 5xx  684ms
+ ✓ refunds.test.ts (17 tests) 3682ms
+   ✓ refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff  333ms
+   ✓ refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing  397ms
+   ✓ refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx  395ms
+   ✓ refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact  520ms
+
+ Test Files  5 passed (5)
+      Tests  62 passed (62)
+   Start at  15:06:27
+   Duration  3.85s (transform 117ms, setup 0ms, collect 182ms, tests 10.30s, environment 0ms, prepare 135ms)
+

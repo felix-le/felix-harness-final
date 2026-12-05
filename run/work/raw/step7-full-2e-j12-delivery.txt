@@ -1,0 +1,21 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ Container j12b-api-1 Restarting 
+ Container j12b-api-1 Started 
+ ✓ webhook-delivery.test.ts (10 tests) 92661ms
+   ✓ J12 webhook delivery (live receiver) > X48 allow-listed host delivers: headers, JSON body, delivered row, attempt listed  2311ms
+   ✓ J12 webhook delivery (live receiver) > X51 signature = HMAC(secret, ts.rawbody) over exact bytes; wrong secret / altered body fail  499ms
+   ✓ J12 webhook delivery (live receiver) > X52 500s: exactly 5 attempts, gaps >= base*2^(n-1), none after the 5th, 5 rows listed oldest first  33676ms
+   ✓ J12 webhook delivery (live receiver) > X50 redirect is a failure and is never followed  1581ms
+   ✓ J12 webhook delivery (live receiver) > X53 slow receiver: attempt ends by the 5 s deadline, status_code null  5374ms
+   ✓ J12 webhook delivery (live receiver) > X49/X54 connect-time guard: rows pointing at loopback / link-local / localhost that are NOT allow-listed are never connected  7008ms
+   ✓ J12 webhook delivery (live receiver) > X55 exactly-once under concurrency: 40 events, one webhook, each POSTed once  13381ms
+   ✓ J12 webhook delivery (live receiver) > X55 restart mid-delivery: no duplicate while the lease holds; at most one retry afterwards; <=5 attempts  24213ms
+   ✓ J12 webhook delivery (live receiver) > deleting the webhook drops pending deliveries (no further POSTs)  4591ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  15:03:53
+   Duration  92.81s (transform 20ms, setup 0ms, collect 21ms, tests 92.66s, environment 0ms, prepare 26ms)
+
