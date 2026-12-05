@@ -1,0 +1,82 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J12/run/breaker-tests
+
+ ❯ security/webhook-delivery.test.ts (6 tests | 6 skipped) 43ms
+   ↓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail
+   ↓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested
+   ↓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive
+   ↓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive
+   ↓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null
+   ↓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request
+ Container j12b-api-1 Restarting 
+ Container j12b-api-1 Started 
+ ✓ webhook-delivery.test.ts (10 tests) 92124ms
+   ✓ J12 webhook delivery (live receiver) > X48 allow-listed host delivers: headers, JSON body, delivered row, attempt listed  2285ms
+   ✓ J12 webhook delivery (live receiver) > X51 signature = HMAC(secret, ts.rawbody) over exact bytes; wrong secret / altered body fail  486ms
+   ✓ J12 webhook delivery (live receiver) > X52 500s: exactly 5 attempts, gaps >= base*2^(n-1), none after the 5th, 5 rows listed oldest first  33681ms
+   ✓ J12 webhook delivery (live receiver) > X50 redirect is a failure and is never followed  1772ms
+   ✓ J12 webhook delivery (live receiver) > X53 slow receiver: attempt ends by the 5 s deadline, status_code null  5309ms
+   ✓ J12 webhook delivery (live receiver) > X49/X54 connect-time guard: rows pointing at loopback / link-local / localhost that are NOT allow-listed are never connected  7021ms
+   ✓ J12 webhook delivery (live receiver) > X55 exactly-once under concurrency: 40 events, one webhook, each POSTed once  13238ms
+   ✓ J12 webhook delivery (live receiver) > X55 restart mid-delivery: no duplicate while the lease holds; at most one retry afterwards; <=5 attempts  23885ms
+   ✓ J12 webhook delivery (live receiver) > deleting the webhook drops pending deliveries (no further POSTs)  4416ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/webhook-delivery.test.ts [ security/webhook-delivery.test.ts ]
+TypeError: fetch failed
+{
+  stack: 'AggregateError: \n' +
+    '    at internalConnectMultiple (node:net:1430:18)\n' +
+    '    at afterConnectMultiple (node:net:2099:7)',
+  errors: [
+    {
+      stack: 'Error: connect ECONNREFUSED ::1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED ::1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    },
+    {
+      stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED 127.0.0.1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    }
+  ],
+  code: 'ECONNREFUSED',
+  message: '',
+  constructor: 'Function<AggregateError>',
+  name: 'Caused by: AggregateError',
+  toString: 'Function<toString>',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errors: [ { stack: 'Error: connect ECONNREFUSED ::1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED ::1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '::1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, { stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED 127.0.0.1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } ], code: 'ECONNREFUSED' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  10 passed | 6 skipped (16)
+   Start at  12:15:38
+   Duration  92.29s (transform 37ms, setup 0ms, collect 51ms, tests 92.17s, environment 0ms, prepare 54ms)
+
