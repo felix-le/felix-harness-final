@@ -153,4 +153,36 @@ describe('event cancel cascade (R46, R62)', () => {
     const cancelled = (await pool.query(`SELECT id FROM orders WHERE event_id = $1 AND status = 'cancelled' LIMIT 1`, [s.event.id])).rows[0];
     if (cancelled) expect((await cancelOrder(srv.baseUrl, s.buyer.token, cancelled.id)).status).toBeLessThan(500);
   }, 120_000);
+
+  it('event.cancelled is the last outbox row even with concurrent check-ins and pays', async () => {
+    const s = await mkSaleTeam(srv.baseUrl, [{ name: 'GA', price_cents: 800, quantity: 400, max_per_order: 5 }]);
+    const tt = s.types[0].id;
+    const mk = async (n: number, doPay: boolean) =>
+      pool_(Array.from({ length: n }, () => 0), 10, async () => {
+        const o = (await order(srv.baseUrl, s.buyer.token, s.event.id, tt, 1)).body.order;
+        if (doPay) await pay(srv.baseUrl, s.buyer.token, o.id);
+        return o.id as string;
+      });
+    const toPay = await mk(20, false);
+    const toRefund = await mk(10, true);
+    const toCheck = await mk(20, true);
+    const tix = async (ids: string[]) => (await pool.query(`SELECT id, order_id, code FROM tickets WHERE order_id = ANY($1)`, [ids])).rows;
+    const refundTix = await tix(toRefund);
+    const checkTix = await tix(toCheck);
+    const jobs: (() => Promise<{ status: number }>)[] = [];
+    for (let i = 0; i < 50; i++) jobs.push(() => order(srv.baseUrl, s.buyer.token, s.event.id, tt, 1));
+    for (const id of toPay) jobs.push(() => pay(srv.baseUrl, s.buyer.token, id));
+    for (const t of refundTix) jobs.push(() => refund(srv.baseUrl, s.owner.token, s.org.id, t.order_id, [t.id]));
+    for (const t of checkTix) jobs.push(() => request(srv.baseUrl, 'POST', `/api/orgs/${s.org.id}/events/${s.event.id}/check-in`, { token: s.staff.token, body: { code: t.code } }));
+    jobs.sort(() => Math.random() - 0.5);
+    const cancelAt = Math.floor(jobs.length / 2);
+    jobs.splice(cancelAt, 0, () => cancelEvent(srv.baseUrl, s.owner.token, s.org.id, s.event.id));
+    const res = await Promise.all(jobs.map((j) => j()));
+    const five = res.filter((r) => r.status >= 500);
+    expect(five).toEqual([]);
+    expect(res[cancelAt].status).toBe(200);
+    expect(await cancelViolations(s.event.id, s.org.id)).toEqual([]);
+    const last = (await pool.query(`SELECT type FROM webhook_events WHERE org_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1`, [s.org.id])).rows[0];
+    expect(last.type).toBe('event.cancelled');
+  }, 120_000);
 });

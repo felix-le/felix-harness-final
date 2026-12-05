@@ -4,7 +4,6 @@ import { forbidden, notFound } from '../errors.js';
 import { getOrgFor, isOrgId } from '../orgs/repo.js';
 import { toEvent } from '../inventory.js';
 import { cancelEvent } from '../events-cancel.js';
-import { emit } from '../outbox-stub.js';
 
 export default async function eventCancel(app: FastifyInstance) {
   app.post('/api/orgs/:orgId/events/:eventId/cancel', { config: { auth: true } }, async (req) => {
@@ -14,9 +13,7 @@ export default async function eventCancel(app: FastifyInstance) {
     if (me.role !== 'owner') throw forbidden();
     const event = await withTx(async (tx) => {
       const row = await cancelEvent(tx, orgId, eventId);
-      const ev = toEvent(row);
-      await emit(tx, orgId, 'event.cancelled', { event: ev });
-      return ev;
+      return toEvent(row);
     });
     return { event };
   });

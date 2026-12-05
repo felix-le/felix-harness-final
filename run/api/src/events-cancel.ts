@@ -2,8 +2,9 @@
 // event row FOR UPDATE -> ticket types ascending id -> orders ascending id -> tickets (bulk).
 // Every competing path holds the event row FOR SHARE first, so none can interleave with the cascade.
 import type { Tx } from './db.js';
+import { newId } from './ids.js';
 import { conflict, notFound } from './errors.js';
-import { EVENT_COLS, EVT_ID_RE } from './inventory.js';
+import { EVENT_COLS, EVT_ID_RE, toEvent } from './inventory.js';
 
 /** Random id of the form `<prefix>_<22 base64url chars>` generated in SQL (16 bytes from an md5 of a v4 uuid). */
 const SQL_ID = (prefix: string) => `'${prefix}_' || translate(rtrim(encode(decode(md5(gen_random_uuid()::text), 'hex'), 'base64'), '='), '+/', '-_')`;
@@ -29,7 +30,7 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
   await tx.query(
     `CREATE TEMP TABLE cx_o ON COMMIT DROP AS
        SELECT o.id AS order_id, ${SQL_ID('ref')} AS refund_id, ${SQL_ID('whe')} AS whe_id, ${SQL_ID('led')} AS led_id,
-              SUM(c.price_cents)::bigint AS amount, now() AS created_at
+              SUM(c.price_cents)::bigint AS amount, clock_timestamp() AS created_at
          FROM orders o JOIN cx_t c ON c.order_id = o.id
         WHERE o.event_id = $1 AND o.status IN ('paid', 'partially_refunded') AND o.total_cents > 0
         GROUP BY o.id`,
@@ -60,7 +61,7 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
                   'refund', jsonb_build_object('id', x.refund_id, 'order_id', o.id, 'amount_cents', x.amount,
                      'ticket_ids', (SELECT jsonb_agg(rt.ticket_id ORDER BY rt.pos) FROM refund_tickets rt WHERE rt.refund_id = x.refund_id),
                      'created_at', ${ISO('x.created_at')})))::text,
-              now() - interval '1 millisecond' -- event.cancelled (default now()) must sort after every order row
+              clock_timestamp() -- taken after the locks; event.cancelled below is inserted later
          FROM cx_o x JOIN orders o ON o.id = x.order_id`,
     [orgId],
   );
@@ -77,5 +78,19 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
   );
   await tx.query(`UPDATE events SET status = 'cancelled', updated_at = now() WHERE id = $1`, [eventId]);
   const row = (await tx.query(`SELECT ${EVENT_COLS} FROM events e WHERE e.id = $1`, [eventId])).rows[0];
+  // event.cancelled outbox row: last of the event's rows (clock_timestamp() after the locks and the refunded rows).
+  const evId = newId('whe');
+  const payload = JSON.stringify({ event: toEvent(row) });
+  await tx.query(
+    `INSERT INTO webhook_events (id, org_id, type, payload, created_at)
+       VALUES ($1, $2, 'event.cancelled',
+               jsonb_build_object('id', $1::text, 'type', 'event.cancelled', 'created_at', ${ISO('clock_timestamp()')}, 'data', $3::jsonb)::text,
+               clock_timestamp())`,
+    [evId, orgId, payload],
+  );
+  await tx.query(
+    `INSERT INTO webhook_jobs (event_id, webhook_id) SELECT $1, w.id FROM webhooks w WHERE w.org_id = $2 AND 'event.cancelled' = ANY (w.events)`,
+    [evId, orgId],
+  );
   return row;
 }
