@@ -7,7 +7,8 @@ Generated at G3 from `work/STATUS.md`, `work/checks.md` and `work/breaks/break-*
 | Metric | Value |
 |---|---|
 | Requirements (R) | 197 (R1–R145 base, R146–R172 twist 1, R173–R197 twist 2; `work/requirements.md`, `work/twist-delta-*.md`) |
-| Jobs (T1 / T2 / T3) | 30 merged of 30 planned (base 15, twist 1 7, twist 2 8). Base plan: T1 13 (J1–J13), T2 1 (J14), T3 1 (J15). Twist 2: T1 4 (J22, J23, J24a, J25), T2 4 (J24b1, J24b2, J25b, J27). Twist 1 tiers not recorded in this source: — . J21 breaker profile part not run (step 7 owner). Extra: J28 doc fixes on wt-J28, not merged |
+| Jobs (T1 / T2 / T3) | 30 merged of 30 planned (base 15, twist 1 7, twist 2 8). Base plan: T1 13 (J1–J13), T2 1 (J14), T3 1 (J15). Twist 2: T1 4 (J22, J23, J24a, J25), T2 4 (J24b1, J24b2, J25b, J27). Twist 1 tiers not recorded in this source: — . J21 breaker profile part not run (step 7 owner). Extra: J28 doc fixes merged (3cc6f8a); J29 webhook attempt-cap test merged (cb6d1e6, 537/537, ran); J30 doc fixes round 2 on job branch, not merged |
+| J29 | Maker test `tests/webhook-attempts.test.ts`: 5-attempt cap with 3 workers and lease expiry; closes X52 (ran, cb6d1e6, 537/537) |
 | Breaker rounds | 51 break files in `work/breaks/` (security + test per job, step 7 full and short, twist 2 breaks) |
 | Defects found by breakers | 9 product defects logged and fixed (from `work/logs/`): J2 deep JSON 500, J11 deep JSON 500 (BRK-1), J9 F1, J8 F1, J13 F1, J17a F1 HIGH and F2, J20 deadlock and refund-race 500. Not counted: test-only failures, guard-proof catches, decisions. Exact count from the 51 break files: — |
 | Guard proofs run | — (not counted from one source). J1–J3 guard proofs NOT RUN (step 7 owner). Known not detected: step 7 refund lock (PK masks it), J22 lock removal (not black-box detectable) |

@@ -58,3 +58,5 @@ Human overrides of a judge decision after a gate are recorded here too.
 ## Not done, and why
 | Item | Why |
 |---|---|
+| X52 | 16:16 | Receiver saw 9 attempts vs cap 5: test artifact (breaker filter overcounted `/fail*` hits); DB rows exactly 5; `tests/webhook-attempts.test.ts` proves the cap with 3 workers and lease expiry (J29, ran) | doc review 2; `work/raw/step7-short-webhooks.txt` | step 8 | orchestrator |
+| D1 | 16:16 | Webhook retry gap can drift under load (worker polls every 500 ms); accepted low risk, owner orchestrator | spec gives attempt cap, not gap timing | step 8 | orchestrator |

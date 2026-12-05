@@ -50,6 +50,7 @@ Run: J4 (org filter), J5 (`FOR UPDATE`), J6 (pay status guard), J7, J8 (inventor
 - Breaker test hygiene: kit `BODY_LIMIT` default 10240 vs the 131072 stack; `security/webhook-delivery.test.ts` needs its receiver stack; waitlist (a) +700 ms flake; `tests/events.test.ts` "lists published only" flaky on a reused volume; maker tests share the database with a running `api` container's webhook worker.
 - Process deviations: J4 code before tests; J11 and J4 breakers in parallel; one merge cut a worktree from an old `main` (recreated).
 - Layout check (`check-layout.py --phase g3`, 12:16): 11 problems, listed in `work/jobs/15.md`; to be cleared or recorded as deviations at step 8.
-- METRICS table is still a template; filled at G3 (NOT RUN). TRACEABILITY covers R146-R197; J21 breaker cells are `pending` in places.
-- Not green: `security/webhook-delivery.test.ts` and `security/step7-webhooks-real.test.ts` did not start in the step 7 short run (no receiver stack); 12 tests skipped.
+- METRICS is filled (`docs/METRICS.md`; cells marked "—" have no single source). TRACEABILITY covers R1-R197; rows without a test say `no direct test`.
+- Webhook files: did not start in the step 7 short run (no receiver stack); run afterwards with one: webhook-delivery 6/6, webhook-transfer 5/5, real emits 4-5/5 (ran, `work/raw/step7-short-webhooks.txt`; rerun after the breaker filter fix lands in `work/raw/step7-short-webhooks-2.txt`). 12 breaker tests stay skipped.
+- X52 (9 attempts seen by the receiver vs cap 5): test artifact, not a defect. The filter overcounted `/fail*` hits; DB rows are exactly 5; `tests/webhook-attempts.test.ts` (J29, 537/537 on cb6d1e6) proves the cap with 3 workers and lease expiry. D1 retry gap drift under load (worker polls every 500 ms): accepted low risk, owner orchestrator (`docs/DECISIONS.md`).
 - Harness limits (Bash hole, partial scope check, token proxy, internal judge) are in `HARNESS.md`.

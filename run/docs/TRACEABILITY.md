@@ -1,6 +1,6 @@
 # Traceability
 
-Every R id R1-R197 is mapped: R1-R145 below by id, R146-R197 in the second table. Rows without a test say `no direct test`.
+Every R id R1-R197 is mapped: R1-R145 below by id, R146-R197 in the second table. Rows without a test say `no direct test`. No cell holds the value `pending`: the word appears only as the order status in R59, R79, R80, R83, R90, R109 (read, grep). Webhook breaker files R139 ran with a receiver stack (`work/raw/step7-short-webhooks.txt`, ran).
 
 ## Base spec R1-R145 (one row per id; tests map by feature, since test names carry no R id)
 
@@ -144,7 +144,7 @@ Every R id R1-R197 is mapped: R1-R145 below by id, R146-R197 in the second table
 | R136 | Headers X-Gatehouse-Timestamp (Unix s) and X-Gatehouse-Signature: sha256=<hex> = HMAC-SHA256(secret, | `tests/webhooks.test.ts`, `tests/webhook-delivery.test.ts` | `breaker-tests/webhooks.test.ts`, `breaker-tests/security/webhooks.test.ts` | breaker `webhook-delivery.test.ts` and `security/webhook-delivery.test.ts` need a receiver stack (not counted) |
 | R137 | Delivery asynchronous; never slows or fails the triggering request | `tests/webhooks.test.ts`, `tests/webhook-delivery.test.ts` | `breaker-tests/webhooks.test.ts`, `breaker-tests/security/webhooks.test.ts` | breaker `webhook-delivery.test.ts` and `security/webhook-delivery.test.ts` need a receiver stack (not counted) |
 | R138 | Non-2xx, redirect, or no response in 5 s = failure; redirects never followed; up to 5 attempts total | `tests/webhooks.test.ts`, `tests/webhook-delivery.test.ts` | `breaker-tests/webhooks.test.ts`, `breaker-tests/security/webhooks.test.ts` | breaker `webhook-delivery.test.ts` and `security/webhook-delivery.test.ts` need a receiver stack (not counted) |
-| R139 | Exactly one logical delivery per subscribed webhook per triggering action, even under concurrency an | `tests/webhook-delivery.test.ts` | no direct test | breaker `webhook-delivery.test.ts` needs a receiver stack (not counted); no counted breaker test |
+| R139 | Exactly one logical delivery per subscribed webhook per triggering action, even under concurrency an | `tests/webhook-delivery.test.ts` | no direct test | breaker `security/webhook-delivery.test.ts` 6/6 with a receiver stack (ran, work/raw/step7-short-webhooks.txt) |
 | R140 | Only http/https URLs accepted (else 400) | `tests/ssrf.test.ts`, `tests/webhooks.test.ts` | `breaker-tests/webhooks.test.ts`, `breaker-tests/security/webhooks.test.ts` | Done (J1-J14) |
 | R141 | URLs whose host resolves to loopback, private, link-local or cloud metadata address → 400 at registr | `tests/ssrf.test.ts`, `tests/webhooks.test.ts` | `breaker-tests/webhooks.test.ts`, `breaker-tests/security/webhooks.test.ts` | Done (J1-J14) |
 | R142 | Hosts in WEBHOOK_ALLOWED_HOSTS (exact, case-insensitive) exempt from the block | `tests/ssrf.test.ts`, `tests/webhooks.test.ts` | `breaker-tests/webhooks.test.ts`, `breaker-tests/security/webhooks.test.ts` | Done (J1-J14) |

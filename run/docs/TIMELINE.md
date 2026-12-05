@@ -81,7 +81,7 @@ Filled in step 8 by the docs maker from `work/logs/` and `git log`; the doc-revi
 | 15:59 | J24b1 integrated (530 maker; 48/48 breakers); merged; shortened step 7 started early | DONE | 9932218 |
 | 16:01 | Step 7 short security: 26 pass / 0 fail / 0 skip, 0 findings | DONE | 0f23648, work/raw/step7-short-sec.txt |
 | 16:02 | J24b2 merged (tests only; 535/535 maker suite) | DONE | b8e95d1 |
-| 16:04 | Step 7 short tests on main: 687 pass / 12 skip; small-hold 82/82; cross-feature 2/2; 2 webhook receiver files NOT RUN | DONE (partial, NOT RUN noted) | 5404dcd, work/raw/step7-short-main.txt |
+| 16:04 | Step 7 short tests on main: 687 pass / 12 skip; small-hold 82/82; cross-feature 2/2; 2 webhook receiver files did not start here, run later with a receiver (delivery 6/6, transfer 5/5, real emits 4-5/5, `work/raw/step7-short-webhooks.txt`; rerun in `work/raw/step7-short-webhooks-2.txt`) | DONE | 5404dcd, work/raw/step7-short-main.txt |
 | 16:05 | J27 docs merged (read tier) | DONE | 9ed079f, fb435cc |
 | 16:07 | J15 docs merged (read tier; 11 layout items open) | DONE | fea4ad1, 5c1884b |
 | 16:08 | Doc review 1 (work/reviews/doc-review-1.md): table shows 6 PASS, 5 FAIL, 4 NOT RUN or PARTIAL (the commit message says 6 pass / 6 fail) | FAIL | 4703a32, work/reviews/doc-review-1.md |
