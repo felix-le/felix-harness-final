@@ -9,13 +9,13 @@
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s5 |
-| Step | G3: judge next |
-| Gate | G2 twist 2 APPROVED WITH CONDITIONS (C1-C5, 0 escalations) |
-| Job | all build, twist and doc jobs merged (J1–J30, J26 unused); X52 breaker filter fix running |
+| Step | G3 conditions C1–C5 (judge NO-SUBMIT 17:29, pending) |
+| Gate | G3 NO-SUBMIT 17:29, pending conditions C1–C5 (0 escalations) |
+| Job | all jobs merged J1–J32 (J31 webhook worker fix, J32 test DB isolation; J26 unused); X52 breaker filter fix done (c1256ce); J33 docs commit 289f2c9 on main at 17:29 |
 | Timebox | 0' / 25' |
 | Next fixed time | 18:15 feature freeze (moved from 17:30 by the human at 17:05; fix-sized jobs only, and only for a real problem found by the G3 rerun; after 18:15 docs and checks only; 19:00 submit deadline unchanged) |
 | Open escalations | none |
-| Last green commit | 8f37d7b (maker suite 537/537 on main with the app stack up, ran 17:25) |
+| Last green commit | 8f37d7b (maker suite 537/537 on main with the app stack up, ran 17:25; work/raw/g3-3-maker-main-up.txt) |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
@@ -35,6 +35,9 @@ Update **Job, Gate, Branch, Last green commit, Next fixed time** on the base bra
 | 16:09 | Job said J15 parked and J27 pending; git and logs show J27 merged (9ed079f 16:05) and J15 merged (fea4ad1 16:07) | Job → all 30 jobs merged; doc review 1 FAIL |
 | 16:09 | Worktrees open listed only wt-J15; `git worktree list` shows 10 job worktrees besides the main checkout; all job branches merged except wt-J28, at 4703a32 with no job commits | Worktrees open updated |
 | 16:09 | Step still said twist 2 in step 7; doc review 1 FAILED at 16:08 (4703a32, work/reviews/doc-review-1.md) | Step → step 8 docs, fixes pending |
+| 17:32 | Step said "G3: judge next" and Gate said G2 twist 2 APPROVED; judge G3 verdict is NO-SUBMIT at 17:29 (7b8090b, work/gates/gate-G3.md) with conditions C1–C5 | Step → G3 conditions C1–C5; Gate → G3 NO-SUBMIT 17:29 pending conditions |
+| 17:32 | Job said J1–J30 merged and "X52 breaker filter fix running"; git has J31 (42c612a) and J32 (8f37d7b) merged and the X52 fix done (c1256ce) | Job → J1–J32 merged; J33 docs commit 289f2c9 (17:29) noted |
+| 17:32 | Last green commit had no evidence path; HEAD is now 289f2c9 (J33 docs, 17:29, no suite run), so `git log -1` ≠ Last green | Evidence path added (work/raw/g3-3-maker-main-up.txt). Value kept at 8f37d7b by the suite-green rule (16:09 row); orchestrator to confirm |
 
 ## Run facts
 - Spec source: Build-spec.md (copied verbatim to work/spec.md), SHA-256 875eae1e51136ddd0a2c3cb395af9089b71d0304ab9d6177900a9a4894957493
