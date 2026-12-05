@@ -1,128 +1,115 @@
-# <App name>
+# Gatehouse API
 
-<one sentence: what this app is, from the spec>
+A multi-tenant event-ticketing REST API: organisations with roles and nested teams, events with ticket types, orders with holds, payments, refunds, waitlists, check-in, promo codes, fees and tax, reserved seats, ticket transfers and signed webhooks.
 
-<!-- Keep the title, subtitle, What/Run/Test lines and the Live status block at the top, in this order. The doc-reviewer checks them. This file is Markdown: it follows the reader's GitHub theme (dark/light cannot be forced in md); the dark card theme applies to beginning.html / ending.html / harness.html. -->
-
-**What:** <one sentence from the spec>.
+**What:** a Fastify + PostgreSQL backend that sells tickets without overselling, built to `Build-spec.md` and its two addenda (teams; promo codes, fees/tax, reserved seats, transfers).
 **Run:** `docker compose up` → API on http://localhost:8080 (`GET /health`).
 **Test:** `docker compose run --build --rm test` (unit/API) · `npm --prefix breaker-tests ci && npm --prefix breaker-tests test` (black-box, app must be running).
 
-> **Live status:** <step> · Last updated <HH:MM ET> · Last green commit `<sha>` · <n> jobs done · <n> defects found/fixed
-> This README is updated in real time during the run, at every job and gate boundary. Every number links to its source file.
+> **Live status:** step 8 docs (job J15) · Last updated 16:06 ET · Last green commit `b8e95d1` (maker suite 535/535, ran) · `main` head `9ed079f` adds docs only · twist 1 (teams) and twist 2 (promo, fees/tax, seats, transfers) built and broken · step 7 short break green (see numbers below)
+> Every number links to its source file under `work/raw/` or `work/breaks/`. Final G3 numbers are not yet produced (NOT RUN).
 
-Built by Claude Code agents under a maker/breaker harness (harness 2.0.0): overview with the flow diagram and every agent: [docs/HARNESS-OVERVIEW.md](docs/HARNESS-OVERVIEW.md) · [harness.html](harness.html) · [beginning.html](beginning.html) · [docs/agents.html](docs/agents.html) · [docs/flow.html](docs/flow.html); details: [docs/HARNESS.md](docs/HARNESS.md).
+Built by Claude Code agents under a maker/breaker harness (harness 2.0.0): overview [docs/HARNESS-OVERVIEW.md](docs/HARNESS-OVERVIEW.md) · [harness.html](harness.html) · [docs/agents.html](docs/agents.html) · [docs/flow.html](docs/flow.html); details: [docs/HARNESS.md](docs/HARNESS.md).
 
-## For judges — run and test with Docker
+## For judges: run and test with Docker
 
-You need only Docker (with Compose). No Node, no `.env`, no accounts, no other setup.
+You need only Docker (with Compose). No Node, no `.env`, no accounts.
 
-1. Clone and enter the repo:
+```bash
+git clone <this repo> && cd <repo folder>
+docker compose up                      # builds API + PostgreSQL, applies migrations 000..170
+curl -s http://localhost:8080/health   # expect 200 {"status":"ok"}
+```
 
-   ```bash
-   git clone <this repo>
-   cd <repo folder>
-   ```
+The API base is `http://localhost:8080`; contract: [docs/CONTRACT.md](docs/CONTRACT.md); OpenAPI (paths derived from the contract tables): [docs/openapi.json](docs/openapi.json). Port busy: `API_PORT=8083 docker compose up`. Reset: `docker compose down -v`.
 
-2. Start everything with one command (builds the API + PostgreSQL, applies migrations):
+Optional test suites (not needed to judge):
 
-   ```bash
-   docker compose up
-   ```
+```bash
+docker compose run --build --rm test                              # maker suite, self-contained (always --build)
+npm --prefix breaker-tests ci && npm --prefix breaker-tests test  # black-box, needs the app running and Node 22+
+```
 
-3. Wait until the API is healthy (first build takes a minute):
+Some breaker files read the database through `docker compose exec` (webhook fire-time, fees/tax, waitlist expiry) and need two env vars: `DC_PROJECT` (the compose project name of the running stack, default `s7b`) and `WT_RUN` (absolute path of the `run/` folder that holds that stack's `docker-compose.yml`). Example: `DC_PROJECT=myproj WT_RUN=$PWD API_URL=http://localhost:8080 npm --prefix breaker-tests test`. The waitlist expiry block also needs a stack started with `ORDER_HOLD_SECONDS=2`. `security/webhook-delivery.test.ts` and `security/step7-webhooks-real.test.ts` need their receiver stack and fail with `fetch failed` without it (tier ran, `work/raw/step7-short-main.txt`).
 
-   ```bash
-   curl -s http://localhost:8080/health
-   ```
-
-   Expect HTTP 200. The API base is `http://localhost:8080`; the full contract is [docs/CONTRACT.md](docs/CONTRACT.md) and the machine-readable OpenAPI is [docs/openapi.json](docs/openapi.json).
-
-4. Try the endpoints: the copy-paste walkthrough in [Try it in 2 minutes](#try-it-in-2-minutes) below (health → register → login → create → list → one error case, each with its expected status). A fresh database is empty, so the first call is the register call shown there.
-
-5. Optional — run the test suites (not needed to judge the app):
-
-   ```bash
-   docker compose run --build --rm test                                  # unit/API tests (self-contained)
-   npm --prefix breaker-tests ci && npm --prefix breaker-tests test      # black-box tests (app must be running; needs Node 22+)
-   ```
-
-6. Stop / reset:
-
-   ```bash
-   docker compose down        # stop, keep data
-   docker compose down -v     # stop and wipe the database (fresh start)
-   ```
-
-   If port 8080 is busy on your machine: `API_PORT=8083 docker compose up`, then use `http://localhost:8083`.
-
-- Contract (endpoints, error shape, decisions at gates): [docs/CONTRACT.md](docs/CONTRACT.md)
-- Why each choice was made: [docs/DECISIONS.md](docs/DECISIONS.md)
-- What the mid-day twist changed and broke: [docs/TWIST-LOG.md](docs/TWIST-LOG.md)
-- Which test covers which requirement: [docs/TRACEABILITY.md](docs/TRACEABILITY.md)
-- Numbers of the run (time, defects, usage) and the summary page: [docs/METRICS.md](docs/METRICS.md) · [beginning.html](beginning.html) · [ending.html](ending.html) · [docs/agents.html](docs/agents.html) · [docs/flow.html](docs/flow.html)
+Evidence: [docs/CONTRACT.md](docs/CONTRACT.md) · why each choice: [docs/DECISIONS.md](docs/DECISIONS.md) · twists: [docs/TWIST-LOG.md](docs/TWIST-LOG.md) · requirement to test map: [docs/TRACEABILITY.md](docs/TRACEABILITY.md) · [docs/METRICS.md](docs/METRICS.md)
 
 ## Try it in 2 minutes
 
-<!-- Filled in step 8 by the docs maker from docs/CONTRACT.md (real paths, field names, error shape). 5–7 copy-paste calls: health → register → login (capture the token) → one authenticated create → one list/get → one error case. State the expected status and the key body fields for each. If the API has no auth (card C1 = none), skip register/login and say so. Use the credential header CONTRACT names for C1 (token → `Authorization: Bearer`; header mode → that header name; roles → also show one forbidden call, 403, as the error case). If the app is not running at review time, the item is NOT RUN with the reason, never passed. A fresh database is empty: say what the first call must be. The doc-reviewer RUNS every example (tier ran) and pastes the real outputs into work/reviews/doc-review-<n>.md. -->
+A fresh database is empty, so the first call is register. Status codes and fields are from [docs/CONTRACT.md](docs/CONTRACT.md) section 2 (tier read; the doc-reviewer runs them).
 
 ```bash
-# 1. Health — expect 200
+# 1. Health, expect 200
 curl -s http://localhost:8080/health
 
-# 2. Register — expect <201/200> with <fields>
-curl -s -X POST http://localhost:8080/<register-path> -H 'content-type: application/json' -d '{<body>}'
+# 2. Register, expect 201 {user, token}
+curl -s -X POST http://localhost:8080/api/auth/register -H 'content-type: application/json' \
+  -d '{"email":"owner@example.com","password":"correct-horse-battery","name":"Owner"}'
 
-# 3. Login and capture the token — expect <200> with <token field>
-TOKEN=$(curl -s -X POST http://localhost:8080/<login-path> -H 'content-type: application/json' -d '{<body>}' | <extract token>)
+# 3. Login and capture the token, expect 200 {user, token}
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login -H 'content-type: application/json' \
+  -d '{"email":"owner@example.com","password":"correct-horse-battery"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
 
-# 4. Authenticated create — expect <201> with <fields>
-curl -s -X POST http://localhost:8080/<create-path> -H 'content-type: application/json' -H "<credential header from CONTRACT, e.g. Authorization: Bearer $TOKEN>" -d '{<body>}'
+# 4. Who am I, expect 200 {user}
+curl -s http://localhost:8080/api/me -H "Authorization: Bearer $TOKEN"
 
-# 5. List / get — expect <200> with <fields>
-curl -s http://localhost:8080/<list-path> -H "Authorization: Bearer $TOKEN"
-
-# 6. One error case — expect <4xx> with the CONTRACT error shape
-curl -s http://localhost:8080/<path-that-fails> -H "Authorization: Bearer $TOKEN"
+# 5. One error case: no token, expect 401 with the standard error body (CONTRACT section 0)
+curl -s -i http://localhost:8080/api/me
 ```
+
+Orgs, events, ticket types, orders and the rest follow the tables in the contract (organisation create: `POST /api/orgs`).
+
+## What is built (tier read: `api/src/routes/`, `api/migrations/`, `docs/CONTRACT.md`)
+
+- Base spec: auth with opaque sessions, orgs and roles (owner, staff), events with DST-aware times, ticket types, orders with idempotency and timed holds, pay, cancel, refunds and org ledger, waitlist with seat promotion, check-in, attendee list and CSV export, CSV import, cover upload, signed webhooks with retries and SSRF guard, event cancel cascade.
+- Addendum A, teams (R146-R172): nested teams up to depth 5, team leads, events owned by a team with inherited access (404-first on event routes), leads may refund and see ledger and webhooks of their scope. Routes `api/src/routes/teams.ts`, migrations 110-130.
+- Addendum B (R173-R197): promo codes per event ({percent, amount}, window, cap; `api/src/routes/promo.ts`), per-ticket fees and event tax in basis points with integer rounding (migration 140), reserved seats with seat map (`seat-map.ts`, migration 160), ticket transfers between holders (`tickets.ts`, migration 170).
+- Integers only: money is cents in BIGINT; contended changes use one transaction with the lock order in [ADR-0001](docs/adr/0001-locking-and-contention.md).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   client -->|HTTP :8080| api[Fastify API]
-  api -->|pg pool| db[(PostgreSQL)]
+  api -->|pg pool| db[(PostgreSQL 16)]
+  api -->|outbox, signed POST| hooks[webhook receivers]
 ```
 
-<2–3 sentences: layers (route → service → repository), where auth, validation, ownership and transactions live.>
+Routes (`api/src/routes/`) validate with TypeBox, call domain modules (`orders/`, `teams/`, `promo/`, `seats/`, `tickets/`, `waitlist.ts`, `refunds.ts`) that hold the SQL, and every resource query filters by the caller's organisation or ownership. Transactions are opened by `withTx` in `api/src/db.ts`; background loops (hold expiry, webhook delivery) live in `api/src/jobs/`. Decisions: [docs/adr/](docs/adr/).
 
 ## API
 
-<!-- Filled in step 8 from docs/CONTRACT.md. One row per endpoint: What = what it does in one line; How = auth + key request fields + one example call (or a pointer to Try it above). Full schemas, error codes and edge cases stay in CONTRACT/OpenAPI — link, do not copy. The doc-reviewer runs the examples. -->
-
-| Method | Path | What | How (auth + example) | Success | Errors |
-|---|---|---|---|---|---|
-
+All endpoints (about 52 method/path pairs) are listed with auth, request fields, success and error codes in [docs/CONTRACT.md](docs/CONTRACT.md) section 2 and [docs/openapi.json](docs/openapi.json). Families: auth/me, orgs/members, teams, events/ticket types, public events, orders/pay/cancel, refunds/ledger/waitlist, check-in/attendees/CSV/cover/import, webhooks, promo codes, seat map, tickets and transfers.
 
 ## How this was built
 
-<!-- Filled in step 8 by the docs maker from the log, git log and work/checks.md. Real numbers of THIS run only; the doc-reviewer checks each number against its source. The Live status block at the top is updated at every job/gate boundary (scribe rhythm, same as STATUS); this table is the final record. -->
+| Step | Result (source) |
+|---|---|
+| Base build J1-J15 | merged, each job through breakers; per-job counts (for example 321 tests at J8) in [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md) |
+| Twist 1 (teams) | R146-R172, jobs J16-J21; [docs/TWIST-LOG.md](docs/TWIST-LOG.md) |
+| Twist 2 (promo, fees/tax, seats, transfers) | R173-R197, jobs J22-J27; accepted risks D61-D76, M10-a..c in [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Maker suite on `b8e95d1` | 535/535 pass (ran, reported by the orchestrator) |
+| Step 7 short break, main | 687 pass / 12 skip, 2 files failed to start: `security/webhook-delivery.test.ts` and `security/step7-webhooks-real.test.ts` (`fetch failed`, no receiver stack) ([work/raw/step7-short-main.txt](work/raw/step7-short-main.txt)) |
+| Step 7 small-hold stack | 82/82 ([work/raw/step7-short-smallhold.txt](work/raw/step7-short-smallhold.txt)) |
+| Cross-feature ledger | 2/2 ([work/raw/step7-short-cross.txt](work/raw/step7-short-cross.txt)) |
+| Security short pass on twist 2 | 26/0 ([work/raw/step7-short-sec.txt](work/raw/step7-short-sec.txt), [work/breaks/break-step7-short-security.md](work/breaks/break-step7-short-security.md)) |
+| G3 submit | NOT RUN yet |
 
-| Time ET | Step | Result |
-|---|---|---|
-| <time> | Spec intake | `work/spec.md` saved, <n> requirements, <n> ambiguities |
-| <time> | G1 design gate | Cards <C1 mode + Cx>, <n> jobs, <n> review points, <n> escalations |
-| <time> | Build jobs | <n> jobs (<n> T1) merged, last green commit `<sha>` |
-| <time> | Breakers | <n> defects found, <n> fixed |
-| <time> | Twist + G2 | <one line: what changed> (or "no twist") |
-| <time> | G3 submit | Tests <pass>/<fail>/<skipped>, tag `submission` |
+Step by step: [docs/TIMELINE.md](docs/TIMELINE.md). Defects found and fixed: [docs/HARNESS.md](docs/HARNESS.md) section 4b.
 
-Step by step with links to the evidence: [docs/TIMELINE.md](docs/TIMELINE.md). Defects found and fixed: [docs/HARNESS.md](docs/HARNESS.md) §4b.
+## Honest limits and accepted risks
 
-## Honest limits
+Full decision list with reasons: [docs/DECISIONS.md](docs/DECISIONS.md). The ones a judge may trip on:
 
-- <limit> — <why> (full list: [docs/HARNESS.md](docs/HARNESS.md) §4)
+- Refund in a fully refunded order is `invalid_order_state` (D-G1-1); refund without `Idempotency-Key` is 400 (D-G1-2).
+- Promo: a paid-then-refunded order still blocks reuse and counts toward the cap (D62); `promo_code_already_used` is checked before `promo_code_exhausted` (D73).
+- Fees and tax summary figures follow D68 (medium risk); `GET /api/tickets/{id}` is holder-only, the buyer and org staff get 404 (M10-a); `to_email` is trimmed (D70); no transfer idempotency (D71).
+- A lead moving an event down via an ancestor lead role counts as leading the new team (M6).
+- Removing row locks in the refund path is not detectable black-box (M10-b), so that guard is protected by reading, not by a failing test.
+- 12 breaker tests are skipped and 2 breaker files need a receiver stack (above); they are NOT counted as passed.
+- G3 numbers (clean-clone run, load run, CAPACITY section 4) are NOT RUN at the time of writing.
+- Harness limits (Bash hole, partial scope check, token proxy, internal judge): [docs/HARNESS.md](docs/HARNESS.md) section 4.
 
 ## Docs
 
-[CONTRACT](docs/CONTRACT.md) · [DECISIONS](docs/DECISIONS.md) · [BEYOND-SPEC](docs/BEYOND-SPEC.md) · [TWIST-LOG](docs/TWIST-LOG.md) · [TRACEABILITY](docs/TRACEABILITY.md) · [METRICS](docs/METRICS.md) · [CAPACITY](docs/CAPACITY.md) · [TIMELINE](docs/TIMELINE.md) · [HARNESS](docs/HARNESS.md) · [HARNESS-OVERVIEW](docs/HARNESS-OVERVIEW.md)
+[CONTRACT](docs/CONTRACT.md) · [openapi.json](docs/openapi.json) · [DECISIONS](docs/DECISIONS.md) · [BEYOND-SPEC](docs/BEYOND-SPEC.md) · [TWIST-LOG](docs/TWIST-LOG.md) · [TRACEABILITY](docs/TRACEABILITY.md) · [METRICS](docs/METRICS.md) · [CAPACITY](docs/CAPACITY.md) · [TIMELINE](docs/TIMELINE.md) · [FINAL-REPORT](docs/FINAL-REPORT.md) · [HARNESS](docs/HARNESS.md) · [HARNESS-OVERVIEW](docs/HARNESS-OVERVIEW.md) · [ADR](docs/adr/)

@@ -1,0 +1,580 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Gatehouse API",
+  "version": "1.0.0",
+  "description": "Derived from docs/CONTRACT.md section 2 (endpoint tables). Field-level schemas and error codes live in CONTRACT.md; that file is the source of truth."
+ },
+ "servers": [
+  {
+   "url": "http://localhost:8080"
+  }
+ ],
+ "paths": {
+  "/api/health": {
+   "get": {
+    "summary": "auth -",
+    "description": "Request: -. Errors: -. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{\"status\":\"ok\"}`"
+     }
+    }
+   }
+  },
+  "/api/auth/register": {
+   "post": {
+    "summary": "auth -",
+    "description": "Request: `email` (<=254, valid), `password` (10..1024 chars), `name` (1..200). Errors: 400 validation_error; 409 email_taken (case-insensitive). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{user, token}`"
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "summary": "auth -",
+    "description": "Request: `email`, `password`. Errors: 400 validation_error; 401 unauthenticated (same message for unknown email and wrong password); 429 rate_limited (>10 failures for that lowercased email in 60 s, even with right password). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{user, token}`"
+     }
+    }
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 401. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "204": {
+      "description": "204"
+     }
+    }
+   }
+  },
+  "/api/me": {
+   "get": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 401. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{user}`"
+     }
+    }
+   }
+  },
+  "/api/orgs": {
+   "post": {
+    "summary": "auth U",
+    "description": "Request: `name` (1..200), `slug` (`^[a-z0-9-]{3,40}$`). Errors: 400; 409 slug_taken. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{org}`; creator = owner"
+     }
+    }
+   },
+   "get": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 400 (limit/cursor). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of org+`role` (callers' memberships)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}": {
+   "get": {
+    "summary": "auth M",
+    "description": "Request: -. Errors: 404. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{org}`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/members": {
+   "get": {
+    "summary": "auth M",
+    "description": "Request: -. Errors: 404; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list `{user, role}`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/members/{userId}": {
+   "patch": {
+    "summary": "auth O",
+    "description": "Request: `role`. Errors: 404 org / target not member; 403; 400; 409 last_owner. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{user, role}`"
+     }
+    }
+   },
+   "delete": {
+    "summary": "auth O",
+    "description": "Request: -. Errors: 404; 403; 409 last_owner. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "204": {
+      "description": "204 (hard delete; an owner may remove self)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/teams": {
+   "post": {
+    "summary": "auth O root; O or lead of the parent or of an ancestor for a child",
+    "description": "Request: `name` (1..200), `parent_team_id?`. Errors: 404 org / parent (callers with a manage right somewhere); 403; 400 team_too_deep. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{team}`"
+     }
+    }
+   },
+   "get": {
+    "summary": "auth M",
+    "description": "Request: -. Errors: 404; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of team"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/teams/{teamId}": {
+   "patch": {
+    "summary": "auth O",
+    "description": "Request: `name?`, `parent_team_id?` (null = root), at least one. Errors: 404 org / team / parent; 403; 400 validation_error, team_cycle, team_too_deep. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{team}`"
+     }
+    }
+   },
+   "delete": {
+    "summary": "auth O",
+    "description": "Request: -. Errors: 404; 403; 409 team_not_empty (child team or event). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "204": {
+      "description": "204 (memberships removed)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/teams/{teamId}/members": {
+   "get": {
+    "summary": "auth M",
+    "description": "Request: -. Errors: 404; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list `{user, role}`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/teams/{teamId}/members/{userId}": {
+   "delete": {
+    "summary": "auth same as add",
+    "description": "Request: -. Errors: 404 org / team / user not in the team; 403. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "204": {
+      "description": "204"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events": {
+   "post": {
+    "summary": "auth S",
+    "description": "Request: `team_id?` (null = no team), `title` (1..200), `description` (0..5000, default \"\"), `timezone` (IANA), `starts_at_local`, `ends_at_local` (`YYYY-MM-DDTHH:mm[:ss]`, no offset), `tax_rate_bps?` (0..2500, default 0). Errors: 404 org / `team_id` of another org or unknown team; 403 `team_id` the caller does not cover; 400 validation_error / invalid_local_time (DST gap) / ends<=starts. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{event}` status draft"
+     }
+    }
+   },
+   "get": {
+    "summary": "auth M",
+    "description": "Request: -. Errors: 404; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list, all statuses, only events the caller covers"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}": {
+   "get": {
+    "summary": "auth M",
+    "description": "Request: -. Errors: 404 (incl. uncovered event for restricted staff). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{event, ticket_types}`"
+     }
+    }
+   },
+   "patch": {
+    "summary": "auth V",
+    "description": "Request: any create field, incl. `team_id` (rules in Event visibility; same value = no-op 200). Errors: 404 (incl. invisible, `team_id` of another org or unknown); 403 team change not allowed; 400 (re-validated against stored other value and tz); 409 event_cancelled. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{event}`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/publish": {
+   "post": {
+    "summary": "auth V",
+    "description": "Request: -. Errors: 404; 409 event_cancelled, no_ticket_types. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{event}` (already published: 200, no change)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/cancel": {
+   "post": {
+    "summary": "auth O",
+    "description": "Request: -. Errors: 404 (invisible first); 403 staff or lead; 409 event_cancelled. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{event}` (cascade, see Event cancel); owner-only, a lead gets 403"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/ticket-types": {
+   "post": {
+    "summary": "auth V",
+    "description": "Request: `name` (1..200), `price_cents` 0..100000000, `fee_cents?` 0..100000000 (default 0), exactly one of `quantity` 1..1000000 or `seats` (1..5000 labels, each 1..10 chars of `A-Za-z0-9-`, unique ignoring case; both or neither = 400), `max_per_order` 1..1000 (default 10), `sales_start?`, `sales_end?` (UTC ISO with Z or offset; stored UTC; start<end). Errors: 404; 400; 409 event_cancelled. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{ticket_type}`"
+     }
+    }
+   }
+  },
+  "/api/events": {
+   "get": {
+    "summary": "auth -",
+    "description": "Request: `?org=<slug>`. Errors: 400 (limit/cursor). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of published events (with `team_id`) (unknown slug -> empty list)"
+     }
+    }
+   }
+  },
+  "/api/events/{eventId}": {
+   "get": {
+    "summary": "auth -",
+    "description": "Request: -. Errors: 404 (draft, cancelled, unknown). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{event, ticket_types}`"
+     }
+    }
+   }
+  },
+  "/api/events/{eventId}/orders": {
+   "post": {
+    "summary": "auth U",
+    "description": "Request: header `Idempotency-Key` (1..255, 0x20-0x7E), `items:[{ticket_type_id, quantity (int>=1) XOR seats (1..5000 labels)}]` (1..100 lines), `promo_code?` (string or null). Errors: 404 event (draft/cancelled/unknown); 400 validation_error (bad key, bad items, tt not of this event, quantity on a seated line, seats on an unseated line, unknown or duplicate seat, non-string `promo_code`), max_per_order_exceeded (seats count), invalid_promo_code; 409 idempotency_conflict, sales_closed, promo_code_already_used, promo_code_exhausted, sold_out, seat_unavailable. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{order, tickets}`; pending has `tickets: []`; free order is `paid` with tickets, `expires_at` set, no ledger"
+     }
+    }
+   }
+  },
+  "/api/orders/{orderId}/pay": {
+   "post": {
+    "summary": "auth U (buyer)",
+    "description": "Request: `card_number` (string). Errors: 404 (not buyer and not org member); 403 (org owner/staff, not buyer); 400 invalid_card (anything but the 2 test cards); 409 invalid_order_state (not pending or past `expires_at`); 402 payment_declined (`4000000000000002`, order stays pending) Order of checks: 404 -> 403 -> 400 -> 409 -> 402 (see :12).. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{order, tickets}`"
+     }
+    }
+   }
+  },
+  "/api/orders/{orderId}/cancel": {
+   "post": {
+    "summary": "auth U (buyer)",
+    "description": "Request: -. Errors: 404; 403 as above; 409 invalid_order_state. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{order}`"
+     }
+    }
+   }
+  },
+  "/api/orders/{orderId}": {
+   "get": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 404 (not buyer and event not covered: same body as unknown id). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{order, tickets}` buyer, or owner/staff of event's org who covers the event"
+     }
+    }
+   }
+  },
+  "/api/me/orders": {
+   "get": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of orders"
+     }
+    }
+   }
+  },
+  "/api/me/tickets": {
+   "get": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of tickets with `lower(holder_email)=lower(caller email)` (current holder, follows transfers), all statuses"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/orders": {
+   "get": {
+    "summary": "auth S",
+    "description": "Request: -. Errors: 404; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of orders for org's events the caller covers"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/orders/{orderId}/refunds": {
+   "post": {
+    "summary": "auth OL (lead of the order's event)",
+    "description": "Request: header `Idempotency-Key`; `ticket_ids` (1..1000 distinct after dedupe). Errors: 404 org / order not in org / event not visible to caller; 403 staff or lead of another event; 400 validation_error (bad key, empty), ticket not of this order (or unknown id); 409 idempotency_conflict, invalid_order_state, already_refunded, ticket_checked_in. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{refund, order}`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/ledger": {
+   "get": {
+    "summary": "auth O, or lead (entries of led events only)",
+    "description": "Request: -. Errors: 404; 403 non-lead staff; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{items, next_cursor, summary:{gross_cents, refunded_cents, net_cents, fees_cents, tax_cents}}`; `summary` covers the same entries in the same snapshot; lead of no events: 200 empty, zeros"
+     }
+    }
+   }
+  },
+  "/api/events/{eventId}/ticket-types/{ttId}/waitlist": {
+   "post": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 404 (event not published/unknown, tt not of event); 409 sales_closed (event started), not_sold_out, already_on_waitlist. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{position}`"
+     }
+    }
+   },
+   "delete": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 404 (event/tt unknown or not on list). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "204": {
+      "description": "204"
+     }
+    }
+   }
+  },
+  "/api/events/{eventId}/ticket-types/{ttId}/waitlist/me": {
+   "get": {
+    "summary": "auth U",
+    "description": "Request: -. Errors: 404. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{position}`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/check-in": {
+   "post": {
+    "summary": "auth V",
+    "description": "Request: `code` (string 1..128). Errors: 404 org/event/unknown code (a pre-transfer code is unknown)/code of another event; 400; 409 already_checked_in, ticket_void. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{ticket}` (with `seat`)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/attendees": {
+   "get": {
+    "summary": "auth V",
+    "description": "Request: `?q=` (<=200 chars). Errors: 404; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of tickets (all statuses)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/attendees/import": {
+   "post": {
+    "summary": "auth V",
+    "description": "Request: multipart `file` (<=1,048,576 bytes, <=1,000 data rows, UTF-8, header `email,name,ticket_type`). Errors: 404; 400 (not multipart, no file, bad UTF-8, bad header); 413 payload_too_large; 409 sold_out (nothing created), event_cancelled. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{imported, errors:[{row, reason}]}` (imported tickets cost 0; a row for a seated type is invalid, reason `seated_ticket_type`)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/attendees.csv": {
+   "get": {
+    "summary": "auth V",
+    "description": "Request: -. Errors: 404. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `text/csv; charset=utf-8`, header `ticket_id,email,name,ticket_type,seat,status,checked_in_at` (`seat` empty for unseated; email is the current holder), every cell whose first non-whitespace char is one of `= + - @ TAB CR` prefixed with `'`, RFC 4180 quoting, `Content-Disposition: attachment`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/cover": {
+   "put": {
+    "summary": "auth V",
+    "description": "Request: multipart `file` (PNG/JPEG by magic bytes, <=5,242,880 bytes). Errors: 404; 400 unsupported_media_type, validation_error (no file); 413 payload_too_large. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{cover_url}`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/webhooks": {
+   "post": {
+    "summary": "auth O or any lead",
+    "description": "Request: `url` (<=2048, http/https, no userinfo), `events` (1..50 names, each one of the 6 types, deduped). Errors: 404; 403; 400 (scheme, blocked address unless host in `WEBHOOK_ALLOWED_HOSTS`, bad events). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{webhook, secret}`"
+     }
+    }
+   },
+   "get": {
+    "summary": "auth O (all), lead (own only)",
+    "description": "Request: -. Errors: 404; 403; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list, no secrets"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/webhooks/{webhookId}": {
+   "delete": {
+    "summary": "auth O (any), lead (own only)",
+    "description": "Request: -. Errors: 404 (incl. another lead's id); 403 non-lead staff. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "204": {
+      "description": "204 (hard delete; pending deliveries dropped)"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/webhooks/{webhookId}/deliveries": {
+   "get": {
+    "summary": "auth O (any), lead (own only; others' 404)",
+    "description": "Request: -. Errors: 404; 403; 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of attempts, oldest first"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/promo-codes": {
+   "post": {
+    "summary": "auth V",
+    "description": "Request: `code` (4..32 of `A-Za-z0-9-`, stored upper-cased), `discount_type` (`percent` value 1..100 \\. Errors: 201 `{promo_code}` (`redemptions` 0). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "`amount` value 1..2^53-1), `discount_value`, `max_redemptions?` (>=1 or null), `ticket_type_ids?` (types of this event; empty/omitted = all), `starts_at?`, `ends_at?` (UTC ISO; starts < ends), `active?` (default true)"
+     }
+    }
+   },
+   "get": {
+    "summary": "auth V",
+    "description": "Request: `?limit&cursor`. Errors: 404 (uncovered event is 404, never an empty list); 400. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 list of promo_code, creation order"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/promo-codes/{promoId}": {
+   "patch": {
+    "summary": "auth V",
+    "description": "Request: `max_redemptions?` (int or null), `ends_at?` (ts or null), `active?`; at least one. Errors: 404; 400 validation_error (any other known field, empty body, `ends_at` <= `starts_at`); 409 max_redemptions_below_used, event_cancelled. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{promo_code}`"
+     }
+    }
+   }
+  },
+  "/api/tickets/{ticketId}": {
+   "get": {
+    "summary": "auth U (current holder)",
+    "description": "Request: -. Errors: 404 (unknown, malformed, or caller is not the holder: the earlier buyer, an org owner or staff all get 404). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{ticket}` (with `code`)"
+     }
+    }
+   }
+  },
+  "/api/tickets/{ticketId}/transfer": {
+   "post": {
+    "summary": "auth U (current holder)",
+    "description": "Request: `to_email` (trimmed, valid, <=254, not the holder's own, compared ignoring case). Errors: 404 not holder / unknown; 400 validation_error (bad or same-as-holder `to_email`); 409 ticket_void, ticket_checked_in, transfer_closed (event not published or already started), transfer_limit_reached (4th transfer). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{ticket}` without `code`"
+     }
+    }
+   }
+  },
+  "/api/orgs/{orgId}/events/{eventId}/ticket-types/{ttId}": {
+   "patch": {
+    "summary": "auth V",
+    "description": "Request: any create field. Errors: 404; 400 (also seats, or quantity, on a seated type); 409 event_cancelled, quantity_below_sold. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 {ticket_type}"
+     }
+    }
+   }
+  }
+ }
+}
