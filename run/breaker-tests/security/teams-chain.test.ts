@@ -4,7 +4,7 @@ import { api, uniqueEmail, expectNoLeak } from "../helpers.ts";
 
 // J20 cross-feature chain attacks on roles (teams x events x refunds x ledger x webhooks). Built from work/twist-1.md.
 const PW = "secret12345", OK = "4242424242424242", GOOD = "https://hooks.nx-zz.invalid/hook";
-const DC = process.env.DC_PROJECT ?? "j20";
+const DC = process.env.DC_PROJECT ?? "s7b";
 const sql = (q: string) => execSync(`docker exec ${DC}-db-1 psql -U postgres -d app -qAtc ${JSON.stringify(q)}`).toString().trim();
 const slug = () => "s" + Math.random().toString(36).slice(2, 12);
 let k = 0; const key = () => `k-${Date.now()}-${k++}-${Math.random()}`;

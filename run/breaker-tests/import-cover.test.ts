@@ -3,7 +3,7 @@ import http from "node:http";
 import { execSync } from "node:child_process";
 import { api, uniqueEmail, parallel, expectError, API_URL } from "./helpers.ts";
 
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j10"} exec -T db psql -U postgres -d app -At -c "${q.replace(/"/g, '\\"')}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J10/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q.replace(/"/g, '\\"')}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 const PW = "secret12345";
 const slug = () => "s-" + Math.random().toString(36).slice(2, 12);
 const user = async () => { const email = uniqueEmail("o"); const r = await api("POST", "/api/auth/register", { email, password: PW, name: "T" }); return { email, token: r.body.token as string }; };

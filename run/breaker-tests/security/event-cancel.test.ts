@@ -7,7 +7,7 @@ const noLeak = (t: string) => expect(t).not.toMatch(/SELECT|INSERT|node_modules|
 const regU = async () => { const email = uniqueEmail("c"); const r = await api("POST", "/api/auth/register", { email, password: PW, name: "n" }); return { email, token: r.body.token as string }; };
 const slug = () => "s" + Math.random().toString(36).slice(2, 12);
 const key = () => "k" + Math.random().toString(36).slice(2);
-const DB = process.env.DB_CONTAINER ?? "j13-db-1";
+const DB = process.env.DB_CONTAINER ?? "s7b-db-1";
 const sql = (q: string): string | null => { try { return execFileSync("docker", ["exec", DB, "psql", "-U", "postgres", "-d", "app", "-Atc", q], { encoding: "utf8" }); } catch { return null; } };
 let A: any, B: any, C: any, S: any, org: any, org2: any;
 const mkEvent = async (o: any, tok: string, price = 500) => {

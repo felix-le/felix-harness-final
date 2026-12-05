@@ -8,7 +8,7 @@ const PW = "secret12345", OK = "4242424242424242";
 const rnd = () => Math.random().toString(36).slice(2, 10);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const reg = async () => { const r = await api("POST", "/api/auth/register", { email: uniqueEmail("pr"), password: PW, name: "n" }); return { token: r.body.token as string, id: r.body.user.id as string, email: r.body.user.email as string }; };
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j23"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J23/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 let k = 0;
 const key = () => `pk-${Date.now()}-${k++}-${Math.random()}`;
 const EV = { title: "Ev", timezone: "UTC", starts_at_local: "2031-06-01T10:00", ends_at_local: "2031-06-01T12:00" };

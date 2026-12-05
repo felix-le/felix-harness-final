@@ -23,7 +23,7 @@ const remaining = async (eid: string, tt: string) => {
   const r = await api("GET", `/api/events/${eid}/ticket-types`);
   return r.body;
 };
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j5"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J5/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 
 describe("order create contract", () => {
   it("201 shape, pending, hold expires_at", async () => {

@@ -1,0 +1,46 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' expiry waitlist promo
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/waitlist.test.ts (10 tests) 747ms
+ ✓ promo.test.ts (48 tests) 14452ms
+   ✓ J23 PATCH > parallel lower-cap PATCH vs new orders: redemptions never exceeds max_redemptions, no 5xx  303ms
+   ✓ J23 using a code > release on expiry (swept or not) and user can reuse; paid order never expires  2102ms
+   ✓ J23 using a code > expired-unswept: PATCH lowering to 1 not blocked by dead hold; list does not count it  2113ms
+   ✓ J23 using a code > expiry then pay of expired order is 409 and does not double-release  4804ms
+   ✓ J23 concurrency > 50 parallel orders (distinct users) on cap-N code: exactly N win, rest exhausted, no 5xx  507ms
+   ✓ J23 concurrency > cap-N with cancel churn: redemptions equals live rows and never exceeds N  512ms
+   ✓ J23 concurrency > crossed: two promos x two ticket types, opposite item order, no deadlock/5xx  549ms
+   ✓ J23 concurrency > PATCH deactivate racing orders: no 5xx; orders after deactivate response are all invalid  308ms
+ ✓ expiry.test.ts (6 tests) 19613ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer  3262ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored  3233ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx  3186ms
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  3029ms
+   ✓ J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx  6799ms
+stdout | waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero
+remaining reads=445 after-expiry=416 nonzero-while-waitlisted=0 []
+
+ ✓ waitlist.test.ts (18 tests) 83550ms
+   ✓ waitlist join checks and FIFO releases > join check order: 401, 404 unknown/draft/foreign tt, not_sold_out, already_on_waitlist, sales_closed first  325ms
+   ✓ waitlist join checks and FIFO releases > race: 50 join while one unit released; none lost, positions unique, I12  1715ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+0ms: nobody but waiter gets the unit  3679ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+5ms: nobody but waiter gets the unit  3606ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+20ms: nobody but waiter gets the unit  3717ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+60ms: nobody but waiter gets the unit  3716ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+150ms: nobody but waiter gets the unit  3752ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+300ms: nobody but waiter gets the unit  4008ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+450ms: nobody but waiter gets the unit  4122ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+700ms: nobody but waiter gets the unit  4303ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero  10378ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > X67 expired hold + new buyer: 409 sold_out, waiter pending order (repeat 10)  32868ms
+   ✓ expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > promoted order expires -> next in line promoted  6602ms
+
+ Test Files  4 passed (4)
+      Tests  82 passed (82)
+   Start at  16:00:03
+   Duration  83.73s (transform 95ms, setup 0ms, collect 159ms, tests 118.36s, environment 0ms, prepare 110ms)
+

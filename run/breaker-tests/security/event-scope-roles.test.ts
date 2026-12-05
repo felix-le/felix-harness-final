@@ -5,7 +5,7 @@ import { api, uniqueEmail, API_URL } from "../helpers.ts";
 // Role matrix for J17b. Tree: Toronto > { Music > Jazz, Sports }. Events are placed into teams by SQL because the
 // event create/patch team_id route belongs to J17a (not on this branch).
 const PW = "secret12345";
-const DC = process.env.DC_PROJECT ?? "j17b";
+const DC = process.env.DC_PROJECT ?? "s7b";
 const sql = (q: string) => execSync(`docker exec ${DC}-db-1 psql -U postgres -d app -qAtc ${JSON.stringify(q)}`).toString();
 const reg = async () => { const email = uniqueEmail("rm"); const r = await api("POST", "/api/auth/register", { email, password: PW, name: "n" }); return { email, token: r.body.token as string, id: r.body.user.id as string }; };
 const slug = () => "s" + Math.random().toString(36).slice(2, 12);

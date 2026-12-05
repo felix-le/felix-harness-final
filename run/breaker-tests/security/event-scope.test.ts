@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { api, uniqueEmail } from "../helpers.ts";
 
 const PW = "secret12345";
-const DB = process.env.J17B_DB ?? "j17b-db-1";
+const DB = process.env.J17B_DB ?? "s7b-db-1";
 const sql = (q: string) => execFileSync("docker", ["exec", "-i", DB, "psql", "-U", "postgres", "-d", "app", "-qAt"], { encoding: "utf8", input: q });
 const noLeak = (t: string) => expect(t).not.toMatch(/SELECT|INSERT|node_modules|\bpg\b|\$argon2|password_hash|at \S+ \(/i);
 const reg = async () => { const email = uniqueEmail("es"); const r = await api("POST", "/api/auth/register", { email, password: PW, name: "n" }); return { email, token: r.body.token as string, id: r.body.user?.id as string }; };

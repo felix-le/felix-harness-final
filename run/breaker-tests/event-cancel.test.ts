@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { execSync } from "node:child_process";
 import { api, uniqueEmail, parallel, expectError, API_URL } from "./helpers.ts";
 
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j13"} exec -T db psql -U postgres -d app -At -c "${q.replace(/"/g, '\\"')}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J13/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q.replace(/"/g, '\\"')}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 const n = (q: string) => Number(sql(q));
 const PW = "secret12345", OK = "4242424242424242";
 const slug = () => "c-" + Math.random().toString(36).slice(2, 12);

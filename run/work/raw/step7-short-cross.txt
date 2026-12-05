@@ -1,0 +1,16 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' cross-feature
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ cross-feature.test.ts (2 tests) 1567ms
+   ✓ cross-feature: promo + seats + fees + tax > one order with all three: amounts, refund one seated, then event cancel; ledger identities hold  956ms
+   ✓ cross-feature: transfer > transfer of a seated, discounted, fee+tax ticket keeps seat and money; then refund by owner org; new holder cannot be double-booked  610ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:03:12
+   Duration  1.71s (transform 20ms, setup 0ms, collect 19ms, tests 1.57s, environment 0ms, prepare 26ms)
+

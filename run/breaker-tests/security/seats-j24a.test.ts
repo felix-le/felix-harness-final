@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { execSync } from "node:child_process";
 import { api, uniqueEmail, expectError } from "../helpers.ts";
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j24a"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J24a/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 const PW = "secret12345", OK = "4242424242424242";
 const reg = async () => { const email = uniqueEmail("sc"); const r = await api("POST", "/api/auth/register", { email, password: PW, name: "n" }); return { email, token: r.body.token as string, id: r.body.user.id as string }; };
 const noLeak = (t: string) => expect(t).not.toMatch(/SELECT|INSERT|node_modules|\bpg\b|password_hash|at \S+ \(/i);

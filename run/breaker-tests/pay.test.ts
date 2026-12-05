@@ -7,7 +7,7 @@ const OK = "4242424242424242", DECL = "4000000000000002";
 const slug = () => "s-" + Math.random().toString(36).slice(2, 12);
 const user = async () => { const email = uniqueEmail("p"); const r = await api("POST", "/api/auth/register", { email, password: PW, name: "T" }); return { email, token: r.body.token as string, id: r.body.user.id as string }; };
 const EV = { title: "Ev", description: "d", timezone: "UTC", starts_at_local: "2031-06-01T10:00", ends_at_local: "2031-06-01T12:00" };
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j6"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J6/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 const TTS: string[] = [];
 async function setup(price = 1000, qty = 50) {
   const u = await user();

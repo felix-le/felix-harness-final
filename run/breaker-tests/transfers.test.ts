@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { api, uniqueEmail, parallel, expectError, API_URL } from "./helpers.ts";
 import { execSync } from "node:child_process";
 
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j25"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J25/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 const PW = "secret12345";
 const slug = () => "j25-" + Math.random().toString(36).slice(2, 12);
 const user = async (email = uniqueEmail("o")) => { const r = await api("POST", "/api/auth/register", { email, password: PW, name: "T" }); if (r.status !== 201) throw new Error("reg " + r.text); return { email, token: r.body.token as string }; };

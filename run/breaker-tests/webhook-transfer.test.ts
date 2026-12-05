@@ -5,7 +5,7 @@ import http from "node:http";
 import { execSync } from "node:child_process";
 import { api, uniqueEmail, parallel } from "./helpers.ts";
 
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j25b"} exec -T db psql -U postgres -d app -At -c "${q.replace(/"/g, '\\"')}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J25b/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q.replace(/"/g, '\\"')}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 const PW = "secret12345", OK = "4242424242424242", RPORT = Number(process.env.J25B_RECV_PORT ?? 9795), HOST = "host.docker.internal";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const rnd = () => Math.random().toString(36).slice(2, 10);

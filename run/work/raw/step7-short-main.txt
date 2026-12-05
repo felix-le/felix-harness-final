@@ -1,0 +1,256 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' pricing-j22 seats-j24a seat-output transfers webhook-transfer ledger orders refunds event-cancel pay checkin cross-feature security/
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ❯ security/webhook-delivery.test.ts (6 tests | 6 skipped) 49ms
+   ↓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail
+   ↓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested
+   ↓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive
+   ↓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive
+   ↓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null
+   ↓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request
+ ❯ security/step7-webhooks-real.test.ts (5 tests | 5 skipped) 97ms
+   ↓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s
+   ↓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops
+   ↓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once
+   ↓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id
+   ↓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing
+stdout | security/webhook-lead.test.ts > J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?
+demoted-lead create [33m403[39m list [33m403[39m {"error":{"code":"forbidden","message":"Forbidden"}} hook whk_JYcPNbiCOxfhoj8RllnEXg
+
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ ledger.test.ts (10 tests) 3962ms
+   ✓ ledger access > 401, 403 staff, 404 stranger/unknown/malformed org, no cross-org data  370ms
+   ✓ ledger content > cursor tampered, from another org, or from another list is 400  315ms
+   ✓ ledger content > balance holds after racing refunds on many orders; ledger refunded equals refunds table  525ms
+   ✓ invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent  1299ms
+   ✓ invariant queries (R103), whole database > I5 ledger append-only at DB level  571ms
+ ✓ checkin.test.ts (13 tests) 4191ms
+   ✓ check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9)  477ms
+   ✓ check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in  719ms
+   ✓ check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in  574ms
+   ✓ check-in race (X8) > 100 parallel check-ins of one code -> exactly 1 x 200, 99 x 409 already_checked_in  346ms
+   ✓ check-in race (X8) > parallel check-ins of different codes all succeed once each  661ms
+ ✓ orders.test.ts (27 tests) 5498ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1541ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  997ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  506ms
+ ✓ security/refunds.test.ts (16 tests) 1408ms
+ ✓ security/step7-sweep.test.ts (24 tests) 5901ms
+   ✓ step7 auth: every authenticated route > 401 for every route x bad credential  397ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: path params  1011ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: every body field x hostile value  3349ms
+ ✓ security/checkin.test.ts (15 tests) 2526ms
+   ✓ CSV export injection (X61) > huge export (500+ tickets in one order) completes fast and stays parseable  309ms
+ ✓ security/orders.test.ts (14 tests) 987ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 7002ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH (bad body) x actors x events  391ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > cover PUT x actors x events  334ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > cover PUT (bad) x actors x events  596ms
+   ✓ J17b attendee list / CSV / orders rows are filtered > attendee list rows and ?q and csv show only covered events' tickets (via single event), invisible empty-200 is not allowed  431ms
+   ✓ J17b attendee list / CSV / orders rows are filtered > org orders list: exactly the covered events' orders, all pages, with cursor replay across callers  632ms
+   ✓ J17b staff order read, pay, cancel non-buyer > pay / cancel by non-buyer: visible 403, invisible 404 (before 400 invalid_card), order untouched; buyer unaffected  941ms
+   ✓ J17b event cancel is owner-only > visible non-owner 403, invisible 404 (identical to missing), owner 200  524ms
+ ✓ seats-j24a.test.ts (26 tests) 7342ms
+   ✓ seated order lines > idempotency: seat order irrelevant; different seats conflict; replay no double hold  302ms
+   ✓ release: expiry, cancel, refund, event cancel > expired unswept hold reads available (map + remaining) and can be re-bought  320ms
+   ✓ release: expiry, cancel, refund, event cancel > refund frees seats, double refund 409, seat reusable, sold-seat not double-freed  577ms
+   ✓ release: expiry, cancel, refund, event cancel > event cancel: seats released/consistent, map 404, no 5xx  590ms
+   ✓ waitlist and seats > freed seat goes to first waiter as pending order for that (lowest available) seat  416ms
+   ✓ waitlist and seats > freed seat not takeable by outsider before waiter (seat held for waitlist)  387ms
+   ✓ waitlist and seats > refund of a sold seat promotes waiter to that seat  485ms
+   ✓ concurrency on seats > 40 parallel orders on overlapping seats: each seat <=1 winner, no 5xx  350ms
+   ✓ concurrency on seats > same seat, 30 buyers: exactly one winner  325ms
+   ✓ concurrency on seats > opposite-order seats across many orders (deadlock bait) never 5xx  486ms
+   ✓ concurrency on seats > parallel pay + cancel + new order on same seats: consistent  300ms
+   ✓ concurrency on seats > parallel refund of sold seats and new orders: seat never double-sold  436ms
+ ✓ security/pay.test.ts (16 tests) 962ms
+ ✓ refunds.test.ts (17 tests) 7925ms
+   ✓ refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff  470ms
+   ✓ refund access and validation > 400 for bad key, bad ticket_ids; nothing changes  330ms
+   ✓ refund behaviour > partial then full refund, amounts, statuses, ledger  431ms
+   ✓ refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing  630ms
+   ✓ refund idempotency > replay returns same status and body; no second refund  398ms
+   ✓ refund idempotency > same key different body 409 idempotency_conflict, also across orders; other user may reuse key  849ms
+   ✓ refund idempotency > replay still answers after order is fully refunded (stored response wins over invalid_order_state)  312ms
+   ✓ refund idempotency > 20 parallel same-key requests: one refund, all answers identical  397ms
+   ✓ refund idempotency > parallel same key, conflicting bodies: exactly one 201, rest 409 idempotency_conflict (or replay)  356ms
+   ✓ refund races > 20 parallel refunds of the same single ticket: exactly one 201  498ms
+   ✓ refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx  756ms
+   ✓ refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact  1192ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ pay.test.ts (18 tests) 8034ms
+   ✓ pay success > 200 shape, tickets, ledger, card not stored  337ms
+   ✓ pay success > parallel double-pay: exactly one 200, one ledger row, tickets once  1894ms
+   ✓ pay success > pay vs cancel race: consistent end state  2587ms
+   ✓ pay success > many orders on a scarce type paid in parallel never oversell  354ms
+   ✓ cancel > parallel double cancel: one 200, rest 409  335ms
+   ✓ invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run  535ms
+ ✓ security/webhook-lead.test.ts (8 tests) 8073ms
+   ✓ J19 security: lead-owned webhooks > ownership: lead B cannot see/delete/list-deliveries of lead A hook; same 404 shape as missing; owner sees all  462ms
+   ✓ J19 security: lead-owned webhooks > cross-org: other org owner/lead gets 404 on every webhook route; other org's id in own org 404  517ms
+   ✓ J19 security: lead-owned webhooks > roles: staff (no team), member, non-member, anon cannot create/list/delete (403/404/401)  392ms
+   ✓ J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?  363ms
+   ✓ J19 security: lead-owned webhooks > mass assignment: created_by / owner / scope / org_id / id / secret ignored or 400; hook stays owned by caller  1486ms
+   ✓ J19 security: lead-owned webhooks > fire-time filter: lead hook gets only led events (subtree yes; ancestor/sibling/no-team no); owner gets all  2693ms
+   ✓ J19 security: lead-owned webhooks > other event types (refund, check-in, cancel) respect the lead filter; demoted lead receives nothing, regains on re-add  1817ms
+   ✓ J19 security: lead-owned webhooks > SQLi / bad ids / type confusion on webhook routes  343ms
+ ✓ cross-feature.test.ts (2 tests) 2540ms
+   ✓ cross-feature: promo + seats + fees + tax > one order with all three: amounts, refund one seated, then event cancel; ledger identities hold  1545ms
+   ✓ cross-feature: transfer > transfer of a seated, discounted, fee+tax ticket keeps seat and money; then refund by owner org; new holder cannot be double-booked  994ms
+ ✓ security/teams.test.ts (18 tests) 880ms
+ ✓ security/orgs.test.ts (21 tests) 698ms
+ ✓ security/lead-money.test.ts (12 tests) 1279ms
+ ✓ seat-output.test.ts (4 tests) 737ms
+ ✓ security/teams-chain.test.ts (21 tests) 3265ms
+   ✓ J20 chain: lead webhooks > webhook created while lead, event then moved out: no job for the lead; moved back: job again; demoted lead's hook keeps existing but is mute  735ms
+ ✓ security/event-cancel.test.ts (8 tests) 840ms
+   ✓ event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids  324ms
+ ✓ security/event-scope.test.ts (41 tests) 1075ms
+ ✓ security/step7-short.test.ts (26 tests) 1996ms
+   ✓ promo mass assignment, injection, types, overflow > create: injection / types / overflow -> 400, never 5xx  314ms
+ ✓ security/waitlist.test.ts (10 tests) 1444ms
+   ✓ waitlist promotion > race: join while the unit is released; each waiter ends listed or with an order, never both or none  445ms
+ ✓ security/scaffold.test.ts (12 tests) 364ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 697ms
+ ✓ security/seats-j24a.test.ts (5 tests) 958ms
+   ✓ seated ticket-type routes: auth and scope > seat map: draft event and other-org ids 404 anon; no leakage; injection labels  327ms
+ ✓ security/step7-role-matrix.test.ts (3 tests) 567ms
+   ✓ step7 team role matrix > every route x actor returns the exact contract status  309ms
+ ✓ security/team-events.test.ts (28 tests) 1498ms
+ ✓ security/events.test.ts (27 tests) 1364ms
+ ✓ transfers.test.ts (22 tests) 10043ms
+   ✓ transfer: errors and order > transfer_closed: started, cancelled, draft event  465ms
+   ✓ transfer: errors and order > limit: 3 transfers ok (round trip allowed through third parties), 4th -> transfer_limit_reached; count 3 at DB  626ms
+   ✓ transfer: errors and order > refund of transferred ticket by owner voids it for new holder; new holder transfer -> ticket_void  412ms
+   ✓ transfer: errors and order > transfer to self-case-variant of holder is 400, not a count bump  614ms
+   ✓ transfer: errors and order > injection-ish to_email does not 5xx  494ms
+   ✓ transfer: races > double transfer of same ticket: exactly one 200, others 404, no 5xx  939ms
+   ✓ transfer: races > transfer vs old-code check-in: exactly one outcome, consistent  1546ms
+   ✓ transfer: races > transfer vs refund: void -> transfer 409 ticket_void, or transferred then refunded  1831ms
+   ✓ transfer: races > transfer vs transfer-chain: concurrent transfers by successive holders never exceed 3  384ms
+   ✓ transfer: security > code never in any ticket-bearing response for the wrong viewer  320ms
+ ✓ security/upload.test.ts (21 tests) 16451ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15007ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  607ms
+ ✓ event-cancel.test.ts (11 tests) 17697ms
+   ✓ cancel access / state > 401, 404 non-member/unknown/malformed/wrong org, 403 staff (nothing changes), 200 owner, 409 second  561ms
+   ✓ cascade > tickets void incl checked-in/comp; refunds, ledger, webhooks, orders, waitlist, sold_qty  3740ms
+   ✓ cascade > cancelled event: edits 409, public 404, order/waitlist/import/cover/check-in/refund rules  769ms
+   ✓ cascade > pending order cancelled by cascade cannot be paid; no ledger; inventory freed  789ms
+   ✓ cascade > sold_qty recomputed with comp imports and quantity_below_sold before cancel  692ms
+   ✓ cascade > another event of the same org/buyer is untouched  1004ms
+   ✓ races > double cancel in parallel: one 200, rest 409; exactly one cascade  1039ms
+   ✓ races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold  4321ms
+   ✓ races > cancel vs parallel refunds of the same tickets: no double refund  451ms
+   ✓ races > cancel vs concurrent check-in: ticket ends void; checked-in response never leaves valid ticket  379ms
+   ✓ large cascade > 500 paid orders cancel quickly, constant counts  3949ms
+ ✓ webhook-transfer.test.ts (5 tests) 22069ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6184ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3901ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4142ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3591ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4248ms
+ ✓ pricing-j22.test.ts (34 tests) 36456ms
+   ✓ J22 tax rounding and totals > price 5 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1229ms
+   ✓ J22 tax rounding and totals > price 4 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1234ms
+   ✓ J22 tax rounding and totals > price 15 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1290ms
+   ✓ J22 tax rounding and totals > price 14 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1121ms
+   ✓ J22 tax rounding and totals > price 3 fee 2 bps 1000: tax half-up, total identity, stored on tickets  1228ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 500: tax half-up, total identity, stored on tickets  1332ms
+   ✓ J22 tax rounding and totals > price 199 fee 1 bps 1300: tax half-up, total identity, stored on tickets  1241ms
+   ✓ J22 tax rounding and totals > price 9999 fee 0 bps 1: tax half-up, total identity, stored on tickets  1171ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 2500: tax half-up, total identity, stored on tickets  884ms
+   ✓ J22 tax rounding and totals > price 0 fee 1 bps 2500: tax half-up, total identity, stored on tickets  876ms
+   ✓ J22 tax rounding and totals > price 100000000 fee 100000000 bps 2500: tax half-up, total identity, stored on tickets  889ms
+   ✓ J22 tax rounding and totals > price 7 fee 0 bps 0: tax half-up, total identity, stored on tickets  872ms
+   ✓ J22 tax rounding and totals > multi-line order: totals are per-ticket sums, rounding per ticket not per order  681ms
+   ✓ J22 tax rounding and totals > price 0 + fee is not free: pending, payable, ledger payment = total  805ms
+   ✓ J22 tax rounding and totals > pay of a pending order uses frozen amounts, not the current event/ticket values  670ms
+   ✓ J22 existing orders unchanged by PATCH > price, fee and tax PATCH do not change paid/pending orders, tickets, or refund amounts  708ms
+   ✓ J22 refunds, event cancel, ledger > refund = paid + tax, fee kept; refunded_cents per void ticket; summary  1000ms
+   ✓ J22 refunds, event cancel, ledger > refund of price-0 fee ticket: refunds just tax; amount may be 0 without breaking identities  824ms
+   ✓ J22 refunds, event cancel, ledger > refund one fee ticket, then cancel event: remaining refunded paid+fee+tax; ledger sums  1235ms
+   ✓ J22 refunds, event cancel, ledger > event cancel with fee-only (price 0) paid order refunds fee + tax  923ms
+   ✓ J22 refunds, event cancel, ledger > cancel pending/expired do not touch fees_cents; gross counts only paid  833ms
+   ✓ J22 refunds, event cancel, ledger > order refunded fully: order.status refunded; per-order sum of refunded_cents + kept fees = total  798ms
+   ✓ J22 refunds, event cancel, ledger > CSV import tickets cost 0: price, fee and tax 0, no ledger effect, refunded_cents sane after cancel  1098ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion order carries fee and tax (maker edit of waitlist.ts)  844ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion of price-0 + fee ticket is pending (not free)  1555ms
+   ✓ J22 concurrency > parallel refunds of different tickets of one order: order ends refunded, ledger consistent (detects removed order/ticket locks)  1856ms
+   ✓ J22 concurrency > same ticket refunded in parallel with different keys: exactly one 201, rest 409, one refund row  735ms
+   ✓ J22 concurrency > refund racing event cancel: every ticket void once, refunded_cents correct, ledger = sum  5675ms
+   ✓ J22 concurrency > parallel payments and refunds across orders: payment entries = totals, no 5xx  977ms
+   ✓ J22 refund lock order (guard for removed ticket-type / order / ticket locks) > parallel multi-type refunds in opposite type orders: no 5xx (deadlock), order refunded, ledger consistent  1509ms
+ ✓ security/auth.test.ts (63 tests) 66034ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  341ms
+   ✓ limiter (X63-X66) > X63 case variants share the counter; other email unaffected  339ms
+   ✓ limiter (X63-X66) > X64 30 parallel wrong: 10x401 + 20x429; 20 parallel correct all 200  305ms
+   ✓ limiter (X63-X66) > X66 unknown email x11  538ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62723ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/step7-webhooks-real.test.ts [ security/step7-webhooks-real.test.ts ]
+ FAIL  security/webhook-delivery.test.ts [ security/webhook-delivery.test.ts ]
+TypeError: fetch failed
+{
+  stack: 'AggregateError: \n' +
+    '    at internalConnectMultiple (node:net:1430:18)\n' +
+    '    at afterConnectMultiple (node:net:2099:7)',
+  errors: [
+    {
+      stack: 'Error: connect ECONNREFUSED ::1:9177\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED ::1:9177',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 9177,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    },
+    {
+      stack: 'Error: connect ECONNREFUSED 127.0.0.1:9177\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED 127.0.0.1:9177',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 9177,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    }
+  ],
+  code: 'ECONNREFUSED',
+  message: '',
+  constructor: 'Function<AggregateError>',
+  name: 'Caused by: AggregateError',
+  toString: 'Function<toString>',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errors: [ { stack: 'Error: connect ECONNREFUSED ::1:9177\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED ::1:9177', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '::1', port: 9177, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, { stack: 'Error: connect ECONNREFUSED 127.0.0.1:9177\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED 127.0.0.1:9177', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 9177, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } ], code: 'ECONNREFUSED' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  2 failed | 35 passed (37)
+      Tests  687 passed | 12 skipped (699)
+   Start at  16:03:18
+   Duration  66.27s (transform 822ms, setup 0ms, collect 1.48s, tests 252.91s, environment 3ms, prepare 1.10s)
+

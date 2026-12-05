@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { api, uniqueEmail, parallel, expectError } from "./helpers.ts";
 import { execSync } from "node:child_process";
 
-const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j9"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J9/run", encoding: "utf8" }).trim();
+const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "s7b"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run", encoding: "utf8" }).trim();
 // The SQL fixtures below bend the state; undo it so the whole-database invariant queries (ledger.test.ts) stay true.
 const restoreFixture = (eid: string) => {
   sql(`UPDATE tickets SET status='valid' WHERE event_id='${eid}' AND status='void'`);
