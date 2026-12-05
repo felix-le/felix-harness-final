@@ -59,4 +59,15 @@ Human overrides of a judge decision after a gate are recorded here too.
 | Item | Why |
 |---|---|
 | X52 | 16:16 | Receiver saw 9 attempts vs cap 5: test artifact (breaker filter overcounted `/fail*` hits); DB rows exactly 5; `tests/webhook-attempts.test.ts` proves the cap with 3 workers and lease expiry (J29, ran) | doc review 2; `work/raw/step7-short-webhooks.txt` | step 8 | orchestrator |
-| D1 | 16:16 | Webhook retry gap can drift under load (worker polls every 500 ms); accepted low risk, owner orchestrator | spec gives attempt cap, not gap timing | step 8 | orchestrator |
+| D1 | 16:16 | Webhook retry gap drift: J31 fixed the cause (the worker awaited all claimed deliveries); J32 removed the test-side interference (maker tests share a database with a running app). Evidence: `work/breaks/` break-J31 | spec gives attempt cap, not gap timing | step 8 / G3 | orchestrator |
+| L-1 | 17:40 | Layout deviation: `Build-spec.md` is outside the layout list; the human's spec source, kept; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-2 | 17:40 | Layout deviation: `tools/snapshot.sh` is outside the layout list; helper added for record snapshots; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-3 | 17:40 | Layout deviation: `work/.gitattributes` is outside the layout list; line-ending and merge rules for work records; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-4 | 17:40 | Layout deviation: `work/addendum.md` is outside the layout list; twist 2 addendum text kept as a record; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-5 | 17:40 | Layout deviation: `work/breaks/inv-I2.md` is outside the layout list; invariant I2 break record kept with the breaks; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-6 | 17:40 | Layout deviation: `work/gates/gate-G2-twist2.md` is outside the layout list; separate G2 record for twist 2; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-7 | 17:40 | Layout deviation: `work/plan-g1-conditions.md` is outside the layout list; G1 judge conditions plan, kept as record; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-8 | 17:40 | Layout deviation: `work/plan-g1-revision.md` is outside the layout list; G1 plan revision, kept as record; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-9 | 17:40 | Layout deviation: `work/reviews/harness-review-consult.md` is outside the layout list; consult review of the harness, kept as record; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-10 | 17:40 | Layout deviation: `work/reviews/harness-review-external.md` is outside the layout list; external review of the harness, kept as record; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
+| L-11 | 17:40 | `work/twist2.md` is the human's untracked upload; saved verbatim as `work/twist-2.md` | human upload | G3 C4 | orchestrator |

@@ -6,7 +6,7 @@ A multi-tenant event-ticketing REST API: organisations with roles and nested tea
 **Run:** `docker compose up` → API on http://localhost:8080 (`GET /health`).
 **Test:** `docker compose run --build --rm test` (unit/API) · `npm --prefix breaker-tests ci && npm --prefix breaker-tests test` (black-box, app must be running).
 
-> **Live status:** step 8 docs (docs fixes J28/J30 after doc review rounds 1 and 2) · current head: see `git log -1` (a sha written here goes stale) · last green commit: see `work/STATUS.md` (the source; not repeated here) · twist 1 (teams) and twist 2 (promo, fees/tax, seats, transfers) built and broken · step 7 short break green (numbers below)
+> **Live status:** step 8 docs (J31 and J32 merged; G3 in progress) · current head: see `git log -1` (a sha written here goes stale) · last green commit: see `work/STATUS.md` (the source; not repeated here) · twist 1 (teams) and twist 2 (promo, fees/tax, seats, transfers) built and broken · step 7 short break green (numbers below)
 > Every number links to its source file under `work/raw/` or `work/breaks/`. Final G3 numbers are not yet produced (NOT RUN). Webhook breaker files: ran, see below.
 
 Built by Claude Code agents under a maker/breaker harness (harness 2.0.0): overview [docs/HARNESS-OVERVIEW.md](docs/HARNESS-OVERVIEW.md) · [harness.html](harness.html) · [docs/agents.html](docs/agents.html) · [docs/flow.html](docs/flow.html); details: [docs/HARNESS.md](docs/HARNESS.md).
