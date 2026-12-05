@@ -141,7 +141,7 @@ describe('R2 events list filtered', () => {
     const g = await noAuth('GET', `/api/events/${e}`);
     expect(g.status).toBe(200);
     expect(g.body.event.team_id).toBe(w.TM.id);
-    const l = await noAuth('GET', `/api/events?limit=100`);
+    const l = await noAuth('GET', `/api/events?org=${w.org.slug}&limit=100`);
     expect(l.body.items.find((x: any) => x.id === e)?.team_id).toBe(w.TM.id);
   });
 });

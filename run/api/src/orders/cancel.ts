@@ -1,6 +1,7 @@
 import type { Tx } from '../db.js';
 import { conflict } from '../errors.js';
 import { onInventoryReleased } from '../inventory-stub.js';
+import { releaseOrderSeats } from '../seats/seats.js';
 import { lockPromos, releaseDead } from '../promo/redeem.js';
 import { buyerOnly, lockInventory } from './pay.js';
 import { orderWithItems, visibleOrder } from './read.js';
@@ -16,6 +17,7 @@ export async function cancelOrder(tx: Tx, userId: string, orderId: string) {
     [orderId, userId],
   );
   if (!upd.rowCount) throw conflict('Order is not pending', 'invalid_order_state');
+  await releaseOrderSeats(tx, [orderId]);
   if (pid) await releaseDead(tx, [pid]);
   await onInventoryReleased(tx, ids);
   return { order: await orderWithItems(tx, await visibleOrder(tx, orderId, userId)) };

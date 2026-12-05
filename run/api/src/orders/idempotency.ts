@@ -9,11 +9,12 @@ export function parseKey(h: unknown): string {
   return h;
 }
 
-/** Body identity: event id + lines merged by ticket type and sorted + promo code (trimmed, upper-cased; none = absent). */
-export const hashOf = (eventId: string, merged: Map<string, number>, promo: string | null = null) =>
-  createHash('sha256')
-    .update(JSON.stringify([eventId, [...merged.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)), ...(promo ? [promo] : [])]))
-    .digest('hex');
+/** Body identity: event id + lines merged by ticket type and sorted + seats (lower-cased, sorted) + promo code (trimmed, upper-cased; none = absent). */
+export const hashOf = (eventId: string, merged: Map<string, number>, seats?: Map<string, string[]>, promo: string | null = null) => {
+  const lines = [...merged.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const seated = seats?.size ? [...seats.entries()].map(([t, l]) => [t, l.map((x) => x.toLowerCase()).sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1)) : null;
+  return createHash('sha256').update(JSON.stringify([eventId, lines, ...(seated ? [seated] : []), ...(promo ? [promo] : [])])).digest('hex');
+};
 
 /** Serialise concurrent requests that share (user, scope, key) until commit. */
 export async function lockKey(tx: Tx, userId: string, scope: string, key: string): Promise<void> {

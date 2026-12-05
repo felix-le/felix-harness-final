@@ -5,6 +5,7 @@ import type { Tx } from './db.js';
 import { newId } from './ids.js';
 import { conflict, notFound } from './errors.js';
 import { leadScopeHookFilterSql } from './webhooks/outbox.js';
+import { releaseEventSeats } from './seats/seats.js';
 import { lockPromos, releaseDead } from './promo/redeem.js';
 import { EVENT_COLS, EVT_ID_RE, toEvent } from './inventory.js';
 
@@ -76,6 +77,7 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
     [orgId, eventId],
   );
 
+  await releaseEventSeats(tx, eventId);
   await tx.query(`DELETE FROM waitlist_entries WHERE ticket_type_id IN (SELECT id FROM ticket_types WHERE event_id = $1)`, [eventId]);
   await tx.query(
     `UPDATE ticket_types tt SET sold_qty = (SELECT count(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status <> 'void') WHERE tt.event_id = $1`,

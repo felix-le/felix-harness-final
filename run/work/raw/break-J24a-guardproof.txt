@@ -1,0 +1,166 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' seats-j24a
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J24a/run/breaker-tests
+
+ ❯ security/seats-j24a.test.ts (5 tests | 1 failed) 428ms
+   ✓ seated ticket-type routes: auth and scope > anon 401, non-member 404, foreign org 404, restricted staff uncovered 404 (create+patch), covered ok 84ms
+   × seated ticket-type routes: auth and scope > buyer cannot read other's seated order / pay / cancel; staff pay 403; staff reads 21ms
+     → expected status 409, got 201: {"order":{"id":"ord_lta_Se_vUS9LNTZfTJvFUQ","event_id":"evt_EYQjb_HTJKEjqKov4eK7nQ","user_id":"usr_Y-30euqv71kC_u8O5TR4zQ","status":"pending","subtotal_cents":100,"discount_cents":0,"fees_cents":0,"tax_cents":0,"total_cents":100,"items":[{"ticket_type_id":"tt_i05iwRGXeZtUSabaRJq93Q","quantity":1,"un
+   ✓ seated ticket-type routes: auth and scope > seat map: draft event and other-org ids 404 anon; no leakage; injection labels 102ms
+   ✓ seated ticket-type routes: auth and scope > staff (unrestricted) and owner can create seated type; restricted staff on covered event ok 42ms
+   ✓ seated ticket-type routes: auth and scope > oversized / malformed seat payloads never 5xx 14ms
+ ❯ seats-j24a.test.ts (26 tests | 6 failed) 3025ms
+   ✓ seated create validation > both / neither / bad seats -> 400; ok shape 128ms
+   ✓ seated create validation > 5000 labels ok, 5001 400, no 5xx, paginated in creation order 168ms
+   ✓ seated create validation > PATCH seats / quantity on seated 400; other fields ok; unseated PATCH seats 400 62ms
+   ✓ seat map > public, published only, statuses, 404s 129ms
+   ✓ seat map > seat map hides nothing sensitive: no buyer info, no 5xx on odd paths 40ms
+   ✓ seated order lines > validation: quantity for seated, seats for unseated, unknown, dup, both, empty, types 124ms
+   ✓ seated order lines > max_per_order counts seats; case-insensitive match; ticket seat label as created; total 52ms
+   ✓ seated order lines > order item response for seated line shows seats/quantity sanely 37ms
+   × seated order lines > 409 seat_unavailable holds nothing (incl. other lines), check order vs sold_out 52ms
+     → expected status 409, got 201: {"order":{"id":"ord_Fl0WiLc4PB7myVTMDSCWDg","event_id":"evt_i6oUNXiLWzU5lLrP1NY9Ig","user_id":"usr_Hu60hz_HnGlDVe8n7VXOHg","status":"pending","subtotal_cents":301,"discount_cents":0,"fees_cents":0,"tax_cents":0,"total_cents":301,"items":[{"ticket_type_id":"tt_BiAfSf4JVhb8lJROamXKpg","quantity":1,"un
+   ✓ seated order lines > idempotency: seat order irrelevant; different seats conflict; replay no double hold 110ms
+   ✓ seated order lines > orders on draft/foreign seats; seat of another ticket type of same event unknown 42ms
+   ✓ seated order lines > free seated order is paid at once with seats; sold status 40ms
+   ✓ release: expiry, cancel, refund, event cancel > expired unswept hold reads available (map + remaining) and can be re-bought 129ms
+   ✓ release: expiry, cancel, refund, event cancel > cancel pending frees seats; cancel twice 409; paid cancel 44ms
+   ✓ release: expiry, cancel, refund, event cancel > refund frees seats, double refund 409, seat reusable, sold-seat not double-freed 202ms
+   ✓ release: expiry, cancel, refund, event cancel > event cancel: seats released/consistent, map 404, no 5xx 110ms
+   ✓ waitlist and seats > freed seat goes to first waiter as pending order for that (lowest available) seat 82ms
+   × waitlist and seats > freed seat not takeable by outsider before waiter (seat held for waitlist) 73ms
+     → expected status 409, got 201: {"order":{"id":"ord_rXb5lQo1tnamUrq8F7vWhA","event_id":"evt_N9kjvU7zuC1V7lGCzvaW8A","user_id":"usr_bHfKjCfLN6Oz44mhXSJ9VA","status":"pending","subtotal_cents":100,"discount_cents":0,"fees_cents":0,"tax_cents":0,"total_cents":100,"items":[{"ticket_type_id":"tt_220AzLRmGN5pM_coi7ccjw","quantity":1,"un
+   ✓ waitlist and seats > waiter's promoted order expiring frees the seat again; join rejected unless sold out 63ms
+   ✓ waitlist and seats > refund of a sold seat promotes waiter to that seat 69ms
+   ✓ import rejects seated rows > seated row in errors, unseated rows imported, no seat consumed 34ms
+   × concurrency on seats > 40 parallel orders on overlapping seats: each seat <=1 winner, no 5xx 305ms
+     → A1: expected 16 to be 1 // Object.is equality
+   × concurrency on seats > same seat, 30 buyers: exactly one winner 202ms
+     → expected 30 to be 1 // Object.is equality
+   ✓ concurrency on seats > opposite-order seats across many orders (deadlock bait) never 5xx  369ms
+   × concurrency on seats > parallel pay + cancel + new order on same seats: consistent 191ms
+     → expected 2 to be +0 // Object.is equality
+   × concurrency on seats > parallel refund of sold seats and new orders: seat never double-sold 163ms
+     → expected +0 to be 2 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  seats-j24a.test.ts > seated order lines > 409 seat_unavailable holds nothing (incl. other lines), check order vs sold_out
+Error: expected status 409, got 201: {"order":{"id":"ord_Fl0WiLc4PB7myVTMDSCWDg","event_id":"evt_i6oUNXiLWzU5lLrP1NY9Ig","user_id":"usr_Hu60hz_HnGlDVe8n7VXOHg","status":"pending","subtotal_cents":301,"discount_cents":0,"fees_cents":0,"tax_cents":0,"total_cents":301,"items":[{"ticket_type_id":"tt_BiAfSf4JVhb8lJROamXKpg","quantity":1,"un
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ seats-j24a.test.ts:154:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  seats-j24a.test.ts > waitlist and seats > freed seat not takeable by outsider before waiter (seat held for waitlist)
+Error: expected status 409, got 201: {"order":{"id":"ord_rXb5lQo1tnamUrq8F7vWhA","event_id":"evt_N9kjvU7zuC1V7lGCzvaW8A","user_id":"usr_bHfKjCfLN6Oz44mhXSJ9VA","status":"pending","subtotal_cents":100,"discount_cents":0,"fees_cents":0,"tax_cents":0,"total_cents":100,"items":[{"ticket_type_id":"tt_220AzLRmGN5pM_coi7ccjw","quantity":1,"un
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ seats-j24a.test.ts:278:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  seats-j24a.test.ts > concurrency on seats > 40 parallel orders on overlapping seats: each seat <=1 winner, no 5xx
+AssertionError: A1: expected 16 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 16[39m
+
+ ❯ seats-j24a.test.ts:339:44
+    337|     const won = new Map<string, number>();
+    338|     rs.forEach((r, i) => { if (r.status === 201) for (const l of sets[…
+    339|     for (const [l, c] of won) expect(c, l).toBe(1);
+       |                                            ^
+    340|     const st = await statusOf(s);
+    341|     expect(Object.values(st).filter((v) => v === "held").length).toBe(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  seats-j24a.test.ts > concurrency on seats > same seat, 30 buyers: exactly one winner
+AssertionError: expected 30 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 30[39m
+
+ ❯ seats-j24a.test.ts:348:55
+    346|     const us = await parallel(30, () => user());
+    347|     const rs = await parallel(30, (i) => ord(s, us[i].token, [{ ticket…
+    348|     expect(rs.filter((r) => r.status === 201).length).toBe(1);
+       |                                                       ^
+    349|     for (const r of rs) expect([201, 409]).toContain(r.status);
+    350|     expect(await remaining(s)).toBe(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  seats-j24a.test.ts > concurrency on seats > parallel pay + cancel + new order on same seats: consistent
+AssertionError: expected 2 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 2[39m
+
+ ❯ seats-j24a.test.ts:378:27
+    376|     expect(taken[0]).toBe(taken[1]);
+    377|     const valid = sql(`select count(*) from tickets where order_id in …
+    378|     expect(Number(valid)).toBe(taken[0] === "sold" ? 2 : 0);
+       |                           ^
+    379|   });
+    380|   it("parallel refund of sold seats and new orders: seat never double-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  seats-j24a.test.ts > concurrency on seats > parallel refund of sold seats and new orders: seat never double-sold
+AssertionError: expected +0 to be 2 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 0[39m
+
+ ❯ seats-j24a.test.ts:390:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  security/seats-j24a.test.ts > seated ticket-type routes: auth and scope > buyer cannot read other's seated order / pay / cancel; staff pay 403; staff reads
+Error: expected status 409, got 201: {"order":{"id":"ord_lta_Se_vUS9LNTZfTJvFUQ","event_id":"evt_EYQjb_HTJKEjqKov4eK7nQ","user_id":"usr_Y-30euqv71kC_u8O5TR4zQ","status":"pending","subtotal_cents":100,"discount_cents":0,"fees_cents":0,"tax_cents":0,"total_cents":100,"items":[{"ticket_type_id":"tt_i05iwRGXeZtUSabaRJq93Q","quantity":1,"un
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ security/seats-j24a.test.ts:61:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 24 passed (31)
+   Start at  15:28:02
+   Duration  3.18s (transform 42ms, setup 0ms, collect 59ms, tests 3.45s, environment 0ms, prepare 52ms)
+

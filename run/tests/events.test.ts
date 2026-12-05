@@ -20,7 +20,7 @@ const isErr = (r: { status: number; body: any }, s: number, c: string) => {
   expect(r.body.error.code).toBe(c);
 };
 const EVENT_KEYS = ['cover_url', 'created_at', 'description', 'ends_at', 'ends_at_local', 'id', 'org_id', 'starts_at', 'starts_at_local', 'status', 'tax_rate_bps', 'team_id', 'timezone', 'title', 'updated_at'];
-const TT_KEYS = ['created_at', 'event_id', 'fee_cents', 'id', 'max_per_order', 'name', 'price_cents', 'quantity', 'remaining', 'sales_end', 'sales_start'];
+const TT_KEYS = ['created_at', 'event_id', 'fee_cents', 'id', 'max_per_order', 'name', 'price_cents', 'quantity', 'remaining', 'sales_end', 'sales_start', 'seated'];
 
 describe('events: create (R41, R53-R56)', () => {
   it('201 draft with exact shape, local + UTC times', async () => {

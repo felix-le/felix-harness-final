@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import type { Tx } from './db.js';
 import { AppError, conflict, notFound, validation } from './errors.js';
 import { newId } from './ids.js';
+import { releaseTicketSeats } from './seats/seats.js';
 import { onInventoryReleased } from './inventory-stub.js';
 import { emit } from './outbox-stub.js';
 import { lockKey, lookup, parseKey, store } from './orders/idempotency.js';
@@ -68,6 +69,7 @@ export async function refundTickets(tx: Tx, userId: string, orgId: string, order
 
   const upd = await tx.query(`UPDATE tickets SET status = 'void', refunded_cents = price_paid_cents + tax_cents WHERE order_id = $1 AND id = ANY($2::text[]) AND status = 'valid' RETURNING ticket_type_id`, [orderId, ids]);
   if (upd.rowCount !== ids.length) throw conflict('Ticket already refunded', 'already_refunded');
+  await releaseTicketSeats(tx, ids);
   const perType = new Map<string, number>();
   for (const r of upd.rows) perType.set(r.ticket_type_id, (perType.get(r.ticket_type_id) ?? 0) + 1);
   await tx.query(

@@ -8,6 +8,7 @@ import * as orgs from '../orgs/repo.js';
 import { EVT_ID_RE, HELD_SQL, TT_COLS, TT_ID_RE, toTicketType } from '../inventory.js';
 import { parseInstant } from '../time.js';
 import { assertEventVisible } from '../orders/read.js';
+import { checkCreateLabels, insertSeats } from '../seats/seats.js';
 
 const auth = { config: { auth: true } };
 type P = { orgId: string; eventId: string; ttId?: string };
@@ -17,7 +18,8 @@ const CreateTT = Type.Object({
   name: Type.String({ minLength: 1, maxLength: 200 }),
   price_cents: Type.Integer({ minimum: 0, maximum: 100000000 }),
   fee_cents: Type.Optional(Type.Integer({ minimum: 0, maximum: 100000000 })),
-  quantity: Type.Integer({ minimum: 1, maximum: 1000000 }),
+  quantity: Type.Optional(Type.Integer({ minimum: 1, maximum: 1000000 })),
+  seats: Type.Optional(Type.Array(Type.String({ maxLength: 64 }), { maxItems: 5001 })),
   max_per_order: Type.Optional(Type.Integer({ minimum: 1, maximum: 1000 })),
   sales_start: Type.Optional(Time),
   sales_end: Type.Optional(Time),
@@ -59,13 +61,17 @@ export default async function ticketTypes(app: FastifyInstance) {
       const start = instant(b.sales_start);
       const end = instant(b.sales_end);
       window(start, end);
+      // seats XOR quantity (400 either way); a seated type's quantity is its seat count
+      if ((b.seats === undefined) === (b.quantity === undefined)) throw validation('Send either seats or quantity');
+      if (b.seats) checkCreateLabels(b.seats);
       if (status === 'cancelled') throw conflict('Event is cancelled', 'event_cancelled');
       const id = newId('tt');
       await tx.query(
-        `INSERT INTO ticket_types (id, event_id, name, price_cents, quantity, max_per_order, sales_start, sales_end, fee_cents)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [id, eventId, b.name, b.price_cents, b.quantity, b.max_per_order ?? 10, start, end, b.fee_cents ?? 0],
+        `INSERT INTO ticket_types (id, event_id, name, price_cents, quantity, max_per_order, sales_start, sales_end, fee_cents, seated)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [id, eventId, b.name, b.price_cents, b.seats ? b.seats.length : b.quantity, b.max_per_order ?? 10, start, end, b.fee_cents ?? 0, !!b.seats],
       );
+      if (b.seats) await insertSeats(tx, id, b.seats);
       return ttRow(tx, id);
     });
     return reply.status(201).send({ ticket_type: toTicketType(row) });
@@ -82,6 +88,8 @@ export default async function ticketTypes(app: FastifyInstance) {
       if (!lock.rowCount) throw notFound();
       const b = parseBody(req, PatchTT);
       const cur = await ttRow(tx, ttId!);
+      // seats never change after create; quantity is fixed on a seated type
+      if (b.seats !== undefined || (cur.seated && b.quantity !== undefined)) throw validation('Seats and quantity cannot be changed on a seated ticket type');
       const start = b.sales_start !== undefined ? instant(b.sales_start) : cur.sales_start;
       const end = b.sales_end !== undefined ? instant(b.sales_end) : cur.sales_end;
       const sentTimes = b.sales_start !== undefined || b.sales_end !== undefined;

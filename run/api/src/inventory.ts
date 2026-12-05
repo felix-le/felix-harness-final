@@ -16,7 +16,7 @@ export const EVENT_COLS = `e.id, e.seq, e.org_id, e.title, e.description, e.time
   e.starts_at, e.ends_at, e.status, e.has_cover, e.tax_rate_bps, e.team_id, e.created_at, e.updated_at`;
 
 export const TT_COLS = `t.id, t.seq, t.event_id, t.name, t.price_cents, t.fee_cents, t.quantity, t.max_per_order, t.sales_start, t.sales_end,
-  t.sold_qty, t.created_at, (CASE WHEN EXISTS (SELECT 1 FROM waitlist_entries w WHERE w.ticket_type_id = t.id) THEN 0
+  t.sold_qty, t.seated, t.created_at, (CASE WHEN EXISTS (SELECT 1 FROM waitlist_entries w WHERE w.ticket_type_id = t.id) THEN 0
     ELSE t.quantity - t.sold_qty - ${HELD_SQL} END) AS remaining_raw`;
 
 const localStr = (s: string) => formatLocal(parseLocal(s)!);
@@ -47,6 +47,7 @@ export const toTicketType = (r: any) => ({
   price_cents: r.price_cents,
   fee_cents: Number(r.fee_cents ?? 0),
   quantity: r.quantity,
+  seated: !!r.seated,
   max_per_order: r.max_per_order,
   sales_start: iso(r.sales_start),
   sales_end: iso(r.sales_end),

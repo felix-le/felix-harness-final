@@ -1,0 +1,8 @@
+# Break J24a (twist 2 reserved seats core) - eed4f14, stack j24a :8093
+
+Verdict: PASS, 0 defects found. Tier: ran.
+- breaker-tests/seats-j24a.test.ts (26) + breaker-tests/security/seats-j24a.test.ts (5): 31 passed, 0 failed, 0 skipped. Raw: work/raw/break-J24a-seats.txt, -security.txt
+- Guard proof: removed `AND ${TAKEABLE}` from the hold UPDATE (api/src/seats/seats.ts:55) in a throwaway worktree on :8082: 7 of 31 failed (double hold: 30 of 30 buyers won one seat, 16 winners on A1, seat_unavailable not returned). Raw: work/raw/break-J24a-guardproof.txt. Worktree and stack removed.
+- git diff --exit-code api/ = 0. Stack downed with -v.
+Covered: create rules (21 bad shapes, 5000 ok, 5001 400, pagination creation order, 413 allowed for oversize body), PATCH 400, seated flag/remaining, map statuses and 404s, order-line 400s, case-insensitive match, max_per_order, 409 holds nothing, idempotency seat-order, tickets seat/null, expired-unswept hold reads available, cancel/refund frees, waitlist takes freed seat first (cancel and refund), import rejects seated rows, concurrency (40 overlapping, 30 same seat, mixed seated+unseated opposite order, pay/cancel/refund races), IDOR, anon, restricted staff 404 before 400.
+Notes (not failures): case-only seat difference on same idempotency key accepted (201 or 409; spec silent). Attendee list/export/check-in seat columns are J24b1, not tested. Existing older breaker files with hardcoded other-worktree SQL paths (spawnSync ENOENT) and exact-key shape asserts fail on this branch independent of J24a; full legacy suite not used as evidence. Expiry via sweeper not tested (SQL back-dated expires_at only).

@@ -1,4 +1,5 @@
 import type { Tx } from '../db.js';
+import { releaseOrderSeats } from '../seats/seats.js';
 import { onInventoryReleased } from '../inventory-stub.js';
 import { lockPromos, releaseDead, stalePromoIds } from '../promo/redeem.js';
 
@@ -23,6 +24,9 @@ export async function expireDue(tx: Tx, ticketTypeIds: string[], extraPromoIds: 
     [ticketTypeIds],
   );
   await releaseDead(tx, promoIds);
-  if (rows.length) await onInventoryReleased(tx, ticketTypeIds);
+  if (rows.length) {
+    await releaseOrderSeats(tx, rows.map((r: any) => r.id));
+    await onInventoryReleased(tx, ticketTypeIds);
+  }
   return rows.map((r: any) => r.id);
 }

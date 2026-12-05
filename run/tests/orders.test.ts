@@ -55,7 +55,7 @@ describe('orders: create (R64-R70)', () => {
     expect(r.body.order.expires_at).toBeTruthy();
     expect(r.body.tickets).toHaveLength(2);
     const t = r.body.tickets[0];
-    expect(Object.keys(t).sort()).toEqual(['checked_in_at', 'code', 'created_at', 'event_id', 'fee_cents', 'holder_email', 'holder_name', 'id', 'order_id', 'price_cents', 'price_paid_cents', 'refunded_cents', 'status', 'tax_cents', 'ticket_type_id', 'ticket_type_name', 'transfer_count']);
+    expect(Object.keys(t).sort()).toEqual(['checked_in_at', 'code', 'created_at', 'event_id', 'fee_cents', 'holder_email', 'holder_name', 'id', 'order_id', 'price_cents', 'price_paid_cents', 'refunded_cents', 'seat', 'status', 'tax_cents', 'ticket_type_id', 'ticket_type_name', 'transfer_count']);
     expect(t.holder_email).toBe(s.buyer.email);
     expect(t.status).toBe('valid');
     expect(t.code.length).toBeGreaterThanOrEqual(32);

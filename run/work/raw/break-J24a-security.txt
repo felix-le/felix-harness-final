@@ -1,0 +1,37 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/seats-j24a
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J24a/run/breaker-tests
+
+ ❯ security/seats-j24a.test.ts (5 tests | 1 failed) 376ms
+   ✓ seated ticket-type routes: auth and scope > anon 401, non-member 404, foreign org 404, restricted staff uncovered 404 (create+patch), covered ok 87ms
+   ✓ seated ticket-type routes: auth and scope > buyer cannot read other's seated order / pay / cancel; staff pay 403; staff reads 17ms
+   ✓ seated ticket-type routes: auth and scope > seat map: draft event and other-org ids 404 anon; no leakage; injection labels 94ms
+   ✓ seated ticket-type routes: auth and scope > staff (unrestricted) and owner can create seated type; restricted staff on covered event ok 37ms
+   × seated ticket-type routes: auth and scope > oversized / malformed seat payloads never 5xx 7ms
+     → expected 413 to be 400 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/seats-j24a.test.ts > seated ticket-type routes: auth and scope > oversized / malformed seat payloads never 5xx
+AssertionError: expected 413 to be 400 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 413[39m
+
+ ❯ security/seats-j24a.test.ts:97:96
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  15:27:39
+   Duration  522ms (transform 20ms, setup 0ms, collect 20ms, tests 376ms, environment 0ms, prepare 24ms)
+

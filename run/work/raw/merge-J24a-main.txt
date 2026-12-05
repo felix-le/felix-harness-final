@@ -1,0 +1,257 @@
+ Network mergecheck_default Creating 
+ Network mergecheck_default Creating 
+ Volume mergecheck_pgdata Creating 
+ Volume mergecheck_pgdata Creating 
+ Volume mergecheck_pgdata Created 
+ Volume mergecheck_pgdata Created 
+ Network mergecheck_default Created 
+ Network mergecheck_default Created 
+ Container mergecheck-db-1 Creating 
+ Container mergecheck-db-1 Created 
+ Container mergecheck-db-1 Starting 
+ Container mergecheck-db-1 Started 
+ Image mergecheck-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 605B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 474B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 83B done
+#4 DONE 0.0s
+
+#5 [build 1/8] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#5 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 793.88kB 0.0s done
+#6 DONE 0.0s
+
+#7 [build 6/8] COPY api/ ./api/
+#7 CACHED
+
+#8 [build 5/8] RUN npm ci
+#8 CACHED
+
+#9 [build 7/8] COPY tests/ ./tests/
+#9 CACHED
+
+#10 [build 2/8] WORKDIR /app
+#10 CACHED
+
+#11 [build 3/8] COPY package.json package-lock.json ./
+#11 CACHED
+
+#12 [build 4/8] COPY tsconfig.json vitest.config.ts ./
+#12 CACHED
+
+#13 [build 8/8] RUN npx tsc
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:d8c6613a29b06598e07ecf703b3d8455c61956d83a5e5eae45ff02cb7daeece5 done
+#14 exporting config sha256:e437cec9b27edb08e6ac58c81b21387b1bcec702ed9084b6a86f807c829dec18 done
+#14 exporting attestation manifest sha256:5331707d3fa1135de9bd47339bd874a9705018d8a20404966bff890159569800 done
+#14 exporting manifest list sha256:d72cbbde9f20b4c11a4e7ffb7f19f1bf5c204209b468cc11dd79abf3e5a81ce1 done
+#14 naming to docker.io/library/mergecheck-test:latest done
+#14 unpacking to docker.io/library/mergecheck-test:latest done
+#14 DONE 0.0s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+ Image mergecheck-test Built 
+ Container mergecheck-db-1 Waiting 
+ Container mergecheck-db-1 Healthy 
+ Container mergecheck-test-run-fc526409ab27 Creating 
+ Container mergecheck-test-run-fc526409ab27 Created 
+
+> gatehouse-api@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /app
+
+(node:48) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/seats.test.ts (42 tests) 6408ms
+   ✓ 503, never 5xx otherwise (M8) > a seat row locked elsewhere past lock_timeout answers 503 service_unavailable and holds nothing 4060ms
+(node:77) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/promo.test.ts (18 tests) 5708ms
+   ✓ using a code > X87 50 parallel orders, max 5 -> 5 x 201 rest 409 exhausted, redemptions = 5 335ms
+   ✓ I33 / I34 guards and locks > M8 lock timeout: a held promo row lock answers 503 service_unavailable, not 500 4055ms
+(node:101) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/events.test.ts (24 tests) 1349ms
+(node:125) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/teams-access.test.ts (19 tests) 2270ms
+(node:149) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/teams.test.ts (19 tests) 2525ms
+   ✓ teams: member removal and org removal (X73-X74, X83) > X74 parallel last-team removals: user in 2 teams, two leads remove one each: never 0 teams by leads, no 5xx 681ms
+(node:173) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/event-scope.test.ts (12 tests) 2371ms
+   ✓ R2 / X72 lists are filtered > orders list: covered and NULL-team orders only; cursors valid; replayed cursor of another caller kind is 400 356ms
+(node:197) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:197) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+ ✓ tests/framework.test.ts (51 tests) 672ms
+(node:221) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/transfers.test.ts (17 tests) 7391ms
+   ✓ X98 transfer access and shapes > 409 ticket_void (also via event cancel), ticket_checked_in, transfer_closed (started, draft), 4th = transfer_limit_reached 338ms
+   ✓ X99 races and I37 guard proofs > transfer vs old-code check-in (20 rounds): exactly one wins and the other fails as if it came second 1117ms
+   ✓ X99 races and I37 guard proofs > transfer vs refund (15 rounds): void + 409 ticket_void, or transferred then refunded; never 5xx, never both lost 862ms
+   ✓ X99 races and I37 guard proofs > M8: a ticket row locked elsewhere past lock_timeout answers 503, not 500 4076ms
+(node:245) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/events-teams.test.ts (18 tests) 4491ms
+   ✓ X77 event-create half: create into team vs team delete, no orphan > either event exists and delete 409, or delete 204 and create 404 982ms
+(node:269) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/teams-race.test.ts (7 tests) 5950ms
+   ✓ team delete vs event create and move > delete vs create into the team and vs move into the team: no orphan, 409 or 404 never 5xx 529ms
+   ✓ lead demotion vs the webhook fire-time filter > lead loses lead role while the order is paid: 0 or 1 job, never 5xx, and nothing after the demotion 485ms
+   ✓ M8 lock wait gives 503 and no half-written rows > org row held by another transaction: every lockOrgFor site answers 503 after the lock timeout 4126ms
+(node:293) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/lead-webhooks.test.ts (12 tests) 1539ms
+(node:317) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/auth.test.ts (45 tests) 1628ms
+(node:341) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/event-cancel.test.ts (6 tests) 14820ms
+   ✓ event cancel cascade (R46, R62) > cancel of 2,000 paid orders < 2 s 13504ms
+   ✓ event cancel cascade (R46, R62) > cancel races with 50 parallel order creates, 20 pays, 10 refunds, 20 check-ins 422ms
+   ✓ event cancel cascade (R46, R62) > event.cancelled is the last outbox row even with concurrent check-ins and pays 465ms
+(node:365) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/refunds.test.ts (12 tests) 956ms
+(node:389) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/waitlist.test.ts (13 tests) 1189ms
+(node:413) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/webhooks.test.ts (10 tests) 365ms
+(node:437) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/lead-money.test.ts (14 tests) 2299ms
+(node:461) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/orders.test.ts (10 tests) 533ms
+(node:485) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/pricing.test.ts (10 tests) 782ms
+(node:509) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/import.test.ts (12 tests) 667ms
+(node:533) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/webhook-delivery.test.ts (8 tests) 31765ms
+   ✓ webhook delivery > X48 allow-listed host delivers once with JSON body and headers 693ms
+   ✓ webhook delivery > X49 delivery-time check blocks IP literals: no connect, status_code null 314ms
+   ✓ webhook delivery > X50 redirect is a failure, never followed, retried with the same id 1234ms
+   ✓ webhook delivery > X52 backoff base x 2^(n-1); 5 attempts on always-500 16811ms
+   ✓ webhook delivery > X52 stops retrying after success on try 3 4845ms
+   ✓ webhook delivery > X53 5 s total deadline (silent receiver), trigger stays fast 5194ms
+   ✓ webhook delivery > X54 two workers: one POST per attempt; lease survives a crashed claim 2369ms
+(node:557) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/payments.test.ts (11 tests) 588ms
+(node:581) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/state-transitions.test.ts (9 tests) 628ms
+(node:605) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/cover.test.ts (10 tests) 594ms
+(node:629) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/members.test.ts (8 tests) 464ms
+(node:653) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/ledger.test.ts (6 tests) 583ms
+(node:677) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/idempotency.test.ts (8 tests) 545ms
+(node:701) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/pagination.test.ts (21 tests) 116ms
+(node:725) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/checkin.test.ts (5 tests) 571ms
+ ✓ tests/ssrf.test.ts (13 tests) 7ms
+(node:769) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/orgs.test.ts (8 tests) 277ms
+(node:793) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/teams-routes-count.test.ts (2 tests) 360ms
+(node:817) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/attendees.test.ts (3 tests) 376ms
+(node:841) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/csv-export.test.ts (4 tests) 520ms
+(node:865) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/expiry.test.ts (3 tests) 546ms
+ ✓ tests/time.test.ts (9 tests) 11ms
+(node:909) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/inventory-race.test.ts (3 tests) 1787ms
+   ✓ inventory race (I1, I2) > 200 parallel orders on 50 units: exactly 50 succeed, never oversell 1077ms
+   ✓ inventory race (I1, I2) > free orders race: sold_qty equals ticket count (I2) 371ms
+ ✓ tests/constraints.test.ts (9 tests) 35ms
+(node:957) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/tenancy.test.ts (3 tests) 181ms
+(node:981) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > public events: p95 < 500 ms over 60 requests
+PERF public events: p95=31.0ms max=31.4ms statuses=200
+
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > org orders: p95 < 500 ms over 60 requests
+PERF org orders: p95=14.4ms max=18.5ms statuses=200
+
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > attendees: p95 < 500 ms over 60 requests
+PERF attendees: p95=10.2ms max=10.5ms statuses=200
+
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > attendees ?q=: p95 < 500 ms over 60 requests
+PERF attendees ?q=: p95=8.1ms max=8.4ms statuses=200
+
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > me/tickets: p95 < 500 ms over 60 requests
+PERF me/tickets: p95=8.1ms max=8.6ms statuses=200
+
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > me/orders: p95 < 500 ms over 60 requests
+PERF me/orders: p95=10.3ms max=10.8ms statuses=200
+
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > org events: p95 < 500 ms over 60 requests
+PERF org events: p95=10.0ms max=10.9ms statuses=200
+
+stdout | tests/perf.test.ts > R17 list p95 < 500 ms on the large dataset (100 events, 10,000 tickets, 5,000 ledger rows) > ledger list: p95 < 500 ms when the route exists (otherwise reported NOT RUN)
+PERF ledger: p95=10.8ms max=11.2ms
+
+ ✓ tests/perf.test.ts (9 tests) 1322ms
+(node:1005) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/secrets.test.ts (4 tests) 188ms
+(node:1029) [FSTDEP022] FastifyWarning: The router options for maxParamLength property access is deprecated. Please use "options.routerOptions" instead for accessing router options. The router options will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/transfer-webhook.test.ts (1 test) 185ms
+
+ Test Files  42 passed (42)
+      Tests  528 passed (528)
+   Start at  20:54:08
+   Duration  111.60s (transform 431ms, setup 0ms, collect 2.45s, tests 105.56s, environment 4ms, prepare 1.05s)
+

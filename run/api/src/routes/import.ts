@@ -40,8 +40,9 @@ export default async function importRoute(app: FastifyInstance) {
       if (data.length > MAX_ROWS) throw payloadTooLarge('Too many rows');
       if (ev.rows[0].status === 'cancelled') throw conflict('Event is cancelled', 'event_cancelled');
 
-      const types = await tx.query(`SELECT id, name, price_cents FROM ticket_types WHERE event_id = $1 ORDER BY seq`, [eventId]);
+      const types = await tx.query(`SELECT id, name, price_cents, seated FROM ticket_types WHERE event_id = $1 ORDER BY seq`, [eventId]);
       const byName = new Map<string, string>(); // exact name, first by creation order (D16)
+      const seated = new Set<string>(types.rows.filter((t: any) => t.seated).map((t: any) => t.id as string));
       for (const t of types.rows) if (!byName.has(t.name)) byName.set(t.name, t.id);
 
       const errors: Array<{ row: number; reason: string }> = [];
@@ -55,6 +56,7 @@ export default async function importRoute(app: FastifyInstance) {
         if (!name || name.length > 200 || name.includes('\u0000')) return void errors.push({ row, reason: 'missing_name' });
         const tt = byName.get(r[col.tt]);
         if (!tt) return void errors.push({ row, reason: 'unknown_ticket_type' });
+        if (seated.has(tt)) return void errors.push({ row, reason: 'seated_ticket_type' }); // imported tickets carry no seat (I35)
         valid.push({ email, name, tt });
       });
       if (!valid.length) return { imported: 0, errors };
