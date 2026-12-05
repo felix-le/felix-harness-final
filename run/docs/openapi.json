@@ -106,6 +106,15 @@
       "description": "200 list `{user, role}`"
      }
     }
+   },
+   "post": {
+    "summary": "auth O",
+    "description": "Request: `email`, `role` (`owner`\\|`staff`). Errors: 404 org / unknown user email; 403 staff; 400; 409 already_member. Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{user, role}`"
+     }
+    }
    }
   },
   "/api/orgs/{orgId}/members/{userId}": {
@@ -175,6 +184,15 @@
     "responses": {
      "200": {
       "description": "200 list `{user, role}`"
+     }
+    }
+   },
+   "post": {
+    "summary": "auth O, or lead of the team or an ancestor",
+    "description": "Request: `user_id`, `role` (`lead`\\|`member`). Errors: 404 org / team / user not an org member; 403; 400; 409 already_member (any role). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "201": {
+      "description": "201 `{team_id, user, role}`"
      }
     }
    }
@@ -572,6 +590,28 @@
     "responses": {
      "200": {
       "description": "200 {ticket_type}"
+     }
+    }
+   }
+  },
+  "/api/events/{eventId}/cover": {
+   "get": {
+    "summary": "auth -",
+    "description": "Request: -. Errors: 404 (unknown, draft, cancelled, no cover). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 image bytes, sniffed `Content-Type` (`image/png`\\|`image/jpeg`), `nosniff`, `Content-Security-Policy: default-src 'none'`"
+     }
+    }
+   }
+  },
+  "/api/events/{eventId}/ticket-types/{ttId}/seats": {
+   "get": {
+    "summary": "auth -",
+    "description": "Request: `?limit&cursor`. Errors: 404 (event not published, unknown, tt of another event, or tt not seated); 400 (limit/cursor). Source: docs/CONTRACT.md section 2.",
+    "responses": {
+     "200": {
+      "description": "200 `{items:[{label, status}], next_cursor}` in creation order; `status` `available\\|held\\|sold`"
      }
     }
    }

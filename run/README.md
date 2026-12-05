@@ -6,7 +6,7 @@ A multi-tenant event-ticketing REST API: organisations with roles and nested tea
 **Run:** `docker compose up` → API on http://localhost:8080 (`GET /health`).
 **Test:** `docker compose run --build --rm test` (unit/API) · `npm --prefix breaker-tests ci && npm --prefix breaker-tests test` (black-box, app must be running).
 
-> **Live status:** step 8 docs (job J15) · Last updated 16:06 ET · Last green commit `b8e95d1` (maker suite 535/535, ran) · `main` head `9ed079f` adds docs only · twist 1 (teams) and twist 2 (promo, fees/tax, seats, transfers) built and broken · step 7 short break green (see numbers below)
+> **Live status:** step 8 docs (job J28 fixes after doc review round 1) · current head: see `git log -1` (a sha written here goes stale) · last green commit per `work/STATUS.md`: `b7eccdb` (the last maker-suite run, 535/535 on `b8e95d1`, ran) · twist 1 (teams) and twist 2 (promo, fees/tax, seats, transfers) built and broken · step 7 short break green (numbers below)
 > Every number links to its source file under `work/raw/` or `work/breaks/`. Final G3 numbers are not yet produced (NOT RUN).
 
 Built by Claude Code agents under a maker/breaker harness (harness 2.0.0): overview [docs/HARNESS-OVERVIEW.md](docs/HARNESS-OVERVIEW.md) · [harness.html](harness.html) · [docs/agents.html](docs/agents.html) · [docs/flow.html](docs/flow.html); details: [docs/HARNESS.md](docs/HARNESS.md).
@@ -79,21 +79,29 @@ Routes (`api/src/routes/`) validate with TypeBox, call domain modules (`orders/`
 
 ## API
 
-All endpoints (about 52 method/path pairs) are listed with auth, request fields, success and error codes in [docs/CONTRACT.md](docs/CONTRACT.md) section 2 and [docs/openapi.json](docs/openapi.json). Families: auth/me, orgs/members, teams, events/ticket types, public events, orders/pay/cancel, refunds/ledger/waitlist, check-in/attendees/CSV/cover/import, webhooks, promo codes, seat map, tickets and transfers.
+All 57 endpoints (method and path pairs, one row each in section 2 of the contract; `docs/openapi.json` holds the same 57 operations) are listed with auth, request fields, success and error codes in [docs/CONTRACT.md](docs/CONTRACT.md) section 2 and [docs/openapi.json](docs/openapi.json). Families: auth/me, orgs/members, teams, events/ticket types, public events, orders/pay/cancel, refunds/ledger/waitlist, check-in/attendees/CSV/cover/import, webhooks, promo codes, seat map, tickets and transfers.
 
 ## How this was built
 
-| Step | Result (source) |
-|---|---|
-| Base build J1-J15 | merged, each job through breakers; per-job counts (for example 321 tests at J8) in [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md) |
-| Twist 1 (teams) | R146-R172, jobs J16-J21; [docs/TWIST-LOG.md](docs/TWIST-LOG.md) |
-| Twist 2 (promo, fees/tax, seats, transfers) | R173-R197, jobs J22-J27; accepted risks D61-D76, M10-a..c in [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Maker suite on `b8e95d1` | 535/535 pass (ran, reported by the orchestrator) |
-| Step 7 short break, main | 687 pass / 12 skip, 2 files failed to start: `security/webhook-delivery.test.ts` and `security/step7-webhooks-real.test.ts` (`fetch failed`, no receiver stack) ([work/raw/step7-short-main.txt](work/raw/step7-short-main.txt)) |
-| Step 7 small-hold stack | 82/82 ([work/raw/step7-short-smallhold.txt](work/raw/step7-short-smallhold.txt)) |
-| Cross-feature ledger | 2/2 ([work/raw/step7-short-cross.txt](work/raw/step7-short-cross.txt)) |
-| Security short pass on twist 2 | 26/0 ([work/raw/step7-short-sec.txt](work/raw/step7-short-sec.txt), [work/breaks/break-step7-short-security.md](work/breaks/break-step7-short-security.md)) |
-| G3 submit | NOT RUN yet |
+Times are ET on 2026-12-05 from `work/logs/`; counts come from the files named in each box; `—` means no number was recorded.
+
+```mermaid
+flowchart TD
+  spec["Spec intake 10:50<br/>R1-R145, 4 cards (C1-C4)"] --> g1["G1 judge 11:21<br/>conditional approve, 5 conditions, closed 11:24<br/>0 escalations"]
+  g1 --> base["Jobs J1-J14 (J1 merged 11:35, J13 merged 13:07)<br/>maker suite 79 at J1, 336 at J13<br/>each job: security + test breaker"]
+  base --> t1["Twist 1 received 13:03<br/>Teams, R146-R172"]
+  t1 --> g2a["G2 judge 13:18<br/>approve with conditions C1-C3, 0 escalations"]
+  g2a --> j1621["Jobs J16-J21 (J21 docs merged 14:02, J20 14:36)<br/>maker suite 431 at J18"]
+  j1621 --> s7["Step 7 full break 14:42-15:08<br/>main 763 pass / 0 fail / 13 skip (tests)<br/>security 469 / 3 / 1"]
+  s7 --> t2["Twist 2 received 14:53<br/>Promo, fees/tax, seats, transfers, R173-R197"]
+  t2 --> g2b["G2 judge 15:03<br/>approve with conditions C1-C5, 0 escalations"]
+  g2b --> j2227["Jobs J22-J27 (J22 merged 15:33, J24b2 16:02)<br/>maker suite 535/535"]
+  j2227 --> s7s["Short step 7 16:01-16:04<br/>main 687 pass / 12 skip, 2 files not run<br/>small-hold 82/82, cross-feature 2/2, security 26/0"]
+  s7s --> docs["Docs: J27 16:05, J15 16:07, doc review round 1<br/>6 pass / 6 fail, fixes in J28"]
+  docs --> g3["G3 submit: NOT RUN yet (—)"]
+```
+
+Sources: [work/logs/](work/logs/) (gate and merge times), [work/gates/](work/gates/) (G1, G2 twist 1, G2 twist 2), [work/breaks/break-step7-test.md](work/breaks/break-step7-test.md), [work/raw/step7-short-main.txt](work/raw/step7-short-main.txt), [work/raw/step7-short-smallhold.txt](work/raw/step7-short-smallhold.txt), [work/raw/step7-short-cross.txt](work/raw/step7-short-cross.txt), [work/raw/step7-short-sec.txt](work/raw/step7-short-sec.txt). The two files that did not run in the short pass are `security/webhook-delivery.test.ts` and `security/step7-webhooks-real.test.ts` (`fetch failed`, no receiver stack). Accepted risks of twist 2: D61-D76, M10-a..c in [docs/DECISIONS.md](docs/DECISIONS.md). Per-job counts: [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md).
 
 Step by step: [docs/TIMELINE.md](docs/TIMELINE.md). Defects found and fixed: [docs/HARNESS.md](docs/HARNESS.md) section 4b.
 
