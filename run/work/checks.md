@@ -48,3 +48,6 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J6 smoke | API_PORT=8081 docker compose -p j6 up --build -d; GET :8081/health | 0 | Pass (200) | maker J6 | 12:15 | ran |
 | J6 security: breaker-tests/security/pay.test.ts (IDOR, card abuse, races, lists) | API_URL=http://localhost:8081 npm --prefix breaker-tests test -- security/pay | 1 | Fail (15 passed / 1 failed / 0 skipped; ledger GET route missing) | security-breaker J6 | 12:17 | ran |
 | J6-test | pay/cancel/read/expiry breaker | npm test pay.test.ts (:8081) + expiry.test.ts (:8095 hold=3) | 24 passed, 0 failed, 0 skipped | ran | work/breaks/break-J6-test.md | 2026-12-05T17:20:02Z |
+| J7 RED: tests/refunds.test.ts + tests/ledger.test.ts fail on status assertions (e.g. expected 404 to be 201 / to be 200; routes absent) | docker compose -p j7 run --build --rm test npx vitest run tests/refunds.test.ts tests/ledger.test.ts | 1 | Fail (18 failed / 0 passed, as intended RED) | maker J7 | 12:22 | ran |
+| J7 GREEN full suite (21 files, 274 tests incl. refunds 12, ledger 6, payments 11) | docker compose -p j7 run --rm test | 0 | Pass (274 passed / 0 failed / 0 skipped) | maker J7 | 12:23 | ran |
+| J7 smoke | API_PORT=8081 docker compose -p j7 up --build -d; GET :8081/health | 0 | Pass (200) | maker J7 | 12:23 | ran |
