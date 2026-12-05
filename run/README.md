@@ -6,8 +6,8 @@ A multi-tenant event-ticketing REST API: organisations with roles and nested tea
 **Run:** `docker compose up` → API on http://localhost:8080 (`GET /health`).
 **Test:** `docker compose run --build --rm test` (unit/API) · `npm --prefix breaker-tests ci && npm --prefix breaker-tests test` (black-box, app must be running).
 
-> **Live status:** step 8 docs (J31 and J32 merged; G3 in progress) · current head: see `git log -1` (a sha written here goes stale) · last green commit: see `work/STATUS.md` (the source; not repeated here) · twist 1 (teams) and twist 2 (promo, fees/tax, seats, transfers) built and broken · step 7 short break green (numbers below)
-> Every number links to its source file under `work/raw/` or `work/breaks/`. Final G3 numbers are not yet produced (NOT RUN). Webhook breaker files: ran, see below.
+> **Live status:** step 8 docs (J31 webhook worker fix, J32 test DB isolation, J33 docs merged; J34 final docs) · G3 verdict: pending judge re-read (not SUBMIT) · current head: see `git log -1` (a sha written here goes stale) · last green commit: see `work/STATUS.md` · twist 1 (teams) and twist 2 (promo, fees/tax, seats, transfers) built and broken
+> Every number links to its source file under `work/raw/` or `work/breaks/`. G3 conditions C1-C5 numbers (clean clone at HEAD 32c2c40, capacity at HEAD, receiver files at HEAD) are in the diagram below; the judge's re-read of them is pending.
 
 Built by Claude Code agents under a maker/breaker harness (harness 2.0.0): overview [docs/HARNESS-OVERVIEW.md](docs/HARNESS-OVERVIEW.md) · [harness.html](harness.html) · [docs/agents.html](docs/agents.html) · [docs/flow.html](docs/flow.html); details: [docs/HARNESS.md](docs/HARNESS.md).
 
@@ -36,7 +36,7 @@ Evidence: [docs/CONTRACT.md](docs/CONTRACT.md) · why each choice: [docs/DECISIO
 
 ## Try it in 2 minutes
 
-A fresh database is empty, so the first call is register. Status codes and fields are from [docs/CONTRACT.md](docs/CONTRACT.md) section 2 (tier read; the doc-reviewer runs them).
+A fresh database is empty, so the first call is register. Status codes and fields are from [docs/CONTRACT.md](docs/CONTRACT.md) section 2 (tier ran: [work/raw/g3-4-readme-curls.txt](work/raw/g3-4-readme-curls.txt), 200/201/200/200/401).
 
 ```bash
 # 1. Health, expect 200
@@ -98,10 +98,12 @@ flowchart TD
   g2b --> j2227["Jobs J22-J27 (J22 merged 15:33, J24b2 16:02)<br/>maker suite 535/535"]
   j2227 --> s7s["Short step 7 16:01-16:04<br/>main 687 pass / 12 skip; webhook files ran after: delivery 6/6, transfer 5/5, real emits 4-5/5<br/>small-hold 82/82, cross-feature 2/2, security 26/0"]
   s7s --> docs["Docs: J27 16:05, J15 16:07, doc review round 1<br/>6 pass / 6 fail, fixes in J28"]
-  docs --> g3["G3 submit: NOT RUN yet (—)"]
+  docs --> j31["J31 webhook worker fix, J32 test DB isolation, J33 docs, J34 final docs"]
+  j31 --> g3c["G3 conditions C1-C5 at HEAD 32c2c40<br/>clean clone: curls 200/201/200/200/401, maker 537/0/0 with app up<br/>capacity: p95 8.4 ms @150 RPS, 21.9 ms @400 RPS, 0 5xx, invariants 0 rows<br/>webhook receiver files 4/4 green"]
+  g3c --> g3["G3 verdict: pending judge re-read"]
 ```
 
-Sources: [work/logs/](work/logs/) (gate and merge times), [work/gates/](work/gates/) (G1, G2 twist 1, G2 twist 2), [work/breaks/break-step7-test.md](work/breaks/break-step7-test.md), [work/raw/step7-short-main.txt](work/raw/step7-short-main.txt), [work/raw/step7-short-smallhold.txt](work/raw/step7-short-smallhold.txt), [work/raw/step7-short-cross.txt](work/raw/step7-short-cross.txt), [work/raw/step7-short-sec.txt](work/raw/step7-short-sec.txt). The two webhook files (`security/webhook-delivery.test.ts`, `security/step7-webhooks-real.test.ts`) did not start in the short pass (no receiver stack) and were run afterwards with a receiver: webhook-delivery 6/6, webhook-transfer 5/5, real emits 4-5/5 (ran, [work/raw/step7-short-webhooks.txt](work/raw/step7-short-webhooks.txt)); a rerun after the breaker filter fix is in progress and will land in [work/raw/step7-short-webhooks-2.txt](work/raw/step7-short-webhooks-2.txt). Accepted risks of twist 2: D61-D76, M10-a..c in [docs/DECISIONS.md](docs/DECISIONS.md). Per-job counts: [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md).
+Sources: [work/logs/](work/logs/) (gate and merge times), [work/gates/](work/gates/) (G1, G2 twist 1, G2 twist 2), [work/breaks/break-step7-test.md](work/breaks/break-step7-test.md), [work/raw/step7-short-main.txt](work/raw/step7-short-main.txt), [work/raw/step7-short-smallhold.txt](work/raw/step7-short-smallhold.txt), [work/raw/step7-short-cross.txt](work/raw/step7-short-cross.txt), [work/raw/step7-short-sec.txt](work/raw/step7-short-sec.txt). The two webhook files (`security/webhook-delivery.test.ts`, `security/step7-webhooks-real.test.ts`) did not start in the short pass (no receiver stack) and were run afterwards with a receiver: webhook-delivery 6/6, webhook-transfer 5/5, real emits 4-5/5 (ran, [work/raw/step7-short-webhooks.txt](work/raw/step7-short-webhooks.txt)); the rerun after the breaker filter fix is in [work/raw/step7-short-webhooks-2.txt](work/raw/step7-short-webhooks-2.txt). G3 sources: [work/breaks/break-G3-test.md](work/breaks/break-G3-test.md), [work/raw/g3-4-maker-clone.txt](work/raw/g3-4-maker-clone.txt), [work/raw/g3-4-readme-curls.txt](work/raw/g3-4-readme-curls.txt), [work/raw/g3-4-capacity.txt](work/raw/g3-4-capacity.txt), [work/raw/g3-5-webhooks.txt](work/raw/g3-5-webhooks.txt). Accepted risks of twist 2: D61-D76, M10-a..c in [docs/DECISIONS.md](docs/DECISIONS.md). Per-job counts: [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md).
 
 Step by step: [docs/TIMELINE.md](docs/TIMELINE.md). Defects found and fixed: [docs/HARNESS.md](docs/HARNESS.md) section 4b.
 
@@ -116,7 +118,8 @@ Full decision list with reasons: [docs/DECISIONS.md](docs/DECISIONS.md). The one
 - Removing row locks in the refund path is not detectable black-box (M10-b), so that guard is protected by reading, not by a failing test.
 - 12 breaker tests are skipped (NOT counted as passed). The 2 webhook files need a receiver stack; they ran with one (see above).
 - X52 (receiver saw 9 attempts vs cap 5) was a test artifact, not a defect: the breaker filter overcounted `/fail*` hits; DB rows are exactly 5; `tests/webhook-attempts.test.ts` (J29) proves the cap with 3 workers and lease expiry. D1 (retry gap drift under load; worker polls every 500 ms) is an accepted low risk, owner orchestrator ([docs/DECISIONS.md](docs/DECISIONS.md)).
-- G3 numbers (clean-clone run, load run, CAPACITY section 4) are NOT RUN at the time of writing.
+- Maker suite timing: on the clean clone, webhook-delivery tests failed intermittently (536/1 and 534/3 in [g3-2-maker-1](work/raw/g3-2-maker-1.txt) and [g3-2-maker-2](work/raw/g3-2-maker-2.txt)). Cause: the test service shared the app database. Fixed by J32 (test DB isolation); afterwards 537/0 ([work/raw/g3-4-maker-clone.txt](work/raw/g3-4-maker-clone.txt), [work/raw/g3-3-maker-main-up.txt](work/raw/g3-3-maker-main-up.txt)).
+- G3 numbers (clean clone, capacity at HEAD, receiver files) are in the diagram above; the G3 verdict is pending the judge's re-read.
 - Harness limits (Bash hole, partial scope check, token proxy, internal judge): [docs/HARNESS.md](docs/HARNESS.md) section 4.
 
 ## Docs
