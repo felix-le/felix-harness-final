@@ -4,14 +4,14 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J16-twist1-teams-core |
-| Worktrees open | wt-J16 (:8081), wt-J15 (docs, parked) |
+| Branch | job/J17a-twist1-*, job/J17b-twist1-*, job/J19-twist1-* |
+| Worktrees open | wt-J17a (:8081), wt-J17b (:8082), wt-J19 (:8083), wt-J15 (parked) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s2 |
 | Step | 6 twist 1 — delta jobs (J16 first) |
 | Gate | G2 APPROVE WITH CONDITIONS (C1-C3) |
-| Job | J16-twist1-teams-core (T1); J15 docs parked |
+| Job | J17a ∥ J17b ∥ J19 (twist 1); I2 investigation; J15 parked |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |

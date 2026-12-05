@@ -1,0 +1,513 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J16/run/breaker-tests
+
+ ❯ security/webhook-delivery.test.ts (6 tests | 6 skipped) 41ms
+   ↓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail
+   ↓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested
+   ↓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive
+   ↓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive
+   ↓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null
+   ↓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request
+Error response from daemon: No such container: j13-db-1
+Error response from daemon: No such container: j13-db-1
+stderr | security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+NOT RUN: no docker/psql access
+
+ ❯ security/event-cancel.test.ts (8 tests | 1 failed) 832ms
+   ✓ event cancel authz > other org owner / non-member / buyer / anon / staff; nothing changes 150ms
+   ✓ event cancel authz > SQLi and long ids in path 29ms
+   ✓ event cancel authz > mass assignment / odd bodies are ignored 70ms
+   ✓ event cancel authz > second cancel 409; parallel cancels: exactly one 200 112ms
+   ✓ event cancel vs refunds / pay > refund after cancel is rejected; no second ledger refund 108ms
+   ✓ event cancel vs refunds / pay > pay / cancel of pending order after event cancel: 409, never double effects 55ms
+   ✓ event cancel vs refunds / pay > parallel pay + refund + cancel: ledger consistent, no 5xx 131ms
+   × event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids 50ms
+     → expected null not to be null
+ ❯ events.test.ts (38 tests | 1 failed) 2467ms
+   × events create + shape > 201 draft, exact fields, defaults, seconds rule 125ms
+     → expected [ 'cover_url', 'created_at', …(12) ] to deeply equal [ 'cover_url', 'created_at', …(11) ]
+   ✓ events create + shape > validation 400 188ms
+   ✓ events create + shape > description 5000 emoji chars boundary (chars not bytes) 49ms
+   ✓ events create + shape > body status/org_id/id injection ignored 40ms
+   ✓ DST > America/New_York 2027-03-14T02:30 38ms
+   ✓ DST > America/New_York 2027-03-14T02:00 41ms
+   ✓ DST > America/New_York 2027-03-14T03:00 30ms
+   ✓ DST > America/New_York 2027-11-07T01:30 32ms
+   ✓ DST > America/New_York 2027-11-07T02:00 47ms
+   ✓ DST > Europe/London 2027-03-28T01:30 34ms
+   ✓ DST > Europe/London 2027-10-31T01:30 30ms
+   ✓ DST > Europe/Berlin 2027-03-28T02:30 37ms
+   ✓ DST > Europe/Berlin 2027-10-31T02:30 27ms
+   ✓ DST > Australia/Sydney 2027-10-03T02:30 25ms
+   ✓ DST > Australia/Sydney 2027-04-04T02:30 36ms
+   ✓ DST > Australia/Lord_Howe 2027-10-03T02:15 32ms
+   ✓ DST > Australia/Lord_Howe 2027-04-04T01:45 30ms
+   ✓ DST > Asia/Kolkata 2031-01-01T10:00 33ms
+   ✓ DST > UTC 2031-01-01T10:00 34ms
+   ✓ DST > Pacific/Auckland 2027-09-26T02:30 29ms
+   ✓ DST > America/Sao_Paulo 2031-01-01T10:00 29ms
+   ✓ DST > gap on ends_at_local too; PATCH into gap 400; PATCH tz re-validates stored local 39ms
+   ✓ events patch/publish/cancel > patch 200, recomputes utc, unknown fields ignored, empty body ok 52ms
+   ✓ events patch/publish/cancel > publish needs ticket types; idempotent 47ms
+   ✓ events patch/publish/cancel > parallel publish: all 200, no 5xx 48ms
+   ✓ ticket types > 201 shape, defaults, remaining=quantity, sales nulls, offset normalised 29ms
+   ✓ ticket types > boundaries ok 88ms
+   ✓ ticket types > invalid values 400 (integers only, overflow, floats, strings) 183ms
+   ✓ ticket types > patch: partial, quantity_below_sold n/a at 0 sold, validation, remaining tracks quantity 85ms
+   ✓ ticket types > tt of another event 404 on patch; get event lists tts 45ms
+   ✓ public events > lists only published, org filter, unknown slug empty, no auth needed, Authorization ignored 58ms
+   ✓ public events > public list pagination + 400s; cursor scope 79ms
+   ✓ public events > org list shows all statuses, with pagination 400 61ms
+   ✓ authz / tenancy / check order > 401 on all authed routes, before 404 32ms
+   ✓ authz / tenancy / check order > non-member / other-tenant 404 everywhere, even with invalid body  392ms
+   ✓ authz / tenancy / check order > staff: create/patch/publish/tt ok; staff can read 124ms
+   ✓ authz / tenancy / check order > removed staff loses access (404) 111ms
+   ✓ authz / tenancy / check order > sqli / odd ids in path never 5xx 28ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ❯ ledger.test.ts (10 tests | 1 failed) 2677ms
+   ✓ ledger access > 401, 403 staff, 404 stranger/unknown/malformed org, no cross-org data  408ms
+   ✓ ledger access > 400 on bad limit / cursor 197ms
+   ✓ ledger content > empty ledger: zero summary, null cursor 78ms
+   ✓ ledger content > entry shape, oldest first, summary balance = payments - refunds at every step 246ms
+   ✓ ledger content > summary is for the whole ledger, not the page; cursor pagination is stable and complete 233ms
+   ✓ ledger content > cursor tampered, from another org, or from another list is 400  337ms
+   ✓ ledger content > ledger is isolated per org and per owner 165ms
+   ✓ ledger content > balance holds after racing refunds on many orders; ledger refunded equals refunds table  604ms
+   × invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent 185ms
+     → expected 'tt_Oq0DtYg1HXxHeEw_4NeXug\ntt_GYdu5Cr…' to be '' // Object.is equality
+   ✓ invariant queries (R103), whole database > I5 ledger append-only at DB level 222ms
+ ✓ import-cover.test.ts (17 tests) 2714ms
+   ✓ J10 CSV import > X58 BOM+CRLF+quoted; partial errors rows from 1; comp tickets  363ms
+ ✓ checkin.test.ts (13 tests) 2807ms
+   ✓ check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in  320ms
+   ✓ check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in  339ms
+ ❯ expiry.test.ts (6 tests | 5 failed) 5247ms
+   × hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold 2ms
+     → run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+   × hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer 1433ms
+     → expected 409 to be 201 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored 1271ms
+     → expected +0 to be 3 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx 1413ms
+     → expected +0 to be 5 // Object.is equality
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  1127ms
+   × J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx 0ms
+     → expected 0 to be greater than 0
+ ✓ security/checkin.test.ts (15 tests) 2713ms
+ ✓ orders.test.ts (27 tests) 5642ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1486ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  1043ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  466ms
+ ✓ security/teams.test.ts (18 tests) 587ms
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 3593ms
+   ✓ webhook registry > create 201 with secret, list/delete/deliveries, fields exact  504ms
+   ✓ webhook registry > secrets differ per webhook  386ms
+   ✓ webhook registry > url validation: scheme, length, type, userinfo  365ms
+   ✓ webhook registry > check order: 401 -> 404 -> 403 -> 400  557ms
+   ✓ webhook registry > cross-tenant: webhook id of org A under org B is 404 for delete and deliveries; stays alive  486ms
+   ✓ SSRF guard at registration > blocked addresses and encodings are all 400 validation_error  303ms
+ ✓ security/waitlist.test.ts (10 tests) 1107ms
+   ✓ waitlist promotion > 50 parallel joins: unique positions 1..n, none lost  303ms
+ ✓ security/events.test.ts (27 tests) 893ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 707ms
+ ✓ auth.test.ts (34 tests) 4935ms
+   ✓ register > validation boundaries accepted: password 10 and 1024, name 1 and 200, email 254  456ms
+   ✓ login > NoSQL/SQL-ish injection strings never 5xx and never log in  300ms
+   ✓ login limit (spec :145) > 10 failures -> 401 each; 11th attempt with RIGHT password -> 429; mixed case same bucket  445ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  750ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ pay.test.ts (18 tests) 7618ms
+   ✓ pay success > 200 shape, tickets, ledger, card not stored  358ms
+   ✓ pay success > parallel double-pay: exactly one 200, one ledger row, tickets once  1721ms
+   ✓ pay success > pay vs cancel race: consistent end state  2462ms
+   ✓ pay success > many orders on a scarce type paid in parallel never oversell  312ms
+   ✓ invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run  566ms
+ ✓ security/orders.test.ts (14 tests) 1087ms
+ ✓ security/scaffold.test.ts (12 tests) 304ms
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/refunds.test.ts (16 tests) 1317ms
+ ✓ security/orgs.test.ts (21 tests) 1089ms
+   ✓ mass assignment, injection, types > SQLi in name/slug/email/role/path never 5xx or leaks  351ms
+ ✓ attendees.test.ts (16 tests) 6949ms
+   ✓ attendees list > ? q with %, _, \ matched literally  628ms
+   ✓ attendees list > pagination: limit, cursor walk covers all once; default 50, cap 100; bad limit/cursor 400  1083ms
+   ✓ attendees list > cursor scope: from another event, another q, or tampered -> 400; q+cursor continues  736ms
+   ✓ attendees list > same-seq stability: new ticket during paging does not duplicate  588ms
+   ✓ CSV export > empty event -> header only; staff ok; non-member 404; 401; unknown event 404  402ms
+   ✓ CSV export > X61: neutralised after leading whitespace in every column  1575ms
+   ✓ CSV export > quotes, commas, newlines, unicode round-trip (modulo neutraliser)  508ms
+ ✓ refunds.test.ts (17 tests) 7918ms
+   ✓ refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff  568ms
+   ✓ refund access and validation > 400 for bad key, bad ticket_ids; nothing changes  386ms
+   ✓ refund behaviour > partial then full refund, amounts, statuses, ledger  440ms
+   ✓ refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing  605ms
+   ✓ refund behaviour > order state: pending / cancelled orders have no refundable ticket; free order refund writes 0 entry  324ms
+   ✓ refund behaviour > buyer who is the owner can refund own order; ticket of a comp (no order) is 400  516ms
+   ✓ refund idempotency > replay returns same status and body; no second refund  331ms
+   ✓ refund idempotency > same key different body 409 idempotency_conflict, also across orders; other user may reuse key  657ms
+   ✓ refund idempotency > failed request keeps no key: 409/400 then same key succeeds  325ms
+   ✓ refund idempotency > replay still answers after order is fully refunded (stored response wins over invalid_order_state)  343ms
+   ✓ refund idempotency > 20 parallel same-key requests: one refund, all answers identical  327ms
+   ✓ refund idempotency > parallel same key, conflicting bodies: exactly one 201, rest 409 idempotency_conflict (or replay)  343ms
+   ✓ refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx  812ms
+   ✓ refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact  1233ms
+ ✓ orgs.test.ts (14 tests) 5177ms
+   ✓ orgs > non-member sees 404 on get/members, list excludes foreign orgs  417ms
+   ✓ members and roles > add 201, list, already_member 409, unknown email 404, bad role 400  350ms
+   ✓ members and roles > staff: reads ok (200), owner actions 403  554ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  1318ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  1299ms
+ ✓ security/pay.test.ts (16 tests) 496ms
+ ✓ teams.test.ts (19 tests) 8686ms
+   ✓ teams x actors > GET teams / GET members: every org member 200, non-member 404, anon 401  470ms
+   ✓ teams x actors > POST root: owner 201; staff S0, member, leads of any team 403; N 404; anon 401  352ms
+   ✓ teams x actors > POST child under A: owner/lead of A/lead of ancestor 201; member, S0, sibling lead, descendant lead 403; N 404  405ms
+   ✓ teams x actors > PATCH team: only owner 200; everybody else 403 (incl. lead of the team and of ancestor); N 404; A 401  393ms
+   ✓ teams x actors > DELETE team: only owner 204; others 403; N 404; A 401; children -> 409 team_not_empty; other-org 404  657ms
+   ✓ teams x actors > team delete removes memberships (observable via first-team rule)  993ms
+   ✓ team members x actors > add: owner any org member 201 (lead/member); non-org-member 404; bad body 400  1502ms
+   ✓ team members x actors > add: non-managers 403 (member, S0, sibling lead, descendant lead), N 404, anon 401 - even for unknown user_id  759ms
+   ✓ team members x actors > add by lead: union rule D53  910ms
+   ✓ team members x actors > add: already_member 409 for any role combination, any actor with manage right  486ms
+   ✓ team members x actors > remove: owner anywhere; lead in subtree with other team 204; last team 403 (self too); non-member 404; outside 403  783ms
+ ✓ event-cancel.test.ts (11 tests) 14860ms
+   ✓ cancel access / state > 401, 404 non-member/unknown/malformed/wrong org, 403 staff (nothing changes), 200 owner, 409 second  634ms
+   ✓ cascade > tickets void incl checked-in/comp; refunds, ledger, webhooks, orders, waitlist, sold_qty  3293ms
+   ✓ cascade > cancelled event: edits 409, public 404, order/waitlist/import/cover/check-in/refund rules  382ms
+   ✓ cascade > pending order cancelled by cascade cannot be paid; no ledger; inventory freed  724ms
+   ✓ cascade > sold_qty recomputed with comp imports and quantity_below_sold before cancel  472ms
+   ✓ cascade > another event of the same org/buyer is untouched  869ms
+   ✓ races > double cancel in parallel: one 200, rest 409; exactly one cascade  1083ms
+   ✓ races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold  3853ms
+   ✓ races > cancel vs parallel refunds of the same tickets: no double refund  485ms
+   ✓ races > cancel vs concurrent check-in: ticket ends void; checked-in response never leaves valid ticket  407ms
+   ✓ large cascade > 500 paid orders cancel quickly, constant counts  2656ms
+ ✓ security/upload.test.ts (21 tests) 16595ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15012ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  615ms
+ ✓ framework.test.ts (17 tests) 36115ms
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  433ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5019ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30139ms
+ ✓ security/auth.test.ts (63 tests) 66731ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  376ms
+   ✓ limiter (X63-X66) > X63 case variants share the counter; other email unaffected  493ms
+   ✓ limiter (X63-X66) > X63b whitespace/padded variants cannot dodge limiter  307ms
+   ✓ limiter (X63-X66) > X64 30 parallel wrong: 10x401 + 20x429; 20 parallel correct all 200  568ms
+   ✓ limiter (X63-X66) > X66 unknown email x11  515ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62776ms
+ ❯ waitlist.test.ts (18 tests | 12 failed) 236647ms
+   ✓ waitlist join checks and FIFO releases > join check order: 401, 404 unknown/draft/foreign tt, not_sold_out, already_on_waitlist, sales_closed first  509ms
+   ✓ waitlist join checks and FIFO releases > FIFO: cancel promotes first, positions shift, leave/me/delete 243ms
+   ✓ waitlist join checks and FIFO releases > release of 3 units with 1 waiter and 2 waiters: promotes exactly waiters, rest public 264ms
+   ✓ waitlist join checks and FIFO releases > refund release promotes FIFO; free ticket promotion is paid with ticket  366ms
+   ✓ waitlist join checks and FIFO releases > X62 import with non-empty waitlist -> 409 sold_out, 0 tickets 285ms
+   ✓ waitlist join checks and FIFO releases > race: 50 join while one unit released; none lost, positions unique, I12  2339ms
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > stack has small hold 2ms
+     → expected 0 to be greater than 0
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+0ms: nobody but waiter gets the unit 20002ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+5ms: nobody but waiter gets the unit 20004ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+20ms: nobody but waiter gets the unit 20002ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+60ms: nobody but waiter gets the unit 20003ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+150ms: nobody but waiter gets the unit 20002ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+300ms: nobody but waiter gets the unit 20002ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+450ms: nobody but waiter gets the unit 20002ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+700ms: nobody but waiter gets the unit 20003ms
+     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero 30003ms
+     → Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > X67 expired hold + new buyer: 409 sold_out, waiter pending order (repeat 10) 40003ms
+     → Test timed out in 40000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > promoted order expires -> next in line promoted 2609ms
+     → Cannot read properties of undefined (reading 'status')
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/webhook-delivery.test.ts [ security/webhook-delivery.test.ts ]
+TypeError: fetch failed
+{
+  stack: 'AggregateError: \n' +
+    '    at internalConnectMultiple (node:net:1430:18)\n' +
+    '    at afterConnectMultiple (node:net:2099:7)',
+  errors: [
+    {
+      stack: 'Error: connect ECONNREFUSED ::1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED ::1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    },
+    {
+      stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED 127.0.0.1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    }
+  ],
+  code: 'ECONNREFUSED',
+  message: '',
+  constructor: 'Function<AggregateError>',
+  name: 'Caused by: AggregateError',
+  toString: 'Function<toString>',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errors: [ { stack: 'Error: connect ECONNREFUSED ::1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED ::1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '::1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, { stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED 127.0.0.1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } ], code: 'ECONNREFUSED' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  events.test.ts > events create + shape > 201 draft, exact fields, defaults, seconds rule
+AssertionError: expected [ 'cover_url', 'created_at', …(12) ] to deeply equal [ 'cover_url', 'created_at', …(11) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -7,9 +7,10 @@[39m
+[2m    "id",[22m
+[2m    "org_id",[22m
+[2m    "starts_at",[22m
+[2m    "starts_at_local",[22m
+[2m    "status",[22m
+[31m+   "team_id",[39m
+[2m    "timezone",[22m
+[2m    "title",[22m
+[2m    "updated_at",[22m
+[2m  ][22m
+
+ ❯ events.test.ts:22:35
+     20|     expect(r.status).toBe(201);
+     21|     const e = r.body.event;
+     22|     expect(Object.keys(e).sort()).toEqual(["cover_url","created_at","d…
+       |                                   ^
+     23|     expect(e.id).toMatch(/^evt_[A-Za-z0-9_-]{22}$/);
+     24|     expect(e.status).toBe("draft"); expect(e.description).toBe(""); ex…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold
+AssertionError: run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+ ❯ expiry.test.ts:22:83
+     20| describe("hold expiry (ORDER_HOLD_SECONDS small)", () => {
+     21|   it("stack has small hold", async () => {
+     22|     expect(HOLD, "run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the targ…
+       |                                                                                   ^
+     23|     const s = await setup({ name: "A", price_cents: 10, quantity: 1 });
+     24|     const r = await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer
+AssertionError: expected 409 to be 201 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 409[39m
+
+ ❯ expiry.test.ts:36:23
+     34|     await sleep(HOLD * 1000 + 1200);
+     35|     const r2 = await order(s.e.id, u2.token, [{ ticket_type_id: s.t.id…
+     36|     expect(r2.status).toBe(201);
+       |                       ^
+     37|   });
+     38|   it("after expiry public remaining restored", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored
+AssertionError: expected +0 to be 3 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:45:34
+     43|     const r = await api("GET", `/api/events/${s.e.id}`);
+     44|     const tt = (r.body.ticket_types ?? []).find((t: any) => t.id === s…
+     45|     if (tt) expect(tt.remaining).toBe(3);
+       |                                  ^
+     46|     void get;
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx
+AssertionError: expected +0 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:57:55
+     55|     const w2 = await wave();
+     56|     expect(w2.filter((r) => r.status >= 500).length).toBe(0);
+     57|     expect(w2.filter((r) => r.status === 201).length).toBe(5);
+       |                                                       ^
+     58|   });
+     59|   it("replay of an expired order returns original body (contract: repl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  expiry.test.ts > J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx
+AssertionError: expected 0 to be greater than 0
+ ❯ expiry.test.ts:72:18
+     70|   const pay = (id: string, tok: string) => api("POST", `/api/orders/${…
+     71|   it("pay and cancel after expires_at: 409 even before sweeper; reads …
+     72|     expect(HOLD).toBeGreaterThan(0);
+       |                  ^
+     73|     const s = await setup({ name: "A", price_cents: 10, quantity: 2, m…
+     74|     const o = (await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  ledger.test.ts > invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent
+AssertionError: expected 'tt_Oq0DtYg1HXxHeEw_4NeXug\ntt_GYdu5Cr…' to be '' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[31m+ tt_Oq0DtYg1HXxHeEw_4NeXug[39m
+[31m+ tt_GYdu5CrQjo5bPBFFZh6k1w[39m
+
+ ❯ ledger.test.ts:159:158
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > stack has small hold
+AssertionError: expected 0 to be greater than 0
+ ❯ waitlist.test.ts:143:51
+    141| 
+    142| describe("expiry feeds waitlist before public buyers (X67, needs EXPIR…
+    143|   it("stack has small hold", () => { expect(HOLD).toBeGreaterThan(0); …
+       |                                                   ^
+    144|   for (const offset of [0, 5, 20, 60, 150, 300, 450, 700]) {
+    145|     it(`(a) expired hold + 30 parallel public buyers at expiry+${offse…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+0ms: nobody but waiter gets the unit
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+5ms: nobody but waiter gets the unit
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+20ms: nobody but waiter gets the unit
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+60ms: nobody but waiter gets the unit
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+150ms: nobody but waiter gets the unit
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+300ms: nobody but waiter gets the unit
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+450ms: nobody but waiter gets the unit
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (a) expired hold + 30 parallel public buyers at expiry+700ms: nobody but waiter gets the unit
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ waitlist.test.ts:145:5
+    143|   it("stack has small hold", () => { expect(HOLD).toBeGreaterThan(0); …
+    144|   for (const offset of [0, 5, 20, 60, 150, 300, 450, 700]) {
+    145|     it(`(a) expired hold + 30 parallel public buyers at expiry+${offse…
+       |     ^
+    146|       const s = await setup({ quantity: 1 });
+    147|       const a = await user(), w = await user();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > (b) public remaining polled across expiry window while waitlist non-empty: all zero
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ waitlist.test.ts:165:3
+    163|     }, 20000);
+    164|   }
+    165|   it("(b) public remaining polled across expiry window while waitlist …
+       |   ^
+    166|     const readings: { t: number; remaining: number; waitlisted: boolea…
+    167|     let bad = 0, total = 0, inWindow = 0;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > X67 expired hold + new buyer: 409 sold_out, waiter pending order (repeat 10)
+Error: Test timed out in 40000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ waitlist.test.ts:190:3
+    188|     expect(bad, "non-zero public remaining while waitlist non-empty").…
+    189|   }, 30000);
+    190|   it("X67 expired hold + new buyer: 409 sold_out, waiter pending order…
+       |   ^
+    191|     for (let i = 0; i < 10; i++) {
+    192|       const s = await setup({ quantity: 1 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  waitlist.test.ts > expiry feeds waitlist before public buyers (X67, needs EXPIRY_HOLD) > promoted order expires -> next in line promoted
+TypeError: Cannot read properties of undefined (reading 'status')
+ ❯ waitlist.test.ts:207:42
+    205|     await buy(s, a.token); await join(s, w1.token); await join(s, w2.t…
+    206|     await sleep(HOLD * 1000 * 2 + 2500);
+    207|     expect((await myOrders(w1.token))[0].status).toBe("expired");
+       |                                          ^
+    208|     const o2 = await myOrders(w2.token); expect(o2.length).toBe(1);
+    209|   }, 20000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+AssertionError: expected null not to be null
+ ❯ security/event-cancel.test.ts:108:113
+    106| describe("event cancel webhook payloads (SQL)", () => {
+    107|   it("only own-org data, no ticket codes, no foreign ids", async () =>…
+    108|     if (sql("select 1") === null) { console.warn("NOT RUN: no docker/p…
+       |                                                                                                                 ^
+    109|     const { ev, tt } = await mkEvent(org, A.token); const { tickets } …
+    110|     const other = await mkEvent(org2, C.token); const ob = await buy(o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+
+ Test Files  6 failed | 24 passed | 1 skipped (31)
+      Tests  20 failed | 578 passed | 19 skipped (617)
+   Start at  13:35:12
+   Duration  236.89s (transform 684ms, setup 0ms, collect 1.29s, tests 448.55s, environment 2ms, prepare 1.02s)
+

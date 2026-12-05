@@ -13,7 +13,7 @@ export const HELD_SQL = `COALESCE((SELECT SUM(oi.quantity) FROM order_items oi J
 
 export const EVENT_COLS = `e.id, e.seq, e.org_id, e.title, e.description, e.timezone,
   to_char(e.starts_local, 'YYYY-MM-DD"T"HH24:MI:SS') AS starts_local_s, to_char(e.ends_local, 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_local_s,
-  e.starts_at, e.ends_at, e.status, e.has_cover, e.created_at, e.updated_at`;
+  e.starts_at, e.ends_at, e.status, e.has_cover, e.team_id, e.created_at, e.updated_at`;
 
 export const TT_COLS = `t.id, t.seq, t.event_id, t.name, t.price_cents, t.quantity, t.max_per_order, t.sales_start, t.sales_end,
   t.sold_qty, t.created_at, (CASE WHEN EXISTS (SELECT 1 FROM waitlist_entries w WHERE w.ticket_type_id = t.id) THEN 0
@@ -34,6 +34,7 @@ export const toEvent = (r: any) => ({
   ends_at: r.ends_at.toISOString(),
   status: r.status,
   cover_url: r.has_cover ? `/api/events/${r.id}/cover` : null,
+  team_id: r.team_id ?? null,
   created_at: r.created_at.toISOString(),
   updated_at: r.updated_at.toISOString(),
 });

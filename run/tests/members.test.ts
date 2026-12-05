@@ -104,4 +104,14 @@ describe('members', () => {
     const { rows } = await pool.query(`SELECT count(*)::int AS n FROM memberships WHERE org_id = $1 AND role = 'owner'`, [org.id]);
     expect(rows[0].n).toBeGreaterThanOrEqual(1);
   });
+  it('B7: removing an org member also deletes that user\'s team rows in the same org only', async () => {
+    const { owner, staff, org } = await setup();
+    const t = await req('POST', `/api/orgs/${org.id}/teams`, owner.token, { name: 'T' });
+    expect(t.status).toBe(201);
+    const a = await req('POST', `/api/orgs/${org.id}/teams/${t.body.team.id}/members`, owner.token, { user_id: staff.user.id, role: 'member' });
+    expect(a.status).toBe(201);
+    expect((await pool.query(`SELECT 1 FROM team_members WHERE org_id = $1 AND user_id = $2`, [org.id, staff.user.id])).rowCount).toBe(1);
+    expect((await req('DELETE', `/api/orgs/${org.id}/members/${staff.user.id}`, owner.token)).status).toBe(204);
+    expect((await pool.query(`SELECT 1 FROM team_members WHERE org_id = $1 AND user_id = $2`, [org.id, staff.user.id])).rowCount).toBe(0);
+  });
 });

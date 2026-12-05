@@ -1,0 +1,5 @@
+# break-J16-security (tier: ran)
+Test file: breaker-tests/security/teams.test.ts, 18 tests, 18 pass against :8081. Guard proof not run here (J20 owns guard proofs).
+Attacked: lead self/other promotion to ancestor/sibling lead (403), outside-subtree adds (403), member/staff add/remove (403), root create by staff/lead (403), PATCH/DELETE by non-owner (403), cross-org team/user ids (404, same shape as unknown), add-member enumeration (403 for non-managers regardless of user), mass assignment (org_id, depth, id, role keys ignored), invalid roles/types (400), SQLi in names/path ids, parallel PATCH cycle/depth races, last-team removal, org-member removal clears teams, 401 on bad tokens.
+Findings (no privilege escalation found):
+1. LOW (spec ambiguity, not security): POST /teams with `parent_team_id: null` returns 201 (root). twist-delta X86 says null only on PATCH. Repro: curl -X POST $API/api/orgs/$ORG/teams -H "Authorization: Bearer $OWNER" -H 'content-type: application/json' -d '{"name":"p","parent_team_id":null}'
