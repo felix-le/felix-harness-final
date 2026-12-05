@@ -9,6 +9,8 @@ Approved at G1 (and G2 for twist changes). Source of truth for maker and breaker
 **Statuses and codes (exactly the spec list, :54-81).** Reachable codes only. Three safety-net codes exist outside the spec list and must be unreachable in tests: `500 internal`, `503 service_unavailable` (pool exhausted / lock timeout / DB down), and no other. Unknown route or wrong method -> `404 not_found`.
 
 **Check order (spec :67), final:** `401` -> `413` (body over limit, framework level) -> `404` -> `403` -> `400` -> `409` (-> `402` last, pay only).
+**Order create check order (N15 decided):** `401` -> idempotency lookup (replay original / `409 idempotency_conflict`) -> `404` event -> `400` -> `409 sales_closed` -> `409 sold_out`.
+**Expiry first:** order create, waitlist join and import call `expireDue(tx, ticketTypeIds)` under the ticket-type lock first; public `remaining` returns 0 while the waitlist is non-empty.
 - 401: auth runs in a global `onRequest` hook for every route marked `auth` (before body read). Public routes ignore any `Authorization` header (A11).
 - 404: path resource missing, **or** not visible to caller (non-member of org, cross-tenant, draft/cancelled on public routes).
 - 403: member lacks the role (owner-only action as staff); buyer-only order action by an owner/staff of the order's org who is not the buyer.
@@ -122,7 +124,7 @@ Refund order of checks: ticket ids belong to the order (400) -> order status pai
 | POST /api/orgs/{orgId}/events/{eventId}/check-in | S | `code` (string 1..128) | 200 `{ticket}` | 404 org/event/unknown code/code of another event; 400; 409 already_checked_in, ticket_void |
 | GET .../events/{eventId}/attendees | S | `?q=` (<=200 chars) | 200 list of tickets (all statuses) | 404; 400 |
 | POST .../events/{eventId}/attendees/import | S | multipart `file` (<=1,048,576 bytes, <=1,000 data rows, UTF-8, header `email,name,ticket_type`) | 200 `{imported, errors:[{row, reason}]}` | 404; 400 (not multipart, no file, bad UTF-8, bad header); 413 payload_too_large; 409 sold_out (nothing created), event_cancelled |
-| GET .../events/{eventId}/attendees.csv | S | - | 200 `text/csv; charset=utf-8`, header `ticket_id,email,name,ticket_type,status,checked_in_at`, cells starting `= + - @ TAB CR` prefixed with `'`, RFC 4180 quoting | 404 |
+| GET .../events/{eventId}/attendees.csv | S | - | 200 `text/csv; charset=utf-8`, header `ticket_id,email,name,ticket_type,status,checked_in_at`, every cell whose first non-whitespace char is one of `= + - @ TAB CR` prefixed with `'`, RFC 4180 quoting, `Content-Disposition: attachment` | 404 |
 | PUT .../events/{eventId}/cover | S | multipart `file` (PNG/JPEG by magic bytes, <=5,242,880 bytes) | 200 `{cover_url}` | 404; 400 unsupported_media_type, validation_error (no file); 413 payload_too_large |
 | GET /api/events/{eventId}/cover | - | - | 200 image bytes, sniffed `Content-Type` (`image/png`\|`image/jpeg`), `nosniff`, `Content-Security-Policy: default-src 'none'` | 404 (unknown, draft, cancelled, no cover) |
 
@@ -138,7 +140,7 @@ Refund order of checks: ticket ids belong to the order (400) -> order status pai
 Delivery: `POST` JSON `{"id","type","created_at","data"}`; headers `X-Gatehouse-Timestamp` (Unix s), `X-Gatehouse-Signature: sha256=<hex HMAC-SHA256(secret, ts + "." + raw_body)>`; `data` shapes: `order.paid` `{order, tickets}`; `order.refunded` `{order, refund}`; `ticket.checked_in` `{ticket}`; `waitlist.promoted` `{order}`; `event.cancelled` `{event}`; tickets in webhooks have `code` removed. 5 s timeout, no redirects followed, non-2xx/redirect/timeout = failure, 5 attempts, wait `BASE * 2^(attempt-1)` s after each failed attempt.
 
 ### Event cancel cascade (one transaction)
-Event -> `cancelled`; every non-void ticket -> `void` (checked-in too, comp too); each order with `total_cents>0` and voided tickets: one `refund` row (reason `event_cancelled`) + one ledger `refund` entry = sum of voided ticket prices + order -> `refunded` + `order.refunded` outbox row; free paid orders: tickets void, order -> `refunded`, no ledger, no webhook; pending orders -> `cancelled`; waitlist entries of the event deleted; `sold_qty` recomputed; `event.cancelled` outbox row last.
+Event -> `cancelled`; every non-void ticket -> `void` (checked-in too, comp too); each order with `total_cents>0` and voided tickets: one `refund` row (reason `event_cancelled`) + one ledger `refund` entry = sum of voided ticket prices + order -> `refunded` + `order.refunded` outbox row; free paid orders: tickets void, order -> `refunded`, no ledger, no webhook; pending orders -> `cancelled`; waitlist entries of the event deleted; `sold_qty` recomputed; `event.cancelled` outbox row last. The cascade inserts `refund_tickets` for every voided ticket of an order with `total_cents>0` under the `event_cancelled` refund row; set-based statements, constant statement count.
 
 ## 3. Ambiguities resolved
 See `work/plan.md` decision table (ids A1..A40, N1..N20) and `work/domain/contract-decisions.md` (D1..) for the chosen values, kept in sync at G1.

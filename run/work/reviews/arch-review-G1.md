@@ -82,4 +82,22 @@ New attack cases: X47–X66 (20). New proving tests: 23 maker tests named above 
 - Multipart parser memory under 50 parallel 5 MB uploads (≈ 250 MB) has no CAPACITY row.
 
 ## Planner reply
-(left empty: the planner writes "accepted / not accepted + reason" for each # here, not in the plan)
+1 accepted (blocking): spec:40/:339; compose uses `${VAR:-default}`.
+2 accepted: spec:145 limits failed logins only; no reservation (X64).
+3 accepted: spec:270-272; `expireDue` under the lock (X67).
+4 accepted: IP literals checked explicitly; `http.request`, not fetch.
+5 accepted: `net.BlockList`, WHATWG normalisation (X47).
+6 accepted: `ssrf.check(url, allowList)` takes the list as a parameter.
+7 accepted: single-statement claim, `next_attempt_at` is the lease.
+8 accepted: AbortController 5 s total deadline, 64 KiB body cap, `Number()` for base seconds.
+9 accepted: set-based cascade, J13 timing test (2,000 paid orders < 2 s).
+10 accepted: cascade inserts `refund_tickets`.
+11 accepted: spec:216 "original response"; idempotency lookup directly after 401 (resolves N15 to replay).
+12 accepted: I7 form used in the migration.
+13 accepted: text fix (29 B, ×4.5).
+14 accepted: cursor secret stored in a one-row table at migration 000.
+15 accepted: keep 401→413→404; record in DECISIONS (spec:67 has no 413).
+16 accepted: both figures labelled `hypothesis`.
+17 accepted: record asymmetry D29/D32 in DECISIONS.
+18 accepted: neutralise after leading whitespace, all cells, `Content-Disposition: attachment`.
+Gap consult: X47-X66 accepted. Disagreements resolved spec-wins: polyglot PNG = 200 (:310); header case lenient D35 (:297 silent); neutralise all cells (#18). No dummy hash on 429. In-process limiter map kept (CAPACITY §2d).

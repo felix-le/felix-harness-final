@@ -273,7 +273,7 @@ Tier per R clause: **T1** everything except the clauses listed in §6; T2 and T3
 
 | Job | R ids | Tier | Files | Order | File-independent of |
 |---|---|---|---|---|---|
-| J1-scaffold | R1-R4, R6-R9, R11-R16, R63, R143, R144 (pointer files) | T1 | `package.json`, `package-lock.json`, `tsconfig.json`, `Dockerfile`, `run/docker-compose.yml` (env defaults `ORDER_HOLD_SECONDS=600`, `WEBHOOK_RETRY_BASE_SECONDS=2`, `WEBHOOK_ALLOWED_HOSTS=`, `UV_THREADPOOL_SIZE=4`, test service with `WEBHOOK_ALLOWED_HOSTS=localhost,127.0.0.1`), **repo-root** `docker-compose.yml` (`include: [{path: run/docker-compose.yml}]`; fallback if `include` unsupported: duplicate service definitions with `build.context: run`), repo-root `README.md`, `HARNESS.md`, `DECISIONS.md` (pointer stubs, A40), `api/src/{server,app,config,db,errors,ids,cursor,validate,hooks,outbox-stub,inventory-stub,constraints}.ts`, `api/src/routes/{_loader,health}.ts`, `api/migrations/000_base.sql`, `tests/{framework,pagination,constraints}.test.ts` | 1 | none (first) |
+| J1-scaffold | R1-R4, R6-R9, R11-R16, R63, R143, R144 (pointer files) | T1 | `package.json`, `package-lock.json`, `tsconfig.json`, `Dockerfile`, `run/docker-compose.yml` (env defaults as `${VAR:-default}`: `ORDER_HOLD_SECONDS:-600`, `WEBHOOK_RETRY_BASE_SECONDS:-2`, `WEBHOOK_ALLOWED_HOSTS:-`, `UV_THREADPOOL_SIZE=4`, test service with `WEBHOOK_ALLOWED_HOSTS=localhost,127.0.0.1`), **repo-root** `docker-compose.yml` (`include: [{path: run/docker-compose.yml}]`; fallback if `include` unsupported: duplicate service definitions with `build.context: run`), repo-root `README.md`, `HARNESS.md`, `DECISIONS.md` (pointer stubs, A40), `api/src/{server,app,config,db,errors,ids,cursor,validate,hooks,outbox-stub,inventory-stub,constraints}.ts`, `api/src/routes/{_loader,health}.ts`, `api/migrations/000_base.sql`, `tests/{framework,pagination,constraints}.test.ts` | 1 | none (first) |
 | J2-auth | R18-R28 | T1 | `api/src/auth/*`, `api/src/routes/auth.ts`, `api/migrations/010_auth.sql`, `tests/auth.test.ts`, `tests/secrets.test.ts` | 2 | none |
 | J3-orgs | R29-R40 | T1 | `api/src/orgs/access.ts`, `api/src/routes/orgs.ts`, `api/migrations/020_orgs.sql`, `tests/{orgs,members,tenancy}.test.ts` | 3 | none |
 | J4-events | R41-R45, R47-R61 | T1 | `api/src/time.ts`, `api/src/inventory.ts`, `api/src/routes/{events,ticket-types,public-events}.ts`, `api/migrations/030_events.sql`, `tests/{events,time}.test.ts` | 4 | J11 |
@@ -289,6 +289,17 @@ Tier per R clause: **T1** everything except the clauses listed in §6; T2 and T3
 | J14-perf-indexes | R17 | T2 | `api/migrations/100_indexes.sql`, `tests/perf.test.ts` (seed: 100 events, 10,000 tickets, 5,000 ledger) | 10 | J15 |
 | J15-docs | R144 (README, HARNESS, DECISIONS content), BEYOND-SPEC, TRACEABILITY | T3 | `README.md` (root + `run/`), `HARNESS.md`, `DECISIONS.md`, `docs/*` | 11 | J14 |
 
+### G1 revision (arch-review-G1)
+- J1: compose env as `${VAR:-default}`; J1 test: `docker compose config` with `ORDER_HOLD_SECONDS=3` exported shows `3`.
+- J2: tests X63 `limiter bucket is the lowercased email`; X64 `parallel failures decide atomically, successes not limited`; X65 `block lifts when the window passes`; X66 `unknown emails are limited without enumeration` (tests/auth.test.ts); implement per CAPACITY §2e.
+- J5/J6/J8/J10: `expireDue` under lock; test `tests/expiry.test.ts > expired hold feeds waitlist before new buyer` (X67).
+- J9: `tests/csv-export.test.ts > neutralises after leading whitespace and in every column` (X61).
+- J10 (8): `cover.test.ts` exact limit passes with framing, +1 byte is 413 (X56); `import.test.ts` chunked oversize is 413 (X56); row and byte limits trigger independently (X57); partial import with row numbers from 1 (X58); malformed multipart is 400 (X59, import); same for cover (X59); `cover.test.ts` detection uses full magic bytes only (X60); `import.test.ts` import respects waitlist and races (X62).
+- J11 (3): `ssrf.test.ts` blocks every reserved range and IP encoding (X47); allow-list matches exact hostname ignoring case (X48); `webhooks.test.ts` only subscribed, existing webhooks get jobs (X55). SSRF module: `ssrf.ts` on `net.BlockList`, `check(url, allowList)`.
+- J12 (7): `webhook-delivery.test.ts` allow-listed host delivers (X48); delivery-time check covers IP literals (X49); redirect is a failure and never followed (X50); signature verifies over raw body and fails when tampered (X51); retries 5 times with base x 2^(n-1) (X52); 5 s total deadline and async (X53); claim is exclusive and survives restart (X54).
+- J13: set-based cascade; test `event-cancel.test.ts > cancel of 2,000 paid orders < 2 s`; test inserts `refund_tickets`.
+- Breaker: `breaker-tests/webhook-restart.test.ts` (X54), `breaker-tests/login-limit.test.ts` (X64, X65 with 61 s wait).
+
 Parallel pairs (own worktrees, disjoint files and migration ranges): **J4 ∥ J11**, **J5 ∥ J12**, **J6 ∥ J9**, **J7 ∥ J10**. Serial: J1 → J2 → J3, then the pairs in order, then J8 → J13 → J14 → J15. Dependencies: J4 needs J3; J5 needs J4 (orders skeleton and `inventory.ts`); J6, J9, J10 need J5 (tickets); J7 needs J6 (pay, ledger); J8 needs J6 and J7 (release hooks); J13 needs J7, J8, J11. Cross-job seams are two stubs created in J1 and filled later: `outbox-stub` → J11 (`emit(tx, orgId, type, data)`), `inventory-stub` → J8 (`onInventoryReleased(tx, ticketTypeIds)`); J5/J6/J7 call both from the start.
 
 Estimate: J1-J3 serial 75', four pairs 100', J8 + J13 50', J14 + J15 20' ≈ 245' ≈ 4.1 h of T1/T2/T3 timeboxes before breaker wall time; feature freeze 16:30 leaves ≈ 5.5 h from 11:00. Slack ≈ 1.4 h; J14/J15 are the cut buffer. Each job's job file lists affected existing tests by `grep` on the files it touches (J4+ touch only their own files, so the lists are short).
@@ -301,4 +312,4 @@ Known risks to review: (1) J5 and J6 share `api/src/orders/*`; they are serial, 
 3. **T1, never cut**: everything else, including R124 (CSV injection), R113 (double check-in), R117-R122 (import), R140-R142 (SSRF), R27 (login limiter).
 
 ## Missed owners
-none yet (first plan).
+refund check order, 400-vs-429 order (400 first), multipart memory 250 MB -> accepted-risk rows in docs/DECISIONS.md; JUDGE-RULES/card wording and R-by-R mapping check -> J15 TRACEABILITY pass + doc-reviewer.

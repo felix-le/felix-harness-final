@@ -56,7 +56,7 @@ Business peak vs grader peak = 400 / 0.04 = 10,000 ×
 | Bandwidth out | negligible | ≈ 4 MB/s peak | 400 RPS × 80% reads × ~12 KB mean (list of 50 × ~600 B = 30 KB; detail 1–3 KB); largest response 100 items × 700 B = 70 KB; CSV export streamed in 5,000-row pages (10,000 rows × 150 B = 1.5 MB total, never fully buffered) |
 | DB connections | < 1 | ≈ 3 average, 20 max | Little's law, §2 |
 | CPU-heavy calls (argon2id, m=19,456 KiB, t=2, p=1) | 500 DAU × 1 login = 500/day, trivial | burst of 50 registers in 1 s: 50 × 40 ms = 2.0 core-s over 4 threads (`UV_THREADPOOL_SIZE=4`) = 0.5 s wall, ρ = 50 / (4 / 0.04) = 0.5 (< 1; ρ = 1.0 on a 2-core machine) | hash time 40 ms `hypothesis`; capacity = min(threads, cores) / hash time = 100 /s on ≥ 4 cores |
-| Memory | - | ≈ 300 MB api | node 120 MB + pool 20 × 2 MB + argon2 4 × 19 MiB = 76 MB + upload buffers 4 × 5 MB = 20 MB + working set 40 MB = 296 MB |
+| Memory | - | ≈ 300 MB api | node 120 MB + pool 20 × 2 MB + argon2 4 × 19 MiB = 76 MB + upload buffers 4 × 5 MB = 20 MB (`hypothesis`; worst case 50 parallel x 5 MiB = 250 MB, accepted risk in DECISIONS) + working set 40 MB = 296 MB |
 
 ## 2c. Typical latency per hop (not percentiles; the gap to the p95 target is room for queueing)
 | Hop | Budget | Note |
@@ -89,7 +89,7 @@ Business peak vs grader peak = 400 / 0.04 = 10,000 ×
 | Idempotency | None | `Idempotency-Key` | B (spec :213, :256) | 100 parallel same-key requests must create 1 order (§2 I5) | One row per key (≈ 2,600 per run, 0.8 MB); inserted in the same transaction as the order so a failed request keeps no key | n/a (spec requires it) |
 | Durability | One volume | Backups / WAL archive / standby | A, one named volume | Spec only needs `docker compose restart` persistence (:34); business tier grows 1.5 GB/year (§2b) | RPO = everything since the last volume snapshot; RTO = manual restore | Real paying users: add nightly `pg_dump` + WAL archive |
 | Password hashing cost | Strong (slow) | Fast | A, argon2id m=19,456 KiB t=2 p=1 | 40 ms/hash gives 100 hashes/s on 4 threads; burst of 50 registers uses ρ 0.5 (§2b) | A 2-core grader saturates at ρ 1.0 during a 50-register burst | Measured < 60 hashes/s: drop to m=12,288 KiB, t=2 |
-| Login rate limiter store | In-process memory | Database table | A, in-memory map keyed by lowercased email | Atomic check-and-reserve in one JS tick, no DB round trip on the login path (§2c: login holds no connection while hashing); 10 attempts/60 s | State lost on restart; not shared between replicas | N replicas > 1 (§2d) |
+| Login rate limiter store | In-process memory | Database table | A, in-memory map keyed by lowercased email | Two steps, no reservation: (a) before hashing, if failures(email_lc, last 60 s) >= 10 -> 429; (b) after a failed verify, atomically push timestamp, newCount > 10 -> 429 else 401. 429 adds no timestamp. Correct logins never touch the counter. No DB round trip on the login path (§2c: login holds no connection while hashing); 10 attempts/60 s | State lost on restart; not shared between replicas | N replicas > 1 (§2d) |
 | Order hold expiry | Cron sweeper only | Sweeper + lazy check at read/write | B | Spec :230 demands 409 "even if still pending": every path compares `expires_at` with `clock_timestamp()`; the sweeper (500 ms) only materialises state and promotes the waitlist | Up to 0.5 s between expiry and waitlist promotion | Waitlist promotion lag measured > 2 s |
 
 ## 3. Derived config
@@ -101,7 +101,7 @@ This section is the **one source** for the body limit and every server timeout; 
 | Pool wait → 503 | 5 s | §2: worst lock wait 95 ms + queue of 180 racers × 5 ms = 0.9 s ≪ 5 s |
 | `statement_timeout` | 5 s | §2c: transactions ≈ 12 ms; event-cancel cascade of 10,000 tickets ≈ 1–2 s (hypothesis) |
 | Locking | `FOR UPDATE` on ticket-type rows, ascending id, then conditional `UPDATE` on orders | §2: h = 5 ms, race drain 1.0 s < pool wait 5 s |
-| Body limit (`bodyLimit`, above → 413) | 131,072 B (128 KiB) JSON; cover route 5,242,880 + 16,384 B; import route 1,048,576 + 16,384 B | Largest JSON is a refund of 1,000 ids × ~45 B = 45 KB × 3 headroom; the 16 KiB covers multipart framing; exact file size checked after parse (413) |
+| Body limit (`bodyLimit`, above → 413) | 131,072 B (128 KiB) JSON; cover route 5,242,880 + 16,384 B; import route 1,048,576 + 16,384 B | Largest JSON is a refund of 1,000 ids x ~29 B = 29 KB; 128 KiB = 4.5x headroom; the 16 KiB covers multipart framing; exact file size checked after parse (413) |
 | `requestTimeout` / `connectionTimeout` | 30 s | > pool wait 5 s + statement 5 s; covers a 5 MB upload on a slow client |
 | `headersTimeout` | 15 s | fallback |
 | Body stall timer (`drainStallMs`) | 5 s | fallback (slowloris bound) |
@@ -110,10 +110,10 @@ This section is the **one source** for the body limit and every server timeout; 
 | Login limiter | 10 failures / 60 s per lowercased email; map capped at 100,000 keys, swept every 60 s | spec :145; memory 100,000 × ~100 B = 10 MB |
 | Session TTL | 24 h; expired rows purged hourly | spec :144 |
 | Order-expiry sweeper | every 500 ms, batch 100 | §2e (0.5 s lag) |
-| Webhook worker | poll 500 ms (immediately again if batch full), batch 50, max 20 in flight, claim lease 30 s, per-attempt timeout 5 s, attempts 5, delay `WEBHOOK_RETRY_BASE_SECONDS × 2^(attempt−1)` | §2e: 37 deliveries/s needed vs 100/s capacity |
+| Webhook worker | poll 500 ms (immediately again if batch full), batch 50, max 20 in flight, claim lease 30 s, per-attempt timeout 5 s, attempts 5, delay `WEBHOOK_RETRY_BASE_SECONDS × 2^(attempt−1)`; claim = one `UPDATE ... WHERE (event_id,webhook_id) IN (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 50) RETURNING`, `next_attempt_at=now()+30s` is the lease, attempts incremented at claim; no pool connection during HTTP | §2e: 37 deliveries/s needed; capacity worst case 20 in flight / 5 s = 4 deliveries/s (`hypothesis`; 100/s only for fast receivers) |
 | Idempotency key retention | 24 h guaranteed, purge at 48 h | spec :215 "at least 24 hours" |
-| Cursor signing | HMAC-SHA256 with `CURSOR_SECRET` (random per start if unset) | spec :84 "cursor the server didn't issue → 400" |
-| Env (compose) | `ORDER_HOLD_SECONDS=600`, `WEBHOOK_RETRY_BASE_SECONDS=2`, `WEBHOOK_ALLOWED_HOSTS=` | spec :42-46 |
+| Cursor signing | HMAC-SHA256 with `CURSOR_SECRET`: generated once, stored in a one-row table at migration 000 (survives restart) unless env set | spec :84 "cursor the server didn't issue → 400" |
+| Env (compose) | `ORDER_HOLD_SECONDS: ${ORDER_HOLD_SECONDS:-600}`, `WEBHOOK_RETRY_BASE_SECONDS: ${WEBHOOK_RETRY_BASE_SECONDS:-2}`, `WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS:-}` | spec :40, :339 |
 
 ## 4. Proof: assumed vs measured (`ran` only)
 | Check | Assumed | Measured | Test | Verdict |
