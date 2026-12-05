@@ -88,7 +88,7 @@ describe("X53 deadline and body handling", () => {
     expect(took).toBeGreaterThan(4000); expect(took).toBeLessThan(9000);
   }, 30000);
   it("endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive", async () => {
-    const mem = () => execFileSync("docker", ["stats", "--no-stream", "--format", "{{.MemUsage}}", "j12sec-api-1"], { encoding: "utf8" }).trim();
+    const mem = () => execFileSync("docker", ["stats", "--no-stream", "--format", "{{.MemUsage}}", process.env.SEC_API_CONTAINER ?? "j12sec-api-1"], { encoding: "utf8" }).trim();
     const before = mem();
     for (const p of ["/drip", "/huge"]) {
       const w = await mkWebhook(`http://receiver:9000${p}`); inject(w.id);

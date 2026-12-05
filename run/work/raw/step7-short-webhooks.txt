@@ -1,0 +1,127 @@
+=== security/webhook-delivery.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 24121ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  668ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2519ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5671ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  9066ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  5302ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  845ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:08:19
+   Duration  24.28s (transform 19ms, setup 0ms, collect 19ms, tests 24.12s, environment 0ms, prepare 24ms)
+
+=== security/step7-webhooks-real.test.ts
+     → Command failed: docker restart s7sec-api-1
+Error response from daemon: No such container: s7sec-api-1
+
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8071ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s
+AssertionError: gaps 1.025,5.526,4.069,9.583: expected 3.526 to be less than 1.2
+ ❯ security/step7-webhooks-real.test.ts:51:82
+     49|     expect(hits.length).toBe(5); expect(new Set(hits.map((h) => JSON.p…
+     50|     const gaps = hits.slice(1).map((h, i) => (h.t - hits[i].t) / 1000);
+     51|     [1, 2, 4, 8].forEach((g, i) => expect(Math.abs(gaps[i] - g), `gaps…
+       |                                                                                  ^
+     52|     expect(path).toBeTruthy();
+     53|   }, 40000);
+ ❯ security/step7-webhooks-real.test.ts:51:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id
+Error: Command failed: docker restart s7sec-api-1
+Error response from daemon: No such container: s7sec-api-1
+
+ ❯ security/step7-webhooks-real.test.ts:79:5
+     77|     const w = await hook("fail-r" + rnd(), ["order.paid"]);
+     78|     await buyAndPay(); await sleep(1500);
+     79|     execFileSync("docker", ["restart", "s7sec-api-1"]); 
+       |     ^
+     80|     for (let i = 0; i < 30; i++) { try { if ((await fetch(API() + "/he…
+     81|     await sleep(25000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  16:08:44
+   Duration  49.22s (transform 19ms, setup 0ms, collect 21ms, tests 49.07s, environment 0ms, prepare 24ms)
+
+=== webhook-transfer.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-transfer.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ webhook-transfer.test.ts (5 tests) 21663ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6117ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3454ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4173ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3617ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4296ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:09:33
+   Duration  21.82s (transform 20ms, setup 0ms, collect 20ms, tests 21.66s, environment 0ms, prepare 23ms)
+
+=== rerun security/step7-webhooks-real.test.ts (env fix: container name)
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-webhooks-real.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75243ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22034ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9036ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8267ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27754ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8100ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:10:05
+   Duration  75.41s (transform 18ms, setup 0ms, collect 18ms, tests 75.24s, environment 0ms, prepare 22ms)
+
+ FAIL  security/step7-webhooks-real.test.ts > X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s
+AssertionError: expected 9 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 9[39m
+
+ ❯ security/step7-webhooks-real.test.ts:49:25
+     47|     expect(d.every((x) => x.status_code === 500)).toBe(true);
+     48|     const hits = (await log()).filter((h) => h.url.startsWith("/fail")…
+     49|     expect(hits.length).toBe(5); expect(new Set(hits.map((h) => JSON.p…
+       |                         ^
+     50|     const gaps = hits.slice(1).map((h, i) => (h.t - hits[i].t) / 1000);
+     51|     [1, 2, 4, 8].forEach((g, i) => expect(Math.abs(gaps[i] - g), `gaps…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  16:11:20
+   Duration  75.43s (transform 19ms, setup 0ms, collect 19ms, tests 75.27s, environment 0ms, prepare 24ms)
+

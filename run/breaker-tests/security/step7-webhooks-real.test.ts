@@ -76,7 +76,7 @@ describe("X54 one POST per attempt under parallel emits", () => {
     await fetch(RECV + "/_reset");
     const w = await hook("fail-r" + rnd(), ["order.paid"]);
     await buyAndPay(); await sleep(1500);
-    execFileSync("docker", ["restart", "s7sec-api-1"]); 
+    execFileSync("docker", ["restart", process.env.SEC_API_CONTAINER ?? "s7sec-api-1"]); 
     for (let i = 0; i < 30; i++) { try { if ((await fetch(API() + "/health")).ok) break; } catch {} await sleep(1000); }
     await sleep(25000);
     const hits = (await log()).filter((h) => h.url.startsWith("/fail-r"));
