@@ -1,0 +1,89 @@
+=== security/webhook-delivery.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 14830ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  367ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2273ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5679ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  4668ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1272ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  517ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  17:36:24
+   Duration  14.99s (transform 19ms, setup 0ms, collect 19ms, tests 14.83s, environment 0ms, prepare 23ms)
+
+exit 0
+=== security/step7-webhooks-real.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-webhooks-real.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75280ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22034ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9033ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8317ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27737ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8090ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:36:39
+   Duration  75.44s (transform 20ms, setup 0ms, collect 20ms, tests 75.28s, environment 0ms, prepare 24ms)
+
+exit 0
+=== security/j31-concurrency.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/j31-concurrency.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+stdout | security/j31-concurrency.test.ts > hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps
+healthy arrived [33m20[39m max ms [33m1076[39m
+
+stdout | security/j31-concurrency.test.ts > hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps
+hang attempts [33m5[39m gaps s [ [33m6.1[39m, [33m7.1[39m, [33m9.1[39m, [33m13.1[39m ]
+deliveries rows whk_7EB2OIhglDe6IfS9ZSiLLA|20|1
+whk_NhEedy05Iz6i13Z96f35xg|5|5
+
+ ✓ security/j31-concurrency.test.ts (1 test) 57714ms
+   ✓ hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps  57714ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:37:55
+   Duration  57.86s (transform 19ms, setup 0ms, collect 19ms, tests 57.71s, environment 0ms, prepare 25ms)
+
+exit 0
+=== webhook-transfer.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-transfer.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ webhook-transfer.test.ts (5 tests) 21657ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6103ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3425ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4207ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3624ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4292ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:38:53
+   Duration  21.81s (transform 20ms, setup 0ms, collect 20ms, tests 21.66s, environment 0ms, prepare 25ms)
+
+exit 0

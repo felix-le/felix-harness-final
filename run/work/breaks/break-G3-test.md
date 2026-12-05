@@ -61,3 +61,7 @@ Clean machine: fresh `git clone` of origin (no .env, no JWT_SECRET), main stack 
 - C2: api diff since c1256ce and af8f03a is only api/src/webhooks/worker.ts. Capacity at HEAD: 150 RPS p95 8.4 ms, spike 400 RPS p95 21.9 ms, 0 5xx, race 50/150, 7 invariants 0 rows (DB volume not fresh). Webhook security: webhooks 68/0/1, webhook-lead 8/0/0; webhook-delivery, step7-webhooks-real, j31-concurrency NOT RUN (no receiver stack).
 - C5: deps all in approved list; lock-timeout 503 tests pass (seats, promo, transfers, teams-race).
 - Main :8080 stack rebuilt from main checkout, /health 200. `git diff --exit-code api/` not changed by me.
+
+## G3 webhook receiver files at HEAD (ran, 32c2c40)
+Stack: compose project g35 :8097, WEBHOOK_ALLOWED_HOSTS=receiver,host.docker.internal,localhost,127.0.0.1, retry base 1 s, receiver g35-recv (alias receiver, admin :9197), receiver reset before each file. Raw: work/raw/g3-5-webhooks.txt.
+Each file alone once: security/webhook-delivery 6/0/0; security/step7-webhooks-real 5/0/0; security/j31-concurrency 1/0/0; webhook-transfer 5/0/0. The earlier NOT RUN row (g3-4) is closed. api/ untouched.
