@@ -1,0 +1,116 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J25b/run/breaker-tests
+
+ ❯ webhook-transfer.test.ts (5 tests | 5 failed) 11441ms
+   × J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields 3112ms
+     → expected +0 to be 1 // Object.is equality
+   × J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed) 295ms
+     → expected '0' to be '3' // Object.is equality
+   × J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event 138ms
+     → expected '0' to be '6' // Object.is equality
+   × J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it 3589ms
+     → expected +0 to be 1 // Object.is equality
+   × J25b ticket.transferred webhook > team / lead scoping like other types 4303ms
+     → expected [] to deeply equal [ 'evt_82D581eGmpmNh8Nqu6J7JA', …(2) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  webhook-transfer.test.ts > J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ webhook-transfer.test.ts:58:23
+     56|     await sleep(3000);
+     57|     let hs = transferredHits(tag);
+     58|     expect(hs.length).toBe(1);
+       |                       ^
+     59|     const p = hs[0].json, raw = hs[0].raw;
+     60|     expect(raw).not.toContain(t.code);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  webhook-transfer.test.ts > J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)
+AssertionError: expected '0' to be '3' // Object.is equality
+
+Expected: [32m"3"[39m
+Received: [31m"0"[39m
+
+ ❯ webhook-transfer.test.ts:108:22
+    106|     let holder = buyer; const chain: any[] = [];
+    107|     for (let i = 0; i < 3; i++) { const nx = await user("c"); expect((…
+    108|     expect(before()).toBe("3");
+       |                      ^
+    109|     expect((await tr(t3.id, holder.token, uniqueEmail("z"))).status).t…
+    110|     // closed (event started) : force starts_at past
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  webhook-transfer.test.ts > J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event
+AssertionError: expected '0' to be '6' // Object.is equality
+
+Expected: [32m"6"[39m
+Received: [31m"0"[39m
+
+ ❯ webhook-transfer.test.ts:129:111
+    127|       expect(res.map((r) => r.status).sort()).toEqual([200, 404, 404, …
+    128|     }
+    129|     expect(sql(`select count(*) from webhook_events where org_id='${w.…
+       |                                                                                                               ^
+    130|     await sleep(4000);
+    131|     const hs = transferredHits(tag);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  webhook-transfer.test.ts > J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ webhook-transfer.test.ts:147:49
+    145|     expect((await tr(b.tickets[0].id, buyer.token, friend.email)).stat…
+    146|     await sleep(3500);
+    147|     expect(transferredHits(tag + "-on").length).toBe(1);
+       |                                                 ^
+    148|     expect(transferredHits(tag + "-off").length).toBe(0);
+    149|     expect(hitsFor(tag + "-other").length).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  webhook-transfer.test.ts > J25b ticket.transferred webhook > team / lead scoping like other types
+AssertionError: expected [] to deeply equal [ 'evt_82D581eGmpmNh8Nqu6J7JA', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "evt_82D581eGmpmNh8Nqu6J7JA",[39m
+[32m-   "evt_Y7ana-wizkSSsN78ZxsLRw",[39m
+[32m-   "evt_wHwVLybZ6NtaDht38ImUGA",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ webhook-transfer.test.ts:167:33
+    165|     await sleep(4000);
+    166|     const evIds = (t: string) => transferredHits(t).map((h) => h.json.…
+    167|     expect(evIds(tag + "-own")).toEqual([ea.e.id, eb.e.id, en.e.id].so…
+       |                                 ^
+    168|     expect(evIds(tag + "-la")).toEqual([ea.e.id]);
+    169|     expect(evIds(tag + "-lb")).toEqual([eb.e.id]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  15:34:11
+   Duration  11.61s (transform 20ms, setup 0ms, collect 20ms, tests 11.44s, environment 0ms, prepare 25ms)
+

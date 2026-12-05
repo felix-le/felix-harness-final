@@ -1,0 +1,15 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J25b/run/breaker-tests
+
+ ✓ webhook-transfer.test.ts (5 tests) 21497ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6098ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3386ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4154ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3603ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4251ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  15:33:38
+   Duration  21.68s (transform 22ms, setup 0ms, collect 22ms, tests 21.50s, environment 0ms, prepare 30ms)
+

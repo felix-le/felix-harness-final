@@ -5,7 +5,7 @@ import { newId } from '../ids.js';
 const WH_ID_RE = /^whk_[A-Za-z0-9_-]{22}$/;
 export const isWebhookId = (s: string) => WH_ID_RE.test(s);
 
-export const EVENT_TYPES = ['order.paid', 'order.refunded', 'ticket.checked_in', 'waitlist.promoted', 'event.cancelled'] as const;
+export const EVENT_TYPES = ['order.paid', 'order.refunded', 'ticket.checked_in', 'waitlist.promoted', 'event.cancelled', 'ticket.transferred'] as const;
 
 export const toWebhook = (r: any) => ({ id: r.id, url: r.url, events: r.events as string[], created_at: r.created_at.toISOString() });
 export const toDelivery = (r: any) => ({

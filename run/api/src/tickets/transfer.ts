@@ -4,7 +4,8 @@ import { Type } from '@sinclair/typebox';
 import type { Tx } from '../db.js';
 import { conflict, notFound, validation } from '../errors.js';
 import { check } from '../validate.js';
-import { newCode, serializeTicket, TICKET_COLS, TICKET_FROM } from '../orders/tickets.js';
+import { emit } from '../outbox-stub.js';
+import { newCode, serializeTicket, toTicket, TICKET_COLS, TICKET_FROM } from '../orders/tickets.js';
 
 export const TKT_ID_RE = /^tkt_[A-Za-z0-9_-]{22}$/;
 const EMAIL_RE = /^[^\s@,;"<>()[\]\\]+@[^\s@,;"<>()[\]\\]+\.[^\s@,;"<>()[\]\\]+$/;
@@ -57,5 +58,9 @@ export async function transferTicket(tx: Tx, caller: Caller, ticketId: string, r
     throw conflict('Transfer limit reached', 'transfer_limit_reached');
   }
   // The caller was the holder a moment ago and is not any more: the response never carries the new code.
-  return { ticket: serializeTicket(await readTicket(tx, ticketId), { emailLc: me }) };
+  const row = await readTicket(tx, ticketId);
+  const org = await tx.query(`SELECT org_id FROM events WHERE id = $1`, [row.event_id]);
+  // Same transaction as the UPDATE (outbox); strip() in the outbox removes `code`.
+  await emit(tx, org.rows[0].org_id, 'ticket.transferred', { ticket: toTicket(row), from_email: me, to_email: toLc }, row.event_id);
+  return { ticket: serializeTicket(row, { emailLc: me }) };
 }
