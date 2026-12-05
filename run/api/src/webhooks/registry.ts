@@ -18,31 +18,32 @@ export const toDelivery = (r: any) => ({
   created_at: r.created_at.toISOString(),
 });
 
-export async function createWebhook(tx: Tx, orgId: string, url: string, events: string[]) {
+export async function createWebhook(tx: Tx, orgId: string, url: string, events: string[], createdBy: string, scope: 'org' | 'lead') {
   const secret = `whsec_${randomBytes(32).toString('hex')}`;
   const { rows } = await tx.query(
-    `INSERT INTO webhooks (id, org_id, url, events, secret) VALUES ($1, $2, $3, $4, $5) RETURNING id, url, events, created_at`,
-    [newId('whk'), orgId, url, events, secret],
+    `INSERT INTO webhooks (id, org_id, url, events, secret, created_by, scope) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, url, events, created_at`,
+    [newId('whk'), orgId, url, events, secret, createdBy, scope],
   );
   return { row: rows[0], secret };
 }
 
-export async function listWebhooks(orgId: string, afterSeq: number | null, limitPlus1: number) {
+/** `owner`: the caller's id when a lead (sees own only, D54), null for an owner (sees all). */
+export async function listWebhooks(orgId: string, owner: string | null, afterSeq: number | null, limitPlus1: number) {
   const { rows } = await pool.query(
     `SELECT id, url, events, created_at, seq FROM webhooks
-      WHERE org_id = $1 AND ($2::bigint IS NULL OR seq > $2) ORDER BY seq LIMIT $3`,
-    [orgId, afterSeq, limitPlus1],
+      WHERE org_id = $1 AND ($4::text IS NULL OR created_by = $4) AND ($2::bigint IS NULL OR seq > $2) ORDER BY seq LIMIT $3`,
+    [orgId, afterSeq, limitPlus1, owner],
   );
   return rows;
 }
 
-export async function deleteWebhook(orgId: string, id: string): Promise<boolean> {
-  const r = await pool.query(`DELETE FROM webhooks WHERE id = $1 AND org_id = $2`, [id, orgId]);
+export async function deleteWebhook(orgId: string, owner: string | null, id: string): Promise<boolean> {
+  const r = await pool.query(`DELETE FROM webhooks WHERE id = $1 AND org_id = $2 AND ($3::text IS NULL OR created_by = $3)`, [id, orgId, owner]);
   return (r.rowCount ?? 0) > 0;
 }
 
-export async function webhookInOrg(orgId: string, id: string): Promise<boolean> {
-  const r = await pool.query(`SELECT 1 FROM webhooks WHERE id = $1 AND org_id = $2`, [id, orgId]);
+export async function webhookInOrg(orgId: string, owner: string | null, id: string): Promise<boolean> {
+  const r = await pool.query(`SELECT 1 FROM webhooks WHERE id = $1 AND org_id = $2 AND ($3::text IS NULL OR created_by = $3)`, [id, orgId, owner]);
   return (r.rowCount ?? 0) > 0;
 }
 

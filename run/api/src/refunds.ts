@@ -88,7 +88,7 @@ export async function refundTickets(tx: Tx, userId: string, orgId: string, order
   const refund = toRefund(ins.rows[0], ids);
   const order = await orderWithItems(tx, await visibleOrder(tx, orderId, userId));
   await onInventoryReleased(tx, ttIds);
-  await emit(tx, orgId, 'order.refunded', { order, refund });
+  await emit(tx, orgId, 'order.refunded', { order, refund }, ord.event_id);
   const body = { refund, order };
   await store(tx, userId, SCOPE, key, hash, 201, body);
   return { status: 201, body };

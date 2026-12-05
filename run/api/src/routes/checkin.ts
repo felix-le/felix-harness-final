@@ -37,7 +37,7 @@ export default async function checkin(app: FastifyInstance) {
       }
       const { rows } = await tx.query(`SELECT ${COLS} FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id WHERE t.id = $1`, [upd.rows[0].id]);
       const ticket = toTicket(rows[0]);
-      await emit(tx, orgId, 'ticket.checked_in', { ticket });
+      await emit(tx, orgId, 'ticket.checked_in', { ticket }, eventId);
       return { ticket };
     });
   });

@@ -2,6 +2,6 @@
 import type { Tx } from './db.js';
 import { insertEvent } from './webhooks/outbox.js';
 
-export async function emit(tx: Tx, orgId: string, type: string, data: unknown): Promise<void> {
-  await insertEvent(tx, orgId, type, data);
+export async function emit(tx: Tx, orgId: string, type: string, data: unknown, eventId?: string | null): Promise<void> {
+  await insertEvent(tx, orgId, type, data, eventId ?? null);
 }

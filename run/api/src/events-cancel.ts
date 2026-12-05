@@ -4,6 +4,7 @@
 import type { Tx } from './db.js';
 import { newId } from './ids.js';
 import { conflict, notFound } from './errors.js';
+import { leadScopeHookFilterSql } from './webhooks/outbox.js';
 import { EVENT_COLS, EVT_ID_RE, toEvent } from './inventory.js';
 
 /** Random id of the form `<prefix>_<22 base64url chars>` generated in SQL (16 bytes from an md5 of a v4 uuid). */
@@ -67,8 +68,8 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
   );
   await tx.query(
     `INSERT INTO webhook_jobs (event_id, webhook_id)
-       SELECT x.whe_id, w.id FROM cx_o x JOIN webhooks w ON w.org_id = $1 AND 'order.refunded' = ANY (w.events)`,
-    [orgId],
+       SELECT x.whe_id, w.id FROM cx_o x JOIN webhooks w ON w.org_id = $1 AND 'order.refunded' = ANY (w.events) AND ${leadScopeHookFilterSql('w', '$2')}`,
+    [orgId, eventId],
   );
 
   await tx.query(`DELETE FROM waitlist_entries WHERE ticket_type_id IN (SELECT id FROM ticket_types WHERE event_id = $1)`, [eventId]);
@@ -89,8 +90,8 @@ export async function cancelEvent(tx: Tx, orgId: string, eventId: string) {
     [evId, orgId, payload],
   );
   await tx.query(
-    `INSERT INTO webhook_jobs (event_id, webhook_id) SELECT $1, w.id FROM webhooks w WHERE w.org_id = $2 AND 'event.cancelled' = ANY (w.events)`,
-    [evId, orgId],
+    `INSERT INTO webhook_jobs (event_id, webhook_id) SELECT $1, w.id FROM webhooks w WHERE w.org_id = $2 AND 'event.cancelled' = ANY (w.events) AND ${leadScopeHookFilterSql('w', '$3')}`,
+    [evId, orgId, eventId],
   );
   return row;
 }

@@ -82,8 +82,8 @@ async function promoteOne(tx: Tx, t: any, userId: string): Promise<void> {
   const tickets = free ? await issueTickets(tx, orderId, t.event_id, u, [line]) : [];
   const { rows } = await tx.query(`SELECT ${ORDER_COLS} FROM orders o WHERE o.id = $1`, [orderId]);
   const order = toOrder(rows[0], [line]);
-  await emit(tx, t.org_id, 'waitlist.promoted', { order });
-  if (free) await emit(tx, t.org_id, 'order.paid', { order, tickets: tickets.map(({ code: _c, ...x }: any) => x) });
+  await emit(tx, t.org_id, 'waitlist.promoted', { order }, t.event_id);
+  if (free) await emit(tx, t.org_id, 'order.paid', { order, tickets: tickets.map(({ code: _c, ...x }: any) => x) }, t.event_id);
 }
 
 /** Resolve (event, ticket type) ids; lock event FOR SHARE then the ticket type. 404 when unknown / not visible. */
