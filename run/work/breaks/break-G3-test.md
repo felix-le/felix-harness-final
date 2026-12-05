@@ -54,3 +54,10 @@ Clean machine: fresh `git clone` of origin (no .env, no JWT_SECRET), main stack 
 - Maker suite not run a third time to isolate B4.
 
 `git diff --exit-code api/` = 0. Stacks restored: main repo :8080 rebuilt and up (/health 200); g3b, g3bh, g3br stacks down -v, receiver container removed.
+
+## G3 conditions C1/C2/C5 (HEAD 7b8090b, raw work/raw/g3-4-*.txt)
+- Note: origin/main is 2e06098; 7b8090b is local only (ahead 1). Clone made from the local repo.
+- C1: clean clone, no .env, :8080 up, README curls 200/201/200/200/401; maker 537/0/0. Layout `--clean-clone` exit 1: 12 unexpected files (known 11 + Build-spec.md) and cannot clone because the git root is the parent of run/.
+- C2: api diff since c1256ce and af8f03a is only api/src/webhooks/worker.ts. Capacity at HEAD: 150 RPS p95 8.4 ms, spike 400 RPS p95 21.9 ms, 0 5xx, race 50/150, 7 invariants 0 rows (DB volume not fresh). Webhook security: webhooks 68/0/1, webhook-lead 8/0/0; webhook-delivery, step7-webhooks-real, j31-concurrency NOT RUN (no receiver stack).
+- C5: deps all in approved list; lock-timeout 503 tests pass (seats, promo, transfers, teams-race).
+- Main :8080 stack rebuilt from main checkout, /health 200. `git diff --exit-code api/` not changed by me.

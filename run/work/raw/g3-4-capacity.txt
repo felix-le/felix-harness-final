@@ -1,0 +1,67 @@
+G3 capacity run Sat Dec 05 2026 17:32:30 GMT-0500 (Eastern Standard Time) API_URL=http://localhost:8080
+DB size fresh (before seed): 60668951
+seed done in 8s: orders=5000
+dataset: events=3639 tickets=22560 ledger_entries=9544
+  warm POST order -> 201
+  warm GET event detail -> 200
+  warm GET order detail -> 200
+  warm GET org orders -> 200
+  warm GET attendees -> 200
+  warm POST order -> 201
+  warm GET events list -> 200
+  warm GET event detail -> 200
+  warm GET order detail -> 200
+  warm GET org orders -> 200
+  warm POST order -> 201
+  warm GET ledger -> 200
+BEFORE load run: rows=106400 db_bytes=83049495
+--- SUSTAINED 150 RPS x 60 s (1 process): total 9000
+  POST order         n=1800 ok=1800 p50=6.3 p95=8.0 max=40.5 4xx=0 5xx=0 net=0
+  GET event detail   n=1200 ok=1200 p50=1.7 p95=2.5 max=8.9 4xx=0 5xx=0 net=0
+  GET order detail   n=1200 ok=1200 p50=2.1 p95=3.2 max=26.8 4xx=0 5xx=0 net=0
+  GET org orders     n=1200 ok=1200 p50=3.0 p95=4.0 max=25.5 4xx=0 5xx=0 net=0
+  GET attendees      n=1200 ok=1200 p50=2.0 p95=2.8 max=11.3 4xx=0 5xx=0 net=0
+  GET events list    n=1200 ok=1200 p50=1.7 p95=2.5 max=10.0 4xx=0 5xx=0 net=0
+  GET ledger         n=1200 ok=1200 p50=7.9 p95=9.4 max=18.3 4xx=0 5xx=0 net=0
+  ALL n=9000 ok=9000 p50=2.6 p95=8.4 max=40.5 4xx=0 5xx=0 net=0 sendLag p95=0.92ms max=18.3ms
+  achieved RPS 150.0
+CPU run-api-1 21.67%
+CPU j31-db-1 0.00%
+CPU run-db-1 77.97%
+CPU run-api-1 26.99%
+CPU j31-db-1 0.00%
+CPU run-db-1 80.11%
+CPU run-api-1 0.42%
+CPU j31-db-1 0.00%
+CPU run-db-1 2.42%
+CPU run-api-1 0.47%
+CPU j31-db-1 0.00%
+CPU run-db-1 3.16%
+--- SPIKE 400 RPS x 10 s (8 processes x 50 RPS): total 4000
+  POST order         n=800 ok=800 p50=17.9 p95=25.9 max=69.7 4xx=0 5xx=0 net=0
+  GET event detail   n=534 ok=534 p50=2.0 p95=3.0 max=13.9 4xx=0 5xx=0 net=0
+  GET order detail   n=533 ok=533 p50=2.7 p95=4.0 max=5.9 4xx=0 5xx=0 net=0
+  GET org orders     n=532 ok=532 p50=3.3 p95=4.5 max=18.6 4xx=0 5xx=0 net=0
+  GET attendees      n=533 ok=533 p50=2.7 p95=4.0 max=5.2 4xx=0 5xx=0 net=0
+  GET events list    n=534 ok=534 p50=2.2 p95=3.3 max=5.0 4xx=0 5xx=0 net=0
+  GET ledger         n=534 ok=534 p50=7.4 p95=8.7 max=22.2 4xx=0 5xx=0 net=0
+  ALL n=4000 ok=4000 p50=3.2 p95=21.9 max=69.7 4xx=0 5xx=0 net=0 sendLag p95=1.26ms max=4.5ms
+  achieved RPS (all children) 400.0
+AFTER load run: rows=114200 (+7800) db_bytes=87473175 (+4423680)
+largest response body seen (bytes): 24996
+RACE 200 parallel orders on 50 units: statuses {"201":50,"409":150} drain 311 ms, h = 1.56 ms/write, 5xx=0
+  held/sold check: 0|50 pending qty: 50
+IDEMPOTENCY 100 parallel same key: statuses {"201":100} distinct order ids 1; orders in DB with that event+user: 1
+PAY 20 parallel: statuses {"200":1,"409":19} ledger payment rows: 1 tickets: 1
+CHECK-IN 100 parallel one code: statuses {"200":1,"409":99}
+ARGON2 100 parallel registers: 328.1 /s total 305 ms p95 289 ms ok=100; 100 parallel logins: 317.9 /s total 315 ms p95 298 ms ok=100
+HEALTH: 200
+INVARIANT I1 oversold: 0 rows (holds)
+INVARIANT I2 sold_qty: 0 rows (holds)
+INVARIANT I3 paid once: 0 rows (holds)
+INVARIANT I3b tickets=items: 0 rows (holds)
+INVARIANT I4 ledger = paid orders: 0 rows (holds)
+INVARIANT I11 paid_at<=expires_at: 0 rows (holds)
+INVARIANT I7 checked_in ts: 0 rows (holds)
+5xx in 100 parallel same-key / pay / check-in: 0
+total wall 88 s

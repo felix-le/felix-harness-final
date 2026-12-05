@@ -1,0 +1,12 @@
+ ✓ tests/seats.test.ts (42 tests | 41 skipped) 4332ms
+   ✓ 503, never 5xx otherwise (M8) > a seat row locked elsewhere past lock_timeout answers 503 service_unavailable and holds nothing 4090ms
+ ✓ tests/promo.test.ts (18 tests | 17 skipped) 4200ms
+   ✓ I33 / I34 guards and locks > M8 lock timeout: a held promo row lock answers 503 service_unavailable, not 500 4094ms
+ ✓ tests/framework.test.ts (51 tests | 42 skipped) 557ms
+ ✓ tests/transfers.test.ts (17 tests | 16 skipped) 4214ms
+   ✓ X99 races and I37 guard proofs > M8: a ticket row locked elsewhere past lock_timeout answers 503, not 500 4109ms
+ ✓ tests/teams-race.test.ts (7 tests | 6 skipped) 4306ms
+   ✓ M8 lock wait gives 503 and no half-written rows > org row held by another transaction: every lockOrgFor site answers 503 after the lock timeout 4194ms
+ ↓ tests/waitlist-seats.test.ts (5 tests | 5 skipped)
+ Test Files  5 passed | 1 skipped (6)
+      Tests  13 passed | 127 skipped (140)
