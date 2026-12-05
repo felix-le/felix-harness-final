@@ -1,0 +1,118 @@
+##### security/webhook-delivery.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 15536ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  363ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2557ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5358ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  4779ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1582ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  856ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  17:12:12
+   Duration  15.71s (transform 20ms, setup 0ms, collect 19ms, tests 15.54s, environment 0ms, prepare 26ms)
+
+##### webhook-transfer.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-transfer.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ webhook-transfer.test.ts (5 tests) 21701ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6141ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3436ms
+   ✓ J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event  4189ms
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3620ms
+   ✓ J25b ticket.transferred webhook > team / lead scoping like other types  4309ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:12:28
+   Duration  21.86s (transform 20ms, setup 0ms, collect 20ms, tests 21.70s, environment 0ms, prepare 24ms)
+
+##### security/step7-webhooks-real.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-webhooks-real.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75248ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22030ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9031ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8285ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27755ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8090ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:12:50
+   Duration  75.40s (transform 18ms, setup 0ms, collect 18ms, tests 75.25s, environment 0ms, prepare 25ms)
+
+##### webhook-delivery.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/webhook-delivery.test.ts (6 tests) 14698ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  667ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2560ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5389ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  4171ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  1303ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  560ms
+ Container g3br-api-1 Restarting 
+ Container g3br-api-1 Started 
+ ✓ webhook-delivery.test.ts (10 tests) 75917ms
+   ✓ J12 webhook delivery (live receiver) > X48 allow-listed host delivers: headers, JSON body, delivered row, attempt listed  2114ms
+   ✓ J12 webhook delivery (live receiver) > X51 signature = HMAC(secret, ts.rawbody) over exact bytes; wrong secret / altered body fail  493ms
+   ✓ J12 webhook delivery (live receiver) > X52 500s: exactly 5 attempts, gaps >= base*2^(n-1), none after the 5th, 5 rows listed oldest first  33698ms
+   ✓ J12 webhook delivery (live receiver) > X50 redirect is a failure and is never followed  1783ms
+   ✓ J12 webhook delivery (live receiver) > X53 slow receiver: attempt ends by the 5 s deadline, status_code null  5324ms
+   ✓ J12 webhook delivery (live receiver) > X49/X54 connect-time guard: rows pointing at loopback / link-local / localhost that are NOT allow-listed are never connected  1749ms
+   ✓ J12 webhook delivery (live receiver) > X55 exactly-once under concurrency: 40 events, one webhook, each POSTed once  5961ms
+   ✓ J12 webhook delivery (live receiver) > X55 restart mid-delivery: no duplicate while the lease holds; at most one retry afterwards; <=5 attempts  20166ms
+   ✓ J12 webhook delivery (live receiver) > deleting the webhook drops pending deliveries (no further POSTs)  4597ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  17:14:06
+   Duration  76.07s (transform 35ms, setup 0ms, collect 48ms, tests 90.61s, environment 0ms, prepare 47ms)
+
+##### security/j31-concurrency.test.ts
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/j31-concurrency.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+stdout | security/j31-concurrency.test.ts > hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps
+healthy arrived [33m20[39m max ms [33m1066[39m
+
+stdout | security/j31-concurrency.test.ts > hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps
+hang attempts [33m5[39m gaps s [ [33m6.1[39m, [33m7.1[39m, [33m9.1[39m, [33m13.1[39m ]
+deliveries rows whk_SNYJ1Y6WgVTCLLvmrM3_YA|20|1
+whk_hiiaD1OeD5Tlwn7cwxxhdg|5|5
+
+ ✓ security/j31-concurrency.test.ts (1 test) 57758ms
+   ✓ hang receiver does not delay healthy deliveries; hang gets exactly 5 attempts with BASE*2^(n-1) gaps  57757ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:15:22
+   Duration  57.90s (transform 17ms, setup 0ms, collect 16ms, tests 57.76s, environment 0ms, prepare 23ms)
+

@@ -1,0 +1,14 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-short
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/step7-short.test.ts (26 tests) 839ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  17:16:28
+   Duration  996ms (transform 26ms, setup 0ms, collect 28ms, tests 839ms, environment 0ms, prepare 24ms)
+
