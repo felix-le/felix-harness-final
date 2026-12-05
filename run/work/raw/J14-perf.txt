@@ -1,0 +1,30 @@
+J14 perf raw (2026-12-05 12:35 EST) API_URL=http://localhost:8083, machine=macOS docker, Node v24.21.0
+Dataset (independent seed via API): 120 events (100 orgA + 20 orgB), 10400 tickets, 5200 ledger_entries, DB 35740695 B
+--- perf.mjs (60 sequential req/route; walks; bursts) ---
+GET /api/events: status=200 n=60 p95=3.0ms 5xx=0 maxbody=19496B
+GET /api/events?limit=100: status=200 n=60 p95=1.9ms 5xx=0 maxbody=38897B
+GET /api/orgs/A/events?limit=100: status=200 n=60 p95=1.9ms 5xx=0 maxbody=38820B
+GET /api/orgs/A/orders?limit=100: status=200 n=60 p95=2.8ms 5xx=0 maxbody=38243B
+GET /api/orgs/A/ledger?limit=100: status=404 n=0 p95=NAms 5xx=0 maxbody=52B
+GET /api/orgs/A/ledger (default): status=404 n=0 p95=NAms 5xx=0 maxbody=52B
+GET /api/me/orders?limit=100: status=200 n=60 p95=2.2ms 5xx=0 maxbody=38242B
+GET /api/me/tickets?limit=100: status=200 n=60 p95=1.8ms 5xx=0 maxbody=39443B
+GET attendees?limit=100: status=200 n=60 p95=1.9ms 5xx=0 maxbody=39330B
+GET attendees?q=buyer0: status=200 n=60 p95=2.1ms 5xx=0 maxbody=39330B
+GET attendees.csv: status=200 n=60 p95=1.8ms 5xx=0 maxbody=7455B
+GET /api/orgs: status=200 n=60 p95=1.4ms 5xx=0 maxbody=153B
+GET members: status=200 n=60 p95=1.5ms 5xx=0 maxbody=185B
+GET event detail: status=200 n=60 p95=1.2ms 5xx=0 maxbody=646B
+walk orgA orders {"n":5000,"uniq":5000,"pages":50,"p95":"2.9"}
+walk orgA ledger {"err":404}
+walk orgA events {"n":100,"uniq":100,"pages":1,"p95":"2.1"}
+walk /api/events {"n":120,"uniq":120,"pages":2,"p95":"0.8"}
+walk me/tickets b0 {"n":1040,"uniq":1040,"pages":11,"p95":"1.9"}
+/api/events?limit=100: c=50 30s reqs=36635 rps=1221 p95=53.1ms 5xx=0 net_err=0 non200=0
+/api/orgs/org_k6fxg892nL3Ccq5PtbNnSQ/orders?limit=100: c=50 15s reqs=19522 rps=1301 p95=42.9ms 5xx=0 net_err=0 non200=0
+/api/orgs/org_k6fxg892nL3Ccq5PtbNnSQ/ledger?limit=100: c=50 15s reqs=0 rps=0 p95=NAms 5xx=0 net_err=0 non200=343278
+--- sec.mjs ---
+FAILS: 0 of 293
+--- container CPU after load ---
+j14-api-1 0.11% 38.02MiB / 7.747GiB
+j14-db-1 1.70% 72.01MiB / 7.747GiB

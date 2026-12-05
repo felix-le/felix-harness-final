@@ -1,0 +1,460 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J14/run/breaker-tests
+
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 581ms
+ ✓ security/orders.test.ts (14 tests) 947ms
+ ✓ security/orgs.test.ts (21 tests) 986ms
+ ❯ security/webhook-delivery.test.ts (6 tests | 6 skipped) 50ms
+   ↓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail
+   ↓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested
+   ↓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive
+   ↓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive
+   ↓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null
+   ↓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request
+ ✓ security/events.test.ts (27 tests) 1541ms
+ ❯ security/pay.test.ts (16 tests | 1 failed) 699ms
+   ✓ IDOR on orders > attendee B2 cannot read/pay/cancel B's order: 404, no code leak 32ms
+   ✓ IDOR on orders > org staff/owner of another org gets 404 15ms
+   ✓ IDOR on orders > owner of event org: read 200, pay/cancel 403 and order untouched 41ms
+   ✓ IDOR on orders > no token / junk ids 11ms
+   ✓ pay tampering > amount / status / total fields ignored 22ms
+   ✓ pay tampering > card abuse 67ms
+   ✓ pay tampering > decline keeps pending, card number not echoed 22ms
+   ✓ pay tampering > proto keys in pay body 20ms
+   ✓ races and replay > 20 parallel pay: exactly one 200 49ms
+   ✓ races and replay > pay after cancel and cancel after pay: 409, state unchanged 56ms
+   ✓ races and replay > pay vs cancel race: consistent, one wins 21ms
+   ✓ races and replay > invalid card on non-pending order: 400 before 409 21ms
+   × ledger and lists > ledger: staff/attendee/other-org denied, mass assignment impossible 13ms
+     → expected 404 to be 401 // Object.is equality
+   ✓ ledger and lists > org orders list: other org / attendee blocked; cross-org cursor rejected 51ms
+   ✓ ledger and lists > me/orders only own; limit/cursor injection 149ms
+   ✓ ledger and lists > non-owner ticket code not leaked via lists 43ms
+ ✓ security/scaffold.test.ts (12 tests) 525ms
+ ✓ security/checkin.test.ts (15 tests) 1767ms
+ ❯ pay.test.ts (18 tests | 8 failed) 2053ms
+   ✓ pay check order > 401, 404 missing/malformed, 404 before 400 193ms
+   ✓ pay check order > cross-tenant stranger 404 on pay/cancel/get 110ms
+   × pay check order > non-buyer owner/staff 403 (before 400 and 409), orders untouched 172ms
+     → spawnSync /bin/sh ENOENT
+   × pay check order > 400 invalid_card for bad cards, order stays pending, no ledger 116ms
+     → spawnSync /bin/sh ENOENT
+   ✓ pay check order > 400 beats 409: bad card on a cancelled order is 400; good card on cancelled is 409; declined on cancelled is 409 not 402 106ms
+   × pay check order > 402 declined: stays pending, no tickets, no ledger, retry with good card works 87ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > 200 shape, tickets, ledger, card not stored 75ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > parallel double-pay: exactly one 200, one ledger row, tickets once 103ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > pay vs cancel race: consistent end state 70ms
+     → spawnSync /bin/sh ENOENT
+   × pay success > many orders on a scarce type paid in parallel never oversell 158ms
+     → spawnSync /bin/sh ENOENT
+   ✓ cancel > cancel pending: 200, releases inventory immediately, then 409 twice 133ms
+   ✓ cancel > parallel double cancel: one 200, rest 409 102ms
+   ✓ order reads > GET order shape; /me/orders scoped, paginated, oldest first; bad limit/cursor 400 241ms
+   ✓ order reads > effective status in lists matches get 81ms
+   ✓ order reads > /me/tickets: by holder email, case-insensitive, scoped; paid only 122ms
+   ✓ order reads > org orders: staff/owner see, buyer non-member 404, scoped to org 181ms
+   × invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run 1ms
+     → spawnSync /bin/sh ENOENT
+   ✓ invariants (SQL) > I5 ledger append-only 1ms
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 2244ms
+   ✓ SSRF guard at registration > blocked addresses and encodings are all 400 validation_error  418ms
+ ✓ events.test.ts (38 tests) 2432ms
+ ❯ checkin.test.ts (13 tests | 3 failed) 2437ms
+   ✓ check-in contract > 200 {ticket} checked_in with timestamp; staff and owner; second -> 409 289ms
+   ✓ check-in contract > paid ticket checks in; code case-sensitive; code with whitespace is unknown 181ms
+   ✓ check-in contract > auth: 401 no token, 404 non-member and attendee, unknown org/event/code 404 191ms
+   ✓ check-in contract > check order: 404 before 400 (bad body on unknown event), 400 on bad code shapes 177ms
+   ✓ check-in contract > SQL-ish / LIKE-ish code is just unknown 174ms
+   ✓ check-in contract > ticket of another event of same org -> 404; of other org -> 404 205ms
+   × check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9) 167ms
+     → spawnSync /bin/sh ENOENT
+   × check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in 155ms
+     → spawnSync /bin/sh ENOENT
+   × check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in 246ms
+     → spawnSync /bin/sh ENOENT
+   ✓ check-in race (X8) > 100 parallel check-ins of one code -> exactly 1 x 200, 99 x 409 already_checked_in 221ms
+   ✓ check-in race (X8) > parallel check-ins of different codes all succeed once each 137ms
+   ✓ check-in race (X8) > checked_in_at is not changed by later attempts; check-in of ticket does not leak codes in 409 112ms
+   ✓ check-in race (X8) > owner-removed staff cannot check in (404) 181ms
+ ✓ auth.test.ts (34 tests) 3847ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  675ms
+   ✓ login limit (spec :145) > 429 replies are not counted: further attempts stay 429 and 400-validation not limited  515ms
+   ✓ me / logout / tokens > logout 204 empty; token then 401 on /me and logout again; other sessions survive  394ms
+ ✓ orgs.test.ts (14 tests) 4882ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  1233ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  2483ms
+ ❯ orders.test.ts (27 tests | 2 failed) 4887ms
+   ✓ order create contract > 201 shape, pending, hold expires_at 174ms
+   ✓ order create contract > free order is paid with tickets, email default, random codes, unit_price 0 91ms
+   ✓ order create contract > auth 401, unknown/draft event 404, bad key 400 190ms
+   ✓ order create contract > bad items 400 133ms
+   ✓ order create contract > 100 lines allowed (merged), quantity MAX_SAFE_INTEGER -> 400 max_per_order / 409 never 5xx 71ms
+   ✓ order create contract > tt of another event 400, ghost tt 400 (also with valid line) 132ms
+   ✓ order create contract > max_per_order summed over split lines; exactly max ok 71ms
+   ✓ order create contract > max_per_order 400 beats sold_out; 400 beats idempotency replay 59ms
+   ✓ order create contract > sold_out all-or-nothing across types; nothing held 100ms
+   ✓ order create contract > public remaining reflects hold 59ms
+   ✓ order create contract > sales window: before start / after end / event started -> 409 sales_closed 188ms
+   × order create contract > cancelled event 404 78ms
+     → spawnSync /bin/sh ENOENT
+   ✓ order create contract > big price total no overflow (1e8 cents x 1000) 78ms
+   ✓ order create contract > sold_out when tt quantity exhausted by many buyers; 3rd party buyer isolation 108ms
+   ✓ idempotency > replay identical (status+body), no new hold; split/reorder same identity 184ms
+   ✓ idempotency > same key different body 409; different event 409; key per user 165ms
+   ✓ idempotency > failed request does not consume key (sold_out then success after capacity; 400 then ok) 86ms
+   ✓ idempotency > replay of 201 after sold out still returns original 201 55ms
+   × idempotency > replay after event cancelled / sales closed: contract says 404 event first 36ms
+     → spawnSync /bin/sh ENOENT
+   ✓ idempotency > same key 30 parallel same body -> exactly one order 93ms
+   ✓ idempotency > same key 20 parallel DIFFERENT bodies -> one 201, rest 409 idempotency_conflict 57ms
+   ✓ idempotency > different users same key parallel -> each gets own order 120ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1232ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  881ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  371ms
+   ✓ oversell race > one user, same type, 40 parallel distinct keys on 10 units -> exactly 10 sold 71ms
+   ✓ invariants (db) > no tt oversold; every order item sum <= quantity 2ms
+ ✓ attendees.test.ts (16 tests) 5508ms
+   ✓ attendees list > event of another org -> 404; list is scoped to that event only  318ms
+   ✓ attendees list > ? q with %, _, \ matched literally  385ms
+   ✓ attendees list > pagination: limit, cursor walk covers all once; default 50, cap 100; bad limit/cursor 400  392ms
+   ✓ attendees list > cursor scope: from another event, another q, or tampered -> 400; q+cursor continues  390ms
+   ✓ attendees list > same-seq stability: new ticket during paging does not duplicate  308ms
+   ✓ CSV export > headers, columns, CRLF, rows, all statuses, checked_in_at ISO  412ms
+   ✓ CSV export > empty event -> header only; staff ok; non-member 404; 401; unknown event 404  317ms
+   ✓ CSV export > X61: neutralised after leading whitespace in every column  1609ms
+ ❯ expiry.test.ts (6 tests | 5 failed) 4895ms
+   × hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold 3ms
+     → run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+   × hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer 1330ms
+     → expected 409 to be 201 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored 1296ms
+     → expected +0 to be 3 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx 1237ms
+     → expected +0 to be 5 // Object.is equality
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  1027ms
+   × J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx 1ms
+     → expected 0 to be greater than 0
+ ❯ framework.test.ts (17 tests | 1 failed) 43926ms
+   ✓ framework: routing, ids and enumeration (every spec) > unknown route without token → 404 in the CONTRACT error shape (no global auth) 19ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 54ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 29ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 34ms
+   ✓ framework: routing, ids and enumeration (every spec) > id above Node's header limit (~16 KB): 431 is information only; never 414 or 5xx 4ms
+   ✓ framework: routing, ids and enumeration (every spec) > enumeration: missing id → missingIdStatus, wrong-format id → malformedIdStatus (two separate CONTRACT values) 61ms
+   ✓ framework: routing, ids and enumeration (every spec) > id route, other CONTRACT methods (idRouteMethods): missing and wrong-format id → CONTRACT statuses, never 5xx 21ms
+   ✓ framework: input > NUL byte (\u0000) in a string field → 400, never 500 2ms
+   ✓ framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503) 122ms
+   ✓ framework: tokens (C1 token / roles) > token signed with a wrong secret → 401 5ms
+   ✓ framework: tokens (C1 token / roles) > alg:none token → 401 2ms
+   ✓ framework: non-JSON success routes > each nonJson route: right status, header present, body is not the JSON error shape 0ms
+   × framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable 8033ms
+     → expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  390ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5020ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30039ms
+   ✓ framework: body limit and stalled bodies > /health is 200 after the bad requests above 3ms
+ ✓ security/auth.test.ts (63 tests) 66789ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  421ms
+   ✓ limiter (X63-X66) > X63b whitespace/padded variants cannot dodge limiter  659ms
+   ✓ limiter (X63-X66) > X64 30 parallel wrong: 10x401 + 20x429; 20 parallel correct all 200  551ms
+   ✓ limiter (X63-X66) > X66 unknown email x11  503ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62472ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/webhook-delivery.test.ts [ security/webhook-delivery.test.ts ]
+TypeError: fetch failed
+{
+  stack: 'AggregateError: \n' +
+    '    at internalConnectMultiple (node:net:1430:18)\n' +
+    '    at afterConnectMultiple (node:net:2099:7)',
+  errors: [
+    {
+      stack: 'Error: connect ECONNREFUSED ::1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED ::1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    },
+    {
+      stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED 127.0.0.1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    }
+  ],
+  code: 'ECONNREFUSED',
+  message: '',
+  constructor: 'Function<AggregateError>',
+  name: 'Caused by: AggregateError',
+  toString: 'Function<toString>',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errors: [ { stack: 'Error: connect ECONNREFUSED ::1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED ::1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '::1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, { stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED 127.0.0.1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } ], code: 'ECONNREFUSED' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  checkin.test.ts > check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9)
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql checkin.test.ts:5:28
+
+ ❯ checkin.test.ts:104:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  checkin.test.ts > check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql checkin.test.ts:5:28
+
+ ❯ checkin.test.ts:115:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  checkin.test.ts > check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql checkin.test.ts:5:28
+
+ ❯ checkin.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold
+AssertionError: run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+ ❯ expiry.test.ts:22:83
+     20| describe("hold expiry (ORDER_HOLD_SECONDS small)", () => {
+     21|   it("stack has small hold", async () => {
+     22|     expect(HOLD, "run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the targ…
+       |                                                                                   ^
+     23|     const s = await setup({ name: "A", price_cents: 10, quantity: 1 });
+     24|     const r = await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer
+AssertionError: expected 409 to be 201 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 409[39m
+
+ ❯ expiry.test.ts:36:23
+     34|     await sleep(HOLD * 1000 + 1200);
+     35|     const r2 = await order(s.e.id, u2.token, [{ ticket_type_id: s.t.id…
+     36|     expect(r2.status).toBe(201);
+       |                       ^
+     37|   });
+     38|   it("after expiry public remaining restored", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored
+AssertionError: expected +0 to be 3 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:45:34
+     43|     const r = await api("GET", `/api/events/${s.e.id}`);
+     44|     const tt = (r.body.ticket_types ?? []).find((t: any) => t.id === s…
+     45|     if (tt) expect(tt.remaining).toBe(3);
+       |                                  ^
+     46|     void get;
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx
+AssertionError: expected +0 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:57:55
+     55|     const w2 = await wave();
+     56|     expect(w2.filter((r) => r.status >= 500).length).toBe(0);
+     57|     expect(w2.filter((r) => r.status === 201).length).toBe(5);
+       |                                                       ^
+     58|   });
+     59|   it("replay of an expired order returns original body (contract: repl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  expiry.test.ts > J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx
+AssertionError: expected 0 to be greater than 0
+ ❯ expiry.test.ts:72:18
+     70|   const pay = (id: string, tok: string) => api("POST", `/api/orders/${…
+     71|   it("pay and cancel after expires_at: 409 even before sweeper; reads …
+     72|     expect(HOLD).toBeGreaterThan(0);
+       |                  ^
+     73|     const s = await setup({ name: "A", price_cents: 10, quantity: 2, m…
+     74|     const o = (await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  framework.test.ts > framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable
+AssertionError: expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+
+[32m- Expected:[39m 
+/^HTTP\/1\.1 413/
+
+[31m+ Received:[39m 
+"HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+x-content-type-options: nosniff
+cache-control: no-store
+content-length: 65
+Date: Sat, 05 Dec 2026 17:33:41 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{\"error\":{\"code\":\"validation_error\",\"message\":\"Invalid request\"}}"
+
+ ❯ framework.test.ts:221:20
+    219|     const body = Buffer.alloc(BODY_LIMIT * 4, 65);
+    220|     const r = await raw(head(R.postRoute, `Content-Length: ${body.leng…
+    221|     expect(r.data).toMatch(/^HTTP\/1\.1 413/);
+       |                    ^
+    222|     expect(r.data.length).toBeGreaterThan(0); // readable response (er…
+    223|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  orders.test.ts > order create contract > cancelled event 404
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql orders.test.ts:26:28
+
+ ❯ orders.test.ts:129:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  orders.test.ts > idempotency > replay after event cancelled / sales closed: contract says 404 event first
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql orders.test.ts:26:28
+
+ ❯ orders.test.ts:188:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  pay.test.ts > pay check order > non-buyer owner/staff 403 (before 400 and 409), orders untouched
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:59:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  pay.test.ts > pay check order > 400 invalid_card for bad cards, order stays pending, no ledger
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:72:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  pay.test.ts > pay check order > 402 declined: stays pending, no tickets, no ledger, retry with good card works
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:87:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  pay.test.ts > pay success > 200 shape, tickets, ledger, card not stored
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:103:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  pay.test.ts > pay success > parallel double-pay: exactly one 200, one ledger row, tickets once
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:118:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  pay.test.ts > pay success > pay vs cancel race: consistent end state
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:131:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  pay.test.ts > pay success > many orders on a scarce type paid in parallel never oversell
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:142:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  pay.test.ts > invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run
+Error: spawnSync /bin/sh ENOENT
+ ❯ sql pay.test.ts:10:28
+
+ ❯ pay.test.ts:225:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  security/pay.test.ts > ledger and lists > ledger: staff/attendee/other-org denied, mass assignment impossible
+AssertionError: expected 404 to be 401 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+ ❯ security/pay.test.ts:116:69
+    114|     expect((await api("GET", `/api/orgs/${org.id}/ledger`, undefined, …
+    115|     expect((await api("GET", `/api/orgs/${org.id}/ledger`, undefined, …
+    116|     expect((await api("GET", `/api/orgs/${org.id}/ledger`)).status).to…
+       |                                                                     ^
+    117|     for (const m of ["POST", "PUT", "PATCH", "DELETE"]) {
+    118|       const r = await api(m, `/api/orgs/${org.id}/ledger`, { amount_ce…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+
+ Test Files  7 failed | 12 passed | 1 skipped (20)
+      Tests  20 failed | 413 passed | 19 skipped (452)
+   Start at  12:33:40
+   Duration  67.03s (transform 522ms, setup 0ms, collect 1.02s, tests 151.00s, environment 1ms, prepare 861ms)
+

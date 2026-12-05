@@ -63,3 +63,8 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J7 RED: tests/refunds.test.ts + tests/ledger.test.ts fail on status assertions (e.g. expected 404 to be 201 / to be 200; routes absent) | docker compose -p j7 run --build --rm test npx vitest run tests/refunds.test.ts tests/ledger.test.ts | 1 | Fail (18 failed / 0 passed, as intended RED) | maker J7 | 12:22 | ran |
 | J7 GREEN full suite (21 files, 274 tests incl. refunds 12, ledger 6, payments 11) | docker compose -p j7 run --rm test | 0 | Pass (274 passed / 0 failed / 0 skipped) | maker J7 | 12:23 | ran |
 | J7 smoke | API_PORT=8081 docker compose -p j7 up --build -d; GET :8081/health | 0 | Pass (200) | maker J7 | 12:23 | ran |
+| J14 RED: ledger_org_type_idx missing (expected 1 got 0); list p95 already 8-30 ms | docker compose -p j14 run --build --rm test npx vitest run tests/perf.test.ts | 1 | Fail (RED) | maker J14 | 12:26 | T2 |
+| J14 GREEN perf.test.ts (p95 ms: public events 30, org orders 19, attendees 9, attendees?q 8, me/tickets 8, me/orders 10, org events 10; ledger route absent = NOT RUN) | same | 0 | Pass 9/9 | maker J14 | 12:26 | T2 |
+| J14 full suite | docker compose -p j14 run --build --rm test | 0 | Pass | maker J14 | 12:26 | T2 |
+| J14 smoke | API_PORT=8083 docker compose -p j14 up --build -d; GET :8083/health | 0 | Pass (200) | maker J14 | 12:26 | T2 |
+| J14 full suite re-run with api container stopped (running api worker shares DB and steals webhook jobs) | docker compose -p j14 run --rm test | 0 | Pass 277/277 | maker J14 | 12:30 | T2 |
