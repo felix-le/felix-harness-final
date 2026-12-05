@@ -71,3 +71,4 @@ Human overrides of a judge decision after a gate are recorded here too.
 | L-9 | 17:40 | Layout deviation: `work/reviews/harness-review-consult.md` is outside the layout list; consult review of the harness, kept as record; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
 | L-10 | 17:40 | Layout deviation: `work/reviews/harness-review-external.md` is outside the layout list; external review of the harness, kept as record; nothing deleted | check-layout lists it | G3 C4 | orchestrator |
 | L-11 | 17:40 | `work/twist2.md` is the human's untracked upload; saved verbatim as `work/twist-2.md` | human upload | G3 C4 | orchestrator |
+| L-12 | 17:47 | `breaker-tests/load/g3-capacity.ts` kept: the load script that measured CAPACITY §4 at G3 (no Vitest load file existed) | evidence source for CAPACITY §4 | G3 C2 | orchestrator |

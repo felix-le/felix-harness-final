@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hackathon Run — Ending</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0f14;color:#e6edf3;max-width:920px;margin:2rem auto;padding:0 1rem;line-height:1.6;font-size:16px}
+a{color:#58a6ff}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0}
+.muted{color:#9da7b1;font-size:14px}
+.label{color:#9da7b1;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th,td{border:1px solid #30363d;padding:6px 8px;text-align:left;font-size:14px}
+th{background:#0d1117}
+pre,code{background:#0d1117;color:#e6edf3}
+pre{padding:10px;overflow:auto;border:1px solid #30363d;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="card" style="border-color:#3fb950"><h1 style="margin:0">ALL DONE</h1><p style="font-size:18px;margin:.5rem 0 0"><strong>G3 SUBMIT</strong> · <span title="2026-12-05T17:46:57-05:00">17:46 ET</span> · no submission tag · jobs: 33 merged: J1–J34 except J26 (J34 is this final docs job; counted from `git log`) of 34 numbered (base 15, twist 1 7, twist 2 8). Base plan: T1 13 (J1–J13), T2 1 (J14), T3 1 (J15). Twist 2: T1 4 (J22, J23, J24a, J25), T2 4 (J24b1, J24b2, J25b, J27). Twist 1 tiers not recorded in this source: — . J21 breaker profile part not run (step 7 owner). Extra: J28 doc fixes merged (3cc6f8a); J29 webhook attempt-cap test merged (cb6d1e6, 537/537, ran); J30 doc fixes round 2 merged; J31 webhook worker fix, J32 test DB isolation, J33 docs merged; J34 final docs · tests (last full suite, pass/fail/skipped): Fail (802 passed / 18 failed / 24 skipped; failures = NOT RUN configs + framework 413)</p><p class="muted">Sources: <a href="work/gates/gate-G3.md#L1">work/gates/gate-G3.md</a> · <a href="work/STATUS.md#L1">work/STATUS.md</a> · <a href="docs/METRICS.md#L1">docs/METRICS.md</a> · <a href="work/checks.md#L1">work/checks.md</a> · git log</p></div>
+<div class="card">
+<h1>Run Summary (Ending)</h1>
+<p><strong>Logs:</strong> <a href="work/logs/20261205-1047_preflight.md#L1">20261205-1047_preflight.md</a> <a href="work/logs/20261205-1048_preflight.md#L1">20261205-1048_preflight.md</a> <a href="work/logs/20261205-1049_preflight.md#L1">20261205-1049_preflight.md</a> <a href="work/logs/20261205-1050_2.0.0_s1.md#L1">20261205-1050_2.0.0_s1.md</a> <a href="work/logs/20261205-1227_2.0.0_s2.md#L1">20261205-1227_2.0.0_s2.md</a> <a href="work/logs/20261205-1442_2.0.0_s3.md#L1">20261205-1442_2.0.0_s3.md</a> <a href="work/logs/20261205-1452_2.0.0_s4.md#L1">20261205-1452_2.0.0_s4.md</a> <a href="work/logs/20261205-1541_2.0.0_s5.md#L1">20261205-1541_2.0.0_s5.md</a> · <strong>Usage log:</strong> <a href="work/usage-log.md#L1">work/usage-log.md</a></p>
+</div>
+<div class="card">
+<h2>Status (<a href="work/STATUS.md#L1">work/STATUS.md</a>)</h2>
+<table><tbody><tr><td><a href="work/STATUS.md#L3">3</a></td><td>Field</td><td>Value</td></tr>
+<tr><td><a href="work/STATUS.md#L5">5</a></td><td>Harness</td><td>2.0.0</td></tr>
+<tr><td><a href="work/STATUS.md#L6">6</a></td><td>Base branch</td><td>main</td></tr>
+<tr><td><a href="work/STATUS.md#L7">7</a></td><td>Branch</td><td>main</td></tr>
+<tr><td><a href="work/STATUS.md#L8">8</a></td><td>Worktrees open</td><td>wt-J15, wt-J22, wt-J23, wt-J24a, wt-J24b1, wt-J24b2, wt-J25, wt-J25b, wt-J27 (branches merged, worktrees not removed); wt-J28 (job/J28-doc-fixes, at 4703a32)</td></tr>
+<tr><td><a href="work/STATUS.md#L9">9</a></td><td>run_start</td><td>10:50 ET (2026-12-05)</td></tr>
+<tr><td><a href="work/STATUS.md#L10">10</a></td><td>Cards</td><td>C1 roles, C2, C3, C4 (G1 approved)</td></tr>
+<tr><td><a href="work/STATUS.md#L11">11</a></td><td>Session</td><td>s5</td></tr>
+<tr><td><a href="work/STATUS.md#L12">12</a></td><td>Step</td><td>submit: tag, push, cleanup</td></tr>
+<tr><td><a href="work/STATUS.md#L13">13</a></td><td>Gate</td><td>G3 SUBMIT (e15fda0, 17:44; work/gates/gate-G3.md)</td></tr>
+<tr><td><a href="work/STATUS.md#L14">14</a></td><td>Job</td><td>all jobs merged J1–J32 (J31 webhook worker fix, J32 test DB isolation; J26 unused); X52 breaker filter fix done (c1256ce); J33 docs commit 289f2c9 on main at 17:29</td></tr>
+<tr><td><a href="work/STATUS.md#L15">15</a></td><td>Timebox</td><td>0&#x27; / 25&#x27;</td></tr>
+<tr><td><a href="work/STATUS.md#L16">16</a></td><td>Next fixed time</td><td>18:15 feature freeze (moved from 17:30 by the human at 17:05; fix-sized jobs only, and only for a real problem found by the G3 rerun; after 18:15 docs and checks only; 19:00 submit deadline unchanged)</td></tr>
+<tr><td><a href="work/STATUS.md#L17">17</a></td><td>Open escalations</td><td>none</td></tr>
+<tr><td><a href="work/STATUS.md#L18">18</a></td><td>Last green commit</td><td>8f37d7b (maker suite 537/537 on main with the app stack up, ran 17:25; work/raw/g3-3-maker-main-up.txt)</td></tr>
+<tr><td><a href="work/STATUS.md#L19">19</a></td><td>External AI</td><td>allowed (organizer gate D1, human at /preflight)</td></tr>
+<tr><td><a href="work/STATUS.md#L20">20</a></td><td>Muse API</td><td>ON</td></tr>
+<tr><td><a href="work/STATUS.md#L21">21</a></td><td>Gemini API</td><td>ON</td></tr>
+<tr><td><a href="work/STATUS.md#L22">22</a></td><td>Last compaction</td><td>— (time; resumed from STATUS)</td></tr>
+<tr><td><a href="work/STATUS.md#L23">23</a></td><td>Overruns</td><td>0</td></tr>
+<tr><td><a href="work/STATUS.md#L24">24</a></td><td>Stops outside gates</td><td>0</td></tr>
+<tr><td><a href="work/STATUS.md#L25">25</a></td><td>run_start_utc</td><td>2026-12-05T15:50Z (U0 not asked: human said ask only for things outside the spec; token proxy used)</td></tr>
+<tr><td><a href="work/STATUS.md#L26">26</a></td><td>last_usage_reading</td><td>— (U0 / U3)</td></tr>
+<tr><td><a href="work/STATUS.md#L27">27</a></td><td>Usage limit (UX)</td><td>— (time hit, reset time of both limits)</td></tr>
+<tr><td><a href="work/STATUS.md#L32">32</a></td><td>Time ET</td><td>What was wrong</td><td>What changed</td></tr>
+<tr><td><a href="work/STATUS.md#L34">34</a></td><td>16:09</td><td>Last green commit was b7eccdb (528). Latest main commit whose maker suite ran green is b8e95d1 (J24b2, 535/535, ran, 16:02). The scribe brief asked for the latest green-suite commit; the literal rule &quot;equals `git log -1` of main&quot; would give 4703a32, a docs-only head with no suite run</td><td>Last green commit → b8e95d1</td></tr>
+<tr><td><a href="work/STATUS.md#L35">35</a></td><td>16:09</td><td>Job said J15 parked and J27 pending; git and logs show J27 merged (9ed079f 16:05) and J15 merged (fea4ad1 16:07)</td><td>Job → all 30 jobs merged; doc review 1 FAIL</td></tr>
+<tr><td><a href="work/STATUS.md#L36">36</a></td><td>16:09</td><td>Worktrees open listed only wt-J15; `git worktree list` shows 10 job worktrees besides the main checkout; all job branches merged except wt-J28, at 4703a32 with no job commits</td><td>Worktrees open updated</td></tr>
+<tr><td><a href="work/STATUS.md#L37">37</a></td><td>16:09</td><td>Step still said twist 2 in step 7; doc review 1 FAILED at 16:08 (4703a32, work/reviews/doc-review-1.md)</td><td>Step → step 8 docs, fixes pending</td></tr>
+<tr><td><a href="work/STATUS.md#L38">38</a></td><td>17:32</td><td>Step said &quot;G3: judge next&quot; and Gate said G2 twist 2 APPROVED; judge G3 verdict is NO-SUBMIT at 17:29 (7b8090b, work/gates/gate-G3.md) with conditions C1–C5</td><td>Step → G3 conditions C1–C5; Gate → G3 NO-SUBMIT 17:29 pending conditions</td></tr>
+<tr><td><a href="work/STATUS.md#L39">39</a></td><td>17:32</td><td>Job said J1–J30 merged and &quot;X52 breaker filter fix running&quot;; git has J31 (42c612a) and J32 (8f37d7b) merged and the X52 fix done (c1256ce)</td><td>Job → J1–J32 merged; J33 docs commit 289f2c9 (17:29) noted</td></tr>
+<tr><td><a href="work/STATUS.md#L40">40</a></td><td>17:32</td><td>Last green commit had no evidence path; HEAD is now 289f2c9 (J33 docs, 17:29, no suite run), so `git log -1` ≠ Last green</td><td>Evidence path added (work/raw/g3-3-maker-main-up.txt). Value kept at 8f37d7b by the suite-green rule (16:09 row); orchestrator to confirm</td></tr>
+<tr><td><a href="work/STATUS.md#L41">41</a></td><td>17:41</td><td>Last green commit 8f37d7b was open for orchestrator confirmation (17:32 row)</td><td>Orchestrator confirms Last green = 8f37d7b by the suite-green rule: docs-only commits after it (api/ unchanged between 8f37d7b and HEAD, `git diff --name-only 8f37d7b HEAD -- api` empty); clean clone at 32c2c40 ran maker 537/0 (work/raw/g3-4-maker-clone.txt; checks.md names the clone source as 7b8090b, api/ identical in both)</td></tr>
+<tr><td><a href="work/STATUS.md#L42">42</a></td><td>17:46</td><td>Gate read G3 NO-SUBMIT pending C1–C5, Step read C1–C5; judge G3 re-read is SUBMIT at 17:44 (e15fda0, work/gates/gate-G3.md)</td><td>Gate → G3 SUBMIT (e15fda0); Step → submit: tag, push, cleanup</td></tr>
+<tr><td><a href="work/STATUS.md#L64">64</a></td><td>12:27</td><td>s1 status lines estimated elapsed time instead of reading `date` (showed 3:10 elapsed at the pause; real 1:35)</td><td>elapsed and time-to-freeze now computed from `date` and run_start 10:50</td></tr></tbody></table>
+</div>
+<div class="card">
+<h2>Metrics &amp; Usage (<a href="docs/METRICS.md#L1">docs/METRICS.md</a>)</h2>
+<table><tbody><tr><td><a href="docs/METRICS.md#L7">7</a></td><td>Metric</td><td>Value</td></tr>
+<tr><td><a href="docs/METRICS.md#L9">9</a></td><td>Requirements (R)</td><td>197 (R1–R145 base, R146–R172 twist 1, R173–R197 twist 2; `work/requirements.md`, `work/twist-delta-*.md`)</td></tr>
+<tr><td><a href="docs/METRICS.md#L10">10</a></td><td>Jobs (T1 / T2 / T3)</td><td>33 merged: J1–J34 except J26 (J34 is this final docs job; counted from `git log`) of 34 numbered (base 15, twist 1 7, twist 2 8). Base plan: T1 13 (J1–J13), T2 1 (J14), T3 1 (J15). Twist 2: T1 4 (J22, J23, J24a, J25), T2 4 (J24b1, J24b2, J25b, J27). Twist 1 tiers not recorded in this source: — . J21 breaker profile part not run (step 7 owner). Extra: J28 doc fixes merged (3cc6f8a); J29 webhook attempt-cap test merged (cb6d1e6, 537/537, ran); J30 doc fixes round 2 merged; J31 webhook worker fix, J32 test DB isolation, J33 docs merged; J34 final docs</td></tr>
+<tr><td><a href="docs/METRICS.md#L11">11</a></td><td>J29</td><td>Maker test `tests/webhook-attempts.test.ts`: 5-attempt cap with 3 workers and lease expiry; closes X52 (ran, cb6d1e6, 537/537)</td></tr>
+<tr><td><a href="docs/METRICS.md#L12">12</a></td><td>Breaker rounds</td><td>54 entries in `work/breaks/` (`ls work/breaks</td><td>wc -l`: 53 break-*.md incl. G3 test and security, plus inv-I2.md) (security + test per job, step 7 full and short, twist 2 breaks)</td></tr>
+<tr><td><a href="docs/METRICS.md#L13">13</a></td><td>Defects found by breakers</td><td>9 product defects logged and fixed (from `work/logs/`): J2 deep JSON 500, J11 deep JSON 500 (BRK-1), J9 F1, J8 F1, J13 F1, J17a F1 HIGH and F2, J20 deadlock and refund-race 500. Not counted: test-only failures, guard-proof catches, decisions. Exact count from the break files: —</td></tr>
+<tr><td><a href="docs/METRICS.md#L14">14</a></td><td>Guard proofs run</td><td>— (not counted from one source). J1–J3 guard proofs NOT RUN (step 7 owner). Known not detected: step 7 refund lock (PK masks it), J22 lock removal (not black-box detectable)</td></tr>
+<tr><td><a href="docs/METRICS.md#L15">15</a></td><td>Escalations to the human</td><td>0 judge escalations (G1, G2, G2 twist 2). Human interventions logged: Gemini HTTP 402 resolved (11:41), account switch (12:25), organizer emphasis on roles (13:03), freeze moved 16:30 → 17:30 (14:55)</td></tr>
+<tr><td><a href="docs/METRICS.md#L16">16</a></td><td>Timebox overruns</td><td>0 (`work/STATUS.md` Overruns field)</td></tr>
+<tr><td><a href="docs/METRICS.md#L17">17</a></td><td>Time per step</td><td>See `docs/TIMELINE.md`. Key steps (ET): G1 11:21 · build J1 11:35 · twist 1 received 13:03 · G2 twist 1 13:18 · twist 1 done 14:36 · step 7 full 14:42 · twist 2 received 14:53 · G2 twist 2 15:03 · twist 2 jobs 15:14–16:02 · step 7 short 15:59–16:04 · docs 16:05–16:07 · doc review 1 16:08. Later steps (G3 reruns, doc reviews 2 and 3, J31–J34) are not in `docs/TIMELINE.md` (last row 16:08), so no times are claimed for them: —</td></tr>
+<tr><td><a href="docs/METRICS.md#L18">18</a></td><td>Time per job (T1 / T2 / T3, vs timebox)</td><td>— for all jobs except J22: ~15 min logged (`work/logs/20261205-1452_2.0.0_s4.md`) vs 40 min hard cap (`work/plan.md` order 1). Other timeboxes not logged</td></tr>
+<tr><td><a href="docs/METRICS.md#L19">19</a></td><td>Tokens (total, and average per new maker)</td><td>208,534,776 total (input + cache write + cache read + output), output 2,329,740; 46 maker runs, average 1,264,549 per maker. Source: `tools/usage-report.py` (ran), window from 15:50Z; includes subagents</td></tr>
+<tr><td><a href="docs/METRICS.md#L20">20</a></td><td>Capacity: assumed vs measured p95</td><td>Assumed: `CAPACITY.md` §4 (p95 &lt; 300 ms sustained, &lt; 1 s spike; spec target 500 ms). Measured: 1.2–53.1 ms over 17 measurements, 0 × 5xx (`work/raw/J14-perf.txt`, ran). Ledger p95 NOT RUN (route not present at J14)</td></tr>
+<tr><td><a href="docs/METRICS.md#L44">44</a></td><td>Agent</td><td>Runs</td><td>Msgs</td><td>Input</td><td>Cache write</td><td>Cache read</td><td>Output</td><td>Total</td></tr>
+<tr><td><a href="docs/METRICS.md#L46">46</a></td><td>main (orchestrator)</td><td>3</td><td>506</td><td>1,342</td><td>1,863,458</td><td>120,310,791</td><td>305,697</td><td>122,481,288</td></tr>
+<tr><td><a href="docs/METRICS.md#L47">47</a></td><td>maker</td><td>52</td><td>776</td><td>1,566</td><td>4,304,028</td><td>56,881,430</td><td>800,632</td><td>61,987,656</td></tr>
+<tr><td><a href="docs/METRICS.md#L48">48</a></td><td>test-breaker</td><td>44</td><td>861</td><td>1,734</td><td>2,154,555</td><td>36,504,415</td><td>643,536</td><td>39,304,240</td></tr>
+<tr><td><a href="docs/METRICS.md#L49">49</a></td><td>security-breaker</td><td>24</td><td>259</td><td>518</td><td>859,009</td><td>7,214,890</td><td>269,193</td><td>8,343,610</td></tr>
+<tr><td><a href="docs/METRICS.md#L50">50</a></td><td>scribe</td><td>6</td><td>73</td><td>146</td><td>325,132</td><td>3,307,936</td><td>126,619</td><td>3,759,833</td></tr>
+<tr><td><a href="docs/METRICS.md#L51">51</a></td><td>judge</td><td>5</td><td>51</td><td>102</td><td>434,057</td><td>2,539,900</td><td>126,535</td><td>3,100,594</td></tr>
+<tr><td><a href="docs/METRICS.md#L52">52</a></td><td>planner</td><td>6</td><td>42</td><td>84</td><td>511,307</td><td>2,121,397</td><td>212,690</td><td>2,845,478</td></tr>
+<tr><td><a href="docs/METRICS.md#L53">53</a></td><td>architect</td><td>4</td><td>53</td><td>106</td><td>308,971</td><td>2,174,582</td><td>90,887</td><td>2,574,546</td></tr>
+<tr><td><a href="docs/METRICS.md#L54">54</a></td><td>general-purpose</td><td>2</td><td>12</td><td>24</td><td>130,016</td><td>505,098</td><td>13,696</td><td>648,834</td></tr>
+<tr><td><a href="docs/METRICS.md#L55">55</a></td><td>twist-handler</td><td>2</td><td>14</td><td>32</td><td>112,180</td><td>365,337</td><td>40,035</td><td>517,584</td></tr>
+<tr><td><a href="docs/METRICS.md#L56">56</a></td><td>doc-reviewer</td><td>3</td><td>17</td><td>34</td><td>79,972</td><td>263,535</td><td>11,807</td><td>355,348</td></tr>
+<tr><td><a href="docs/METRICS.md#L57">57</a></td><td>reader</td><td>1</td><td>3</td><td>6</td><td>43,579</td><td>40,103</td><td>12,758</td><td>96,446</td></tr>
+<tr><td><a href="docs/METRICS.md#L59">59</a></td><td>Model</td><td>Msgs</td><td>Input</td><td>Cache write</td><td>Cache read</td><td>Output</td><td>Total</td></tr>
+<tr><td><a href="docs/METRICS.md#L61">61</a></td><td>claude-opus-5-5</td><td>547</td><td>1,426</td><td>2,147,215</td><td>121,957,361</td><td>364,559</td><td>124,470,561</td></tr>
+<tr><td><a href="docs/METRICS.md#L62">62</a></td><td>claude-sonnet-5-5</td><td>2,046</td><td>4,122</td><td>8,653,917</td><td>106,964,117</td><td>2,162,907</td><td>117,785,063</td></tr>
+<tr><td><a href="docs/METRICS.md#L63">63</a></td><td>claude-haiku-5-5</td><td>73</td><td>146</td><td>325,132</td><td>3,307,936</td><td>126,619</td><td>3,759,833</td></tr>
+<tr><td><a href="docs/METRICS.md#L64">64</a></td><td>&lt;synthetic&gt;</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td><a href="docs/METRICS.md#L66">66</a></td><td>Session</td><td>Msgs</td><td>Input</td><td>Cache write</td><td>Cache read</td><td>Output</td><td>Total</td></tr>
+<tr><td><a href="docs/METRICS.md#L68">68</a></td><td>219bbb20-e049-437b-8a8a-5f30080356c0</td><td>1,506</td><td>3,240</td><td>6,862,646</td><td>144,027,146</td><td>1,721,316</td><td>152,614,348</td></tr>
+<tr><td><a href="docs/METRICS.md#L69">69</a></td><td>71975c3c-f127-44be-9eb7-fa5d3f05e2d3</td><td>1,111</td><td>2,352</td><td>4,091,491</td><td>86,540,362</td><td>902,374</td><td>91,536,579</td></tr>
+<tr><td><a href="docs/METRICS.md#L70">70</a></td><td>068b5f40-7e76-4981-b03f-6cb8b3dcc516</td><td>50</td><td>102</td><td>172,127</td><td>1,661,906</td><td>30,395</td><td>1,864,530</td></tr>
+<tr><td><a href="docs/METRICS.md#L76">76</a></td><td>Point</td><td>Real time</td><td>5-hour limit used %</td><td>5-hour resets at</td><td>Weekly · all models used %</td></tr>
+<tr><td><a href="docs/METRICS.md#L78">78</a></td><td>U0 (before step 1)</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><a href="docs/METRICS.md#L79">79</a></td><td>U3 (after G3)</td><td>17:46 ET (22:46 UTC)</td><td>not given (human not asked; token proxy ≈ 432 seed points since 15:50 UTC, not a %)</td><td>not given</td><td>not given</td></tr>
+<tr><td><a href="docs/METRICS.md#L80">80</a></td><td>UX (a limit was hit: when, what stopped; reset time of both limits)</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+</div>
+<div class="card">
+<h2>Timeline (<a href="docs/TIMELINE.md#L1">docs/TIMELINE.md</a>)</h2>
+<table><tbody><tr><td><a href="docs/TIMELINE.md#L5">5</a></td><td>Time</td><td>Step</td><td>Result (DONE / FAIL)</td><td>Evidence</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L7">7</a></td><td>10:44</td><td>Harness init (`init harness`)</td><td>DONE</td><td>7ade3c6</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L8">8</a></td><td>10:46</td><td>`generate` (harness 2.0.0 files)</td><td>DONE</td><td>99ebb62</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L9">9</a></td><td>10:50</td><td>Session s1 start; harness commit, `.env` gate pass, spec intake (sha256 875eae1e…7493)</td><td>DONE</td><td>2593d68, work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L10">10</a></td><td>10:50</td><td>Preflight: READY · External AI allowed · Muse ON · Gemini ON</td><td>DONE</td><td>work/logs/20261205-1049_preflight.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L11">11</a></td><td>10:52</td><td>Step 1 reader: R1..R145, A1..A40, cards C1 + C2 + C3 + C4</td><td>DONE</td><td>work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L12">12</a></td><td>11:05</td><td>Step 1b–3 planner draft: CAPACITY §1–3, domain pack, plan (15 jobs), CONTRACT</td><td>DONE</td><td>fcfaf6c, work/plan.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L13">13</a></td><td>11:13</td><td>Step 3 architect G1 review (Muse ran; Gemini HTTP 402 ×2, Opus fallback for the Gemini part)</td><td>DONE</td><td>6b54908, work/reviews/arch-review-G1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L14">14</a></td><td>11:15</td><td>G1 planner revision: 18/18 findings accepted, X47–X67 added</td><td>DONE</td><td>ad43d1c</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L15">15</a></td><td>11:21</td><td>G1 judge: CONDITIONAL APPROVE, C-1..C-5, 0 escalations, tiers J1–J13 T1 / J14 T2 / J15 T3</td><td>DONE (conditional)</td><td>e8b46d1, work/gates/gate-G1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L16">16</a></td><td>11:24</td><td>G1 closed: C-1..C-5 applied, J1 job file written</td><td>DONE</td><td>416da01, work/plan-g1-conditions.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L17">17</a></td><td>11:35</td><td>J1 scaffold merged (79 maker tests; security 12/12; kit 23/29, 6 need later routes)</td><td>DONE</td><td>ec20cc7, work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L18">18</a></td><td>11:41</td><td>Gemini check re-run; HTTP 402 resolved by the human</td><td>DONE</td><td>work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L19">19</a></td><td>11:49</td><td>J2 auth merged (129 maker tests; security 63/63; test-breaker B1 deep JSON 500 fixed, re-run pass)</td><td>DONE</td><td>65e5964, 4094602</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L20">20</a></td><td>11:52</td><td>J3 security PASS 21/21; guard proof for J1–J3 NOT RUN (owner: step 7)</td><td>DONE / guard proof NOT RUN</td><td>work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L21">21</a></td><td>11:54</td><td>J3 orgs merged (147 maker tests; test-breaker 159/160, 1 false positive in test regex)</td><td>DONE</td><td>30ee155</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L22">22</a></td><td>11:58</td><td>J4 maker 180/180; J11 maker 170/170 (process deviation: breakers of J4 and J11 run in parallel)</td><td>DONE</td><td>work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L23">23</a></td><td>12:02</td><td>J4 events merged (180 maker; security 27/27; test-breaker 36/36 + guard proof)</td><td>DONE</td><td>e19be19</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L24">24</a></td><td>12:04</td><td>J11 webhook registry merged (170 maker; BRK-1 deep JSON 500 fixed 5e2f312, re-run 68/68)</td><td>DONE</td><td>a7ede45</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L25">25</a></td><td>12:11</td><td>J5 orders merged (203 maker; security 14/14; test-breaker 267/272; guard proof showed oversell without lock)</td><td>DONE</td><td>1265234</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L26">26</a></td><td>12:11</td><td>J12 security PASS 6/6 (X52/X54/X55 NOT RUN until routes emit)</td><td>DONE</td><td>work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L27">27</a></td><td>12:16</td><td>J9 security PASS 15/15; J6 maker 248/248; flaky `events.test.ts` noted</td><td>DONE</td><td>work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L28">28</a></td><td>12:16</td><td>Harness review consult (Muse + Gemini both ran); early check-layout g3 FAIL 11</td><td>DONE</td><td>work/reviews/harness-review-consult.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L29">29</a></td><td>12:18</td><td>J12 webhook delivery merged (212 maker; test-breaker 10/10 + 2 guard proofs)</td><td>DONE</td><td>01c3d72</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L30">30</a></td><td>12:20</td><td>J6 pay / cancel / expiry merged (248 maker; test-breaker 18/18 + expiry 6/6)</td><td>DONE</td><td>56d5d73</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L31">31</a></td><td>12:21</td><td>J9 check-in merged (239 maker; F1 event_cancelled → ticket_void fixed 9ca5d2e)</td><td>DONE</td><td>00b409e</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L32">32</a></td><td>12:25</td><td>Pause for account switch, resume state written</td><td>PAUSE</td><td>faf69b3, work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L33">33</a></td><td>12:25</td><td>J7 security PASS 16/16; J10 security PASS 21/21</td><td>DONE</td><td>work/logs/20261205-1050_2.0.0_s1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L34">34</a></td><td>12:27</td><td>Session s2 start after account switch (human `/login`); elapsed time in status lines corrected to `date`</td><td>DONE</td><td>7efa05a, work/logs/20261205-1227_2.0.0_s2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L35">35</a></td><td>12:28</td><td>J10 import / cover merged (257 maker; security 21/21; test-breaker 17/17 + guard proof)</td><td>DONE</td><td>a96ef13</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L36">36</a></td><td>12:31</td><td>J7 refunds / ledger merged (274 maker; security 16/16; test-breaker 27/27 + guard proof)</td><td>DONE</td><td>ef4e782</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L37">37</a></td><td>12:31</td><td>J14 maker 277/277; ledger p95 NOT RUN (route in J7); test isolation issue noted</td><td>DONE</td><td>work/logs/20261205-1227_2.0.0_s2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L38">38</a></td><td>12:35</td><td>J14 perf merged (277 maker; combined breaker p95 1.2–3.0 ms; security 293/293)</td><td>DONE</td><td>35e688d</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L39">39</a></td><td>12:51</td><td>J8 waitlist merged (321 maker; F1 remaining &gt; 0 with waiters fixed 13230bd)</td><td>DONE</td><td>06a0a36</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L40">40</a></td><td>13:02</td><td>J13 test-breaker 18/19 + guard proof; F1 event.cancelled ordering found</td><td>FAIL (fixed)</td><td>work/logs/20261205-1227_2.0.0_s2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L41">41</a></td><td>13:03</td><td>TWIST 1 received (Addendum A: Teams); organizer emphasis: roles must be correct</td><td>received</td><td>0e6d8c1, work/twist-1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L42">42</a></td><td>13:06</td><td>Twist 1 delta by twist-handler: R146–R172, J16–J21, role matrix R1–R7</td><td>DONE</td><td>cc489ab, work/twist-delta-1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L43">43</a></td><td>13:07</td><td>J13 event cancel merged (336 maker; F1 fixed 9177b4e, re-run 5/5)</td><td>DONE</td><td>0134ada</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L44">44</a></td><td>13:12</td><td>G2 architect review of the teams delta (4 blocking, 7 should-fix)</td><td>DONE</td><td>1827ac1, work/reviews/arch-review-G2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L45">45</a></td><td>13:15</td><td>G2 planner revision: 14/14 findings applied</td><td>DONE</td><td>3858c58</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L46">46</a></td><td>13:18</td><td>G2 judge: APPROVE WITH CONDITIONS C1–C3, 0 escalations</td><td>DONE</td><td>818a9f3, work/gates/gate-G2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L47">47</a></td><td>13:21</td><td>G2 conditions applied; job files 16, 17a, 17b, 19, 18, 20, 21</td><td>DONE</td><td>477e58b</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L48">48</a></td><td>13:30</td><td>J16 security PASS 18/18 (LOW: POST team with parent_team_id null accepted, DECISIONS row at J21)</td><td>DONE</td><td>work/logs/20261205-1227_2.0.0_s2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L49">49</a></td><td>13:40</td><td>J16 teams core merged (375 maker; role suite 19/19; security 18/18; guard proof)</td><td>DONE</td><td>1ef7c32</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L50">50</a></td><td>13:41</td><td>I2 `sold_qty` mismatch investigated: test artefact, not a bug</td><td>DONE</td><td>8c10b6c, work/breaks/inv-I2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L51">51</a></td><td>13:46</td><td>J17a security: F1 ticket-types POST 201 for uncovered staff (HIGH), F2 attendees CSV 200-empty</td><td>FAIL (routed to J17b)</td><td>work/logs/20261205-1227_2.0.0_s2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L52">52</a></td><td>13:50</td><td>J17b security PASS 41/41</td><td>DONE</td><td>729e41e</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L53">53</a></td><td>13:53</td><td>J19 test-breaker PASS 9/9 + guard proof</td><td>DONE</td><td>a0666b7</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L54">54</a></td><td>13:54</td><td>J17a, J17b, J19 merged in G2 order, no conflicts</td><td>DONE</td><td>750bf91, 729e41e, a0666b7</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L55">55</a></td><td>13:55</td><td>Integrated full suite on main after J17a + J17b + J19: 34 files, 417/417</td><td>DONE (ran)</td><td>work/raw/main-after-J19.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L56">56</a></td><td>14:00</td><td>J18 lead refunds / ledger merged (431 maker; test-breaker 8/8; security 12/12)</td><td>DONE</td><td>3a82b34</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L57">57</a></td><td>14:02</td><td>J21 docs part merged (CONTRACT, TWIST-LOG, TRACEABILITY, BEYOND-SPEC D51–D60, DECISIONS); breaker profile part left to step 7</td><td>DONE (partial)</td><td>44235f2</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L58">58</a></td><td>14:36</td><td>J20 merged: race tests, deadlock fix, refund-vs-move 500 → 404; TWIST 1 DELTA COMPLETE</td><td>DONE</td><td>da3ba98, work/logs/20261205-1227_2.0.0_s2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L59">59</a></td><td>14:36</td><td>Handoff written; human asked to open a new session (`/resume-flow`)</td><td>DONE</td><td>cfff14f</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L60">60</a></td><td>14:42</td><td>Session s3 start; step 7 full break starts on main</td><td>DONE</td><td>work/logs/20261205-1442_2.0.0_s3.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L61">61</a></td><td>14:43</td><td>Token proxy 153.2M since 15:50Z (≈269 points at the seed; hypothesis, baseline spans the account switch); human warned</td><td>—</td><td>work/logs/20261205-1442_2.0.0_s3.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L62">62</a></td><td>14:52</td><td>Session s4 start; step 7 full run interrupted: 701 pass / 18 fail / 60 skip</td><td>FAIL (interrupted)</td><td>work/raw/step7-full-1.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L63">63</a></td><td>14:53</td><td>TWIST 2 received (Addendum B: promo codes, transfers, reserved seats, fees)</td><td>received</td><td>b7d1f77, work/twist-2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L64">64</a></td><td>14:55</td><td>Human moved the feature freeze 16:30 → 17:30; 19:00 submit deadline unchanged</td><td>decision</td><td>cdebc03</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L65">65</a></td><td>15:03</td><td>G2 twist 2 judge: APPROVE WITH CONDITIONS C1–C5, 0 escalations</td><td>DONE</td><td>81e593f, work/gates/gate-G2-twist2.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L66">66</a></td><td>15:04</td><td>Step 7 security break: 469 pass / 3 fail / 1 skip under parallel load (3 webhook fails, 5/5 alone); no confirmed defect</td><td>DONE (no defect confirmed)</td><td>77aa4e9, work/raw/step7-sec-2.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L67">67</a></td><td>15:06</td><td>Planner done: jobs 22, 23, 24a, 24b1, 24b2, 25, 25b, 27</td><td>DONE</td><td>7751ec1</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L68">68</a></td><td>15:08</td><td>Step 7 test break on main: 763 pass / 0 fail / 13 skip; no app defect</td><td>DONE</td><td>ae88bab, work/raw/step7-full-2a.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L69">69</a></td><td>15:14</td><td>J22 maker done (450/0/0, ~15 min; RED skipped); J25 maker done (457 green); breakers started</td><td>DONE</td><td>f077518, f8f815b</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L70">70</a></td><td>15:25</td><td>J23 maker done (468 green); J24a maker done (491/0/0, guard proof caught 6)</td><td>DONE</td><td>a8d2be6, eed4f14</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L71">71</a></td><td>15:29</td><td>J23 breaker PASS 48/48; cap and one-per-user guard proofs caught</td><td>DONE</td><td>work/raw/break-J23-run2.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L72">72</a></td><td>15:30</td><td>J24a breaker PASS 31/31; guard proof caught 7</td><td>DONE</td><td>work/raw/break-J24a-seats.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L73">73</a></td><td>15:33</td><td>J22 breaker PASS 34/34; J22 merged (guard proof caught refunded_cents; lock removal not black-box detectable)</td><td>DONE</td><td>bf3ee1b</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L74">74</a></td><td>15:34</td><td>J23 squash conflict in create.ts and pricing.ts; integration maker for J23 and J25; J24b1 maker done (493)</td><td>FAIL (conflict) → integrated</td><td>work/logs/20261205-1452_2.0.0_s4.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L75">75</a></td><td>15:37</td><td>J23 integrated (468 maker; 82/82 promo + pricing breakers); merged</td><td>DONE</td><td>47b27a3</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L76">76</a></td><td>15:39</td><td>J24b1 breaker PASS 48/48; J25 merged; combined maker suite on main 485/485</td><td>DONE</td><td>c2863a1</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L77">77</a></td><td>15:41</td><td>Session s5 start; main c2863a1</td><td>DONE</td><td>work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L78">78</a></td><td>15:43</td><td>J25b integrated (486 maker; 27/27 breakers); merged</td><td>DONE</td><td>bf09331</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L79">79</a></td><td>15:49</td><td>J24a integration: 527/1 on main, events-teams list test reads other files&#x27; data (test isolation); squash undone, fix maker</td><td>FAIL (fixed)</td><td>work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L80">80</a></td><td>15:56</td><td>J24a merged: maker suite on main 528/528</td><td>DONE</td><td>b7eccdb</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L81">81</a></td><td>15:59</td><td>J24b1 integrated (530 maker; 48/48 breakers); merged; shortened step 7 started early</td><td>DONE</td><td>9932218</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L82">82</a></td><td>16:01</td><td>Step 7 short security: 26 pass / 0 fail / 0 skip, 0 findings</td><td>DONE</td><td>0f23648, work/raw/step7-short-sec.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L83">83</a></td><td>16:02</td><td>J24b2 merged (tests only; 535/535 maker suite)</td><td>DONE</td><td>b8e95d1</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L84">84</a></td><td>16:04</td><td>Step 7 short tests on main: 687 pass / 12 skip; small-hold 82/82; cross-feature 2/2; 2 webhook receiver files did not start here, run later with a receiver (delivery 6/6, transfer 5/5, real emits 4-5/5, `work/raw/step7-short-webhooks.txt`; rerun in `work/raw/step7-short-webhooks-2.txt`)</td><td>DONE</td><td>5404dcd, work/raw/step7-short-main.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L85">85</a></td><td>16:05</td><td>J27 docs merged (read tier)</td><td>DONE</td><td>9ed079f, fb435cc</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L86">86</a></td><td>16:07</td><td>J15 docs merged (read tier; 11 layout items open)</td><td>DONE</td><td>fea4ad1, 5c1884b</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L87">87</a></td><td>16:08</td><td>Doc review 1 (work/reviews/doc-review-1.md): table shows 6 PASS, 5 FAIL, 4 NOT RUN or PARTIAL (the commit message says 6 pass / 6 fail)</td><td>FAIL</td><td>4703a32, work/reviews/doc-review-1.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L88">88</a></td><td>16:12</td><td>Webhook receiver files run on main; X52 attempt count drifts</td><td>FAIL (X52 count drift)</td><td>c2d3b5b</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L89">89</a></td><td>16:13</td><td>Doc review round 2: 8 pass / 5 partial / 1 fail</td><td>FAIL (1 fail)</td><td>accf8ef, work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L90">90</a></td><td>16:16</td><td>J29 verdict: X52 9 attempts = test artifact (receiver filter overcounts; DB rows exactly 5); app unchanged; tests 537/537; merged</td><td>DONE</td><td>cb6d1e6, work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L91">91</a></td><td>16:17</td><td>Doc review 2 fixes; X52 closed as test artifact; last green from STATUS (J30)</td><td>DONE</td><td>87b4579</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L92">92</a></td><td>16:20</td><td>STATUS step and job in line with git</td><td>DONE</td><td>bef6a2b</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L93">93</a></td><td>16:24</td><td>X52 breaker filter fixed; real emits 4/5, 5/5, 5/5 (gap drift = D1); delivery 6/6; transfer-webhook 5/5 twice and 4/5 once (3 s sleep timing)</td><td>PARTIAL (4/5 once)</td><td>c1256ce, work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L94">94</a></td><td>16:29</td><td>G3 security pass on c1256ce: 0 product findings</td><td>DONE</td><td>f5d1260</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L95">95</a></td><td>16:46</td><td>G3 clean clone run, curls, capacity section 4 measured; clean-clone maker results later FAIL (see 17:17)</td><td>DONE (run)</td><td>f4bc6a5, work/gates/gate-G3.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L96">96</a></td><td>16:47</td><td>Events breaker expects seated; DB env defaults unified</td><td>DONE</td><td>2dcd1be</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L97">97</a></td><td>17:03</td><td>J31 webhook worker fix (deliveries independent, retries keep schedule) merged; break PASS: 20 healthy deliveries within 679 ms beside a hanging hook, exactly 5 attempts</td><td>DONE</td><td>42c612a, work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L98">98</a></td><td>17:05</td><td>Human moved feature freeze 17:30 → 18:15 (fix-sized jobs only); 19:00 unchanged</td><td>decision</td><td>fb888af, work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L99">99</a></td><td>17:17</td><td>G3 rerun: maker 536/1 and 534/3 (webhook-delivery X48/X52); cause (read): test service shares app DB with the running api worker</td><td>FAIL</td><td>93527a7, 0460dbe, work/logs/20261205-1541_2.0.0_s5.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L100">100</a></td><td>17:23</td><td>J32 fix: R139 maker tests use their own test database</td><td>DONE</td><td>8f37d7b</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L101">101</a></td><td>17:25</td><td>Maker suite on main 537/537 with :8080 app up (ran)</td><td>DONE</td><td>2e06098, work/raw/g3-3-maker-main-up.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L102">102</a></td><td>17:29</td><td>G3 judge: NO-SUBMIT (no product defect open; 5 blocking conditions C1–C5 on records and coverage; 0 escalations)</td><td>NO-SUBMIT</td><td>7b8090b, work/gates/gate-G3.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L103">103</a></td><td>17:29</td><td>J33 docs: G3 C4 beyond-spec rows, D1 update, layout deviations recorded</td><td>DONE</td><td>289f2c9</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L104">104</a></td><td>17:32</td><td>G3 C3 records: STATUS current, checks rows reshaped, pre-G3 checklist rows</td><td>DONE</td><td>6c75064</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L105">105</a></td><td>17:35</td><td>G3 C1/C2/C5 at HEAD: clean clone maker 537/0/0 (checks.md names clone source 7b8090b); capacity re-run; packages read; layout check exit 1 (12 unexpected files); webhook security files NOT RUN (receiver not up)</td><td>DONE (partial: layout exit 1, webhook NOT RUN)</td><td>32c2c40, work/raw/g3-4-maker-clone.txt, work/raw/g3-4-layout.txt, work/raw/g3-4-sec-webhooks.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L106">106</a></td><td>17:39</td><td>G3 webhook receiver files at HEAD: webhook-delivery 6/0/0, step7-webhooks-real 5/0/0, j31-concurrency 1/0/0, webhook-transfer 5/0/0</td><td>DONE</td><td>f7adc46, work/raw/g3-5-webhooks.txt</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L107">107</a></td><td>17:40</td><td>Doc review round 3 (commit; result in the review file, not read here)</td><td>DONE (commit)</td><td>8aa76ef, work/reviews/doc-review-3.md</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L108">108</a></td><td>17:40</td><td>R144 final state for G3; README diagram and metrics current (J34)</td><td>DONE</td><td>54558be</td></tr>
+<tr><td><a href="docs/TIMELINE.md#L109">109</a></td><td>17:44</td><td>G3 SUBMIT: judge re-read of C1–C5 (answered by rows 171–183 in `work/checks.md`); api+tests diff 7b8090b..HEAD = 0 files (17:44)</td><td>SUBMIT</td><td>e15fda0, work/gates/gate-G3.md</td></tr></tbody></table>
+</div>
+<div class="card">
+<h2>Twist Log (<a href="docs/TWIST-LOG.md#L1">docs/TWIST-LOG.md</a>)</h2>
+<pre># Twist log
+
+| Time ET | Twist (summary) | Requirements changed | Contract change | What it broke | Code / tests changed | Architect review / G2 |
+|---|---|---|---|---|---|---|
+| 13:03 | Addendum A Teams: nested teams, inherited event access, leads with refunds, ledger and webhooks | R146-R172 (27 new) | Teams section, `team_id` on events, 404-first rule on 15 event routes, lead rights on refunds / ledger / webhooks, codes team_too_deep, team_cycle, team_not_empty, already_member | Event object shape (B6), org member removal, refunds, ledger, webhook registry and delivery, event cancel auth (owner-only), J15 parked | J16 teams core `1ef7c32`; J17a event CRUD `750bf91`; J17b event-scoped routes `729e41e`; J19 lead webhooks `a0666b7`; J18 lead refunds and ledger `3a82b34`; J20 concurrency, integrated suite `3eaa99a`; J21 docs and breaker profile (this commit) | G2 path: delta `cc489ab` (rev `3858c58`), architect `1827ac1`, judge approve with conditions `818a9f3`, jobs `477e58b` |
+| 14:53 | Addendum B: promo codes, fees and tax, reserved seats, ticket transfers (freeze moved to 17:30) | R173-R197 (25 new) | Promo codes, Seats, Tickets and transfers sections; fees, tax, order and ticket money fields; `seats` XOR `quantity`, `fee_cents`, `tax_rate_bps`; webhook `ticket.transferred`; 9 new error codes; order-create check order rewritten (D72); `seat` CSV column | Order totals and free rule (B1), refund and cancel amounts (B2), ledger (B3), ticket-type create (B4), order lines (B5), idempotency hash (B6), ticket holder and code (B7, B8), CSV header (B9), import price (B10), void rows (B11), webhook types (B12), expiry and cancel release (B13) | J22 pricing `bf3ee1b`; J23 promo `47b27a3`; J25 transfers `c2863a1`; J25b webhook `bf09331`; J24a seats `b7eccdb`; J24b1 seat output `9932218`; J24b2 waitlist tests `b8e95d1`; step 7 short pass `0f23648`, 0 findings; docs J27 (this commit) | G2 path: delta `work/twist-delta-2.md`, architect `work/reviews/arch-review-G2-twist2.md`, judge approve with conditions C1-C5 `work/gates/gate-G2-twist2.md`; ids renumbered I33-I38, D61-D76, X87-X101. All delta jobs merged before the freeze; J15 still parked |
+</pre>
+</div>
+<div class="card">
+<h2>Recent Commits</h2>
+<ul><li><code>2ef6ee3 docs: final records for submission, G3 SUBMIT, chat logs, usage U3</code></li><li><code>e15fda0 docs: G3 SUBMIT after conditions C1-C5</code></li><li><code>12d2469 docs: timeline to 17:40, last green confirmed, clone source corrected</code></li><li><code>54558be docs: R144 final state for G3, README diagram and metrics current (J34)</code></li><li><code>8aa76ef docs: doc review round 3, stale README and METRICS</code></li><li><code>f7adc46 test: G3 webhook receiver files green at HEAD 32c2c40</code></li><li><code>32c2c40 test: G3 C1/C2/C5 at HEAD, clean clone 537/0, capacity re-run, packages approved</code></li><li><code>6c75064 docs: G3 C3 STATUS current, checks.md rows reshaped, pre-G3 checklist rows</code></li><li><code>289f2c9 docs: R144 G3 C4 beyond-spec rows, D1 update, layout deviations recorded (J33)</code></li><li><code>7b8090b docs: G3 judge NO-SUBMIT on records and coverage, conditions C1-C5</code></li><li><code>2e06098 test: maker suite green on main with the app running (537/537)</code></li><li><code>8f37d7b fix: R139 maker tests use their own database so a running app cannot take their webhook jobs (J32)</code></li><li><code>0460dbe docs: log G3 rerun cause and J32</code></li><li><code>93527a7 test: G3 rerun after J31, maker webhook-delivery still flaky on clean clone</code></li><li><code>fb888af docs: move feature freeze to 18:15, fix-sized jobs only</code></li><li><code>af8f03a docs: STATUS last green 42c612a</code></li><li><code>42c612a fix: R139 webhook deliveries run independently so retries keep their schedule (J31)</code></li><li><code>2dcd1be test: events breaker expects seated, DB env defaults unified</code></li><li><code>f4bc6a5 test: G3 clean clone run, curls, capacity section 4 measured</code></li><li><code>f5d1260 test: G3 security pass on c1256ce, 0 product findings</code></li></ul>
+</div>
+</body>
+</html>
