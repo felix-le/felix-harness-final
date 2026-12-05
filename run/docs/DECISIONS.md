@@ -26,6 +26,13 @@ Every gate decision, every default used without an answer, and everything we cho
 | D53 | 13:28 | A lead adds a user only if the user is in a team of the union of subtrees of all teams the lead leads and the target team is inside it | C1 | G2 | judge |
 | D54-D60 | 13:28 | Webhook ownership and lead-filter decisions (owner sees all; same team_id on PATCH no-op; filter at emit time; public events carry team_id; NULL-creator lead hook receives nothing; queued jobs stay; edge cases accepted); implemented in J17a/J19 | twist-delta-1 | G2 | judge |
 | M6 | 13:28 | Accepted risk: a lead moving an event down via an ancestor lead role counts as "leading the new team" | twist-delta-1 M6 | G2 | judge |
+| D53-U | 13:28 | D53 union reading: a lead adds a user only if the user is in a team inside the union of subtrees of all teams he leads and the target team is in that union | Addendum "that subtree" ambiguous; tests/teams-access.test.ts | G2 | judge |
+| D54-O | 13:28 | D54 owner lists and deletes all org webhooks; a lead only his own | Addendum "lead only sees own"; owner full access (rule 2) | G2 | judge |
+| D57-P | 13:28 | D57 public event objects carry `team_id` | Addendum "returned on every event object" | G2 | judge |
+| D58-N | 13:28 | D58 a lead-scope webhook with NULL creator receives nothing; org-scope still receives | Fail closed | G2 | judge |
+| D60-E | 13:28 | D60 edge cases accepted: org hook survives owner demotion; lead hook of a promoted creator gets nothing; hooks of a removed member persist | tests/lead-webhooks.test.ts | G2 | judge |
+| D-C-403 | 13:28 | Event create with `team_id` of an uncovered team of the caller's own org = 403 (other org or unknown = 404) | Addendum "Events and teams"; tests/events-teams.test.ts | G2 | default |
+| D-T-ROOT | 13:28 | POST team with `parent_team_id: null` explicit = root team, owner-only (same as omitted) | Addendum "Only org owners can create root teams" | G2 | default |
 
 Human overrides of a judge decision after a gate are recorded here too.
 
