@@ -15,3 +15,6 @@ http://receiver.evil.com/ , http://evil-receiver/ , http://metadata.google.inter
 ## Held (all pass)
 44 IP encodings/IPv6/userinfo/trailing dot/port/unicode/non-http schemes/2049-char and 1 MB URL all 400 or 413; secret only in 201 create, never in list, deliveries or errors; IDOR across orgs 404 identical to missing org; mass assignment (org_id, secret, id, created_at) ignored; SQLi, __proto__, type confusion, NUL, long ids: no 5xx, no leak; 2 MB body 413/400; 40-burst create fine; /health 200 after.
 Not covered: X49-X55 need a live receiver (delivery-time behaviour) - NOT RUN.
+
+## Re-run 1
+BRK-1 fixed. Depth 5000 -> 400 validation_error; depth 30000 -> 413 payload_too_large; depth 65 -> 400; depth 63 -> 201; depth 5 -> 201. No 500. Full breaker-tests/security/webhooks.test.ts: 68 pass, 1 skipped (DNS), 0 fail. /health 200. `git diff --exit-code run/api/` = 0. Tier: ran.
