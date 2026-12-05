@@ -1,0 +1,77 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J25/run/breaker-tests
+
+ ❯ transfers.test.ts (22 tests | 3 failed) 4770ms
+   ✓ transfer: happy path and visibility > 200 ticket without code; new code differs; holder_email lower-cased; count 1; id/order kept 147ms
+   ✓ transfer: happy path and visibility > order views hide code for transferred ticket, show holder_email; untransferred keep code; staff view shows code 86ms
+   ✓ transfer: happy path and visibility > recipient without account can be target; later registers (mixed case) and holds 93ms
+   ✓ transfer: happy path and visibility > holder with mixed-case account email can transfer (case-insensitive holder) 98ms
+   ✓ transfer: happy path and visibility > imported ticket is transferable by its holder 94ms
+   ✓ transfer: errors and order > auth + ids: 401 anon on both routes, unknown/long/garbage id 404 94ms
+   ✓ transfer: errors and order > 404 before 400: non-holder with bad body gets 404; holder with bad body gets 400 107ms
+   × transfer: errors and order > 400 before 409: void ticket + invalid email -> 400; void + valid -> ticket_void 100ms
+     → expected status 409, got 200: {"ticket":{"id":"tkt_kXzVA2FhuIpvzQVyI8ooQg","order_id":"ord_PBf5EM7SjYUufNB02mzJrQ","event_id":"evt_EefCpnKbuFCCMIJLfSFiJA","ticket_type_id":"tt_Inev25Zzm1SA6QLlJ2Uu5A","ticket_type_name":"Paid","holder_email":"o-mxaupz2q-05774e6l@example.test","holder_name":"T","status":"void","price_cents":500,"t
+   × transfer: errors and order > ticket_checked_in; GET of checked-in ticket still works for holder 85ms
+     → expected status 409, got 200: {"ticket":{"id":"tkt_mBHJIFkKwoD0Qkpep5EoRQ","order_id":"ord_w944ATo9Sde8cfv4-ZuI4Q","event_id":"evt_Lqe7pXCf-y5zQXEVQoXpmw","ticket_type_id":"tt_9KJJd_iMD57O6eq8BpnCaw","ticket_type_name":"GA","holder_email":"o-mxaupz5i-cba8w29x@example.test","holder_name":"T","status":"checked_in","price_cents":0,
+   ✓ transfer: errors and order > transfer_closed: started, cancelled, draft event 232ms
+   ✓ transfer: errors and order > limit: 3 transfers ok (round trip allowed through third parties), 4th -> transfer_limit_reached; count 3 at DB 143ms
+   × transfer: errors and order > refund of transferred ticket by owner voids it for new holder; new holder transfer -> ticket_void 90ms
+     → expected status 409, got 200: {"ticket":{"id":"tkt_4A9blnyoCQky8JyDnJ9Xrw","order_id":"ord_n9K_MnfGN-PeG4Hxb_6OGQ","event_id":"evt_GnssrCoOOOOnuBHYQUoZhg","ticket_type_id":"tt_jBQeWVMB5Zns_0XK0Q4EjQ","ticket_type_name":"Paid","holder_email":"o-mxaupzio-nodqn5vk@example.test","holder_name":"T","status":"void","price_cents":500,"t
+   ✓ transfer: errors and order > transfer to self-case-variant of holder is 400, not a count bump 150ms
+   ✓ transfer: errors and order > injection-ish to_email does not 5xx 82ms
+   ✓ transfer: races > double transfer of same ticket: exactly one 200, others 404, no 5xx  470ms
+   ✓ transfer: races > transfer vs old-code check-in: exactly one outcome, consistent  922ms
+   ✓ transfer: races > transfer vs refund: void -> transfer 409 ticket_void, or transferred then refunded  1003ms
+   ✓ transfer: races > transfer vs transfer-chain: concurrent transfers by successive holders never exceed 3 180ms
+   ✓ transfer: races > transfer vs event cancel: no 5xx, consistent 152ms
+   ✓ transfer: security > code never in any ticket-bearing response for the wrong viewer 153ms
+   ✓ transfer: security > buyer-after-transfer cannot transfer again or read; new holder-of-other-ticket IDOR 144ms
+   ✓ transfer: security > recipient who registers later with same email in other case cannot be pre-empted; mass-assignment in body ignored 143ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  transfers.test.ts > transfer: errors and order > 400 before 409: void ticket + invalid email -> 400; void + valid -> ticket_void
+Error: expected status 409, got 200: {"ticket":{"id":"tkt_kXzVA2FhuIpvzQVyI8ooQg","order_id":"ord_PBf5EM7SjYUufNB02mzJrQ","event_id":"evt_EefCpnKbuFCCMIJLfSFiJA","ticket_type_id":"tt_Inev25Zzm1SA6QLlJ2Uu5A","ticket_type_name":"Paid","holder_email":"o-mxaupz2q-05774e6l@example.test","holder_name":"T","status":"void","price_cents":500,"t
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ transfers.test.ts:152:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  transfers.test.ts > transfer: errors and order > ticket_checked_in; GET of checked-in ticket still works for holder
+Error: expected status 409, got 200: {"ticket":{"id":"tkt_mBHJIFkKwoD0Qkpep5EoRQ","order_id":"ord_w944ATo9Sde8cfv4-ZuI4Q","event_id":"evt_Lqe7pXCf-y5zQXEVQoXpmw","ticket_type_id":"tt_9KJJd_iMD57O6eq8BpnCaw","ticket_type_name":"GA","holder_email":"o-mxaupz5i-cba8w29x@example.test","holder_name":"T","status":"checked_in","price_cents":0,
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ transfers.test.ts:158:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  transfers.test.ts > transfer: errors and order > refund of transferred ticket by owner voids it for new holder; new holder transfer -> ticket_void
+Error: expected status 409, got 200: {"ticket":{"id":"tkt_4A9blnyoCQky8JyDnJ9Xrw","order_id":"ord_n9K_MnfGN-PeG4Hxb_6OGQ","event_id":"evt_GnssrCoOOOOnuBHYQUoZhg","ticket_type_id":"tt_jBQeWVMB5Zns_0XK0Q4EjQ","ticket_type_name":"Paid","holder_email":"o-mxaupzio-nodqn5vk@example.test","holder_name":"T","status":"void","price_cents":500,"t
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ transfers.test.ts:193:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 passed (22)
+   Start at  15:14:48
+   Duration  4.93s (transform 25ms, setup 0ms, collect 25ms, tests 4.77s, environment 0ms, prepare 25ms)
+

@@ -23,7 +23,8 @@ export default async function orders(app: FastifyInstance) {
     const { orderId } = req.params as { orderId: string };
     const v = await visibleOrder(pool, orderId, req.user!.id);
     if (!v) throw notFound();
-    return getOrderBody(pool, v);
+    // Buyer sees `code` only on tickets they still hold; org members who cover the event see all (twist 2 C5a).
+    return getOrderBody(pool, v, { emailLc: req.user!.email.toLowerCase(), staff: !!(v.role && v.covered) });
   });
   app.get('/api/me/orders', auth, async (req) => {
     const scope = `me-orders:${req.user!.id}`;

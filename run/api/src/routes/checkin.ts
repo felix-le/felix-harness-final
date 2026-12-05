@@ -11,7 +11,7 @@ import { assertEventVisible } from '../orders/read.js';
 
 const Body = Type.Object({ code: Type.String({ minLength: 1, maxLength: 128 }) });
 const COLS = `t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name,
-  t.code, t.status, t.price_cents, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at`;
+  t.code, t.status, t.price_cents, t.transfer_count, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at`;
 
 export default async function checkin(app: FastifyInstance) {
   app.post('/api/orgs/:orgId/events/:eventId/check-in', { config: { auth: true } }, async (req) => {
@@ -27,14 +27,15 @@ export default async function checkin(app: FastifyInstance) {
       const found = await tx.query(`SELECT id, status FROM tickets WHERE code = $1 AND event_id = $2`, [code, eventId]);
       if (!found.rows[0]) throw notFound();
       if (ev.rows[0].status === 'cancelled') throw conflict('Ticket is void', 'ticket_void');
-      // Contended (C2): one conditional UPDATE decides the winner.
+      // Contended (C2, I37): one conditional UPDATE decides the winner; the code predicate makes a transferred (old) code lose.
       const upd = await tx.query(
-        `UPDATE tickets SET status = 'checked_in', checked_in_at = now() WHERE id = $1 AND event_id = $2 AND status = 'valid' RETURNING id`,
-        [found.rows[0].id, eventId],
+        `UPDATE tickets SET status = 'checked_in', checked_in_at = now() WHERE code = $1 AND event_id = $2 AND status = 'valid' RETURNING id`,
+        [code, eventId],
       );
       if (!upd.rows[0]) {
-        const cur = await tx.query(`SELECT status FROM tickets WHERE id = $1`, [found.rows[0].id]);
-        if (cur.rows[0]?.status === 'void') throw conflict('Ticket is void', 'ticket_void');
+        const cur = await tx.query(`SELECT status FROM tickets WHERE code = $1 AND event_id = $2`, [code, eventId]);
+        if (!cur.rows[0]) throw notFound(); // the code was swapped by a transfer between the look-up and the UPDATE
+        if (cur.rows[0].status === 'void') throw conflict('Ticket is void', 'ticket_void');
         throw conflict('Ticket already checked in', 'already_checked_in');
       }
       const { rows } = await tx.query(`SELECT ${COLS} FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id WHERE t.id = $1`, [upd.rows[0].id]);

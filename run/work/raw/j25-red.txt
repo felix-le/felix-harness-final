@@ -1,0 +1,40 @@
+ ❯ isErr tests/transfers.test.ts:12:94
+     10|   request(srv.baseUrl, m, p, { token, body, headers });
+     11| const xfer = (id: string, token: string | undefined, to: unknown) => r…
+     12| const isErr = (r: { status: number; body: any }, s: number, c: string)…
+       |                                                                                              ^
+     13| const UNKNOWN = 'tkt_AAAAAAAAAAAAAAAAAAAAAA';
+     14| 
+ ❯ tests/transfers.test.ts:254:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  tests/transfers.test.ts > X99 races and I37 guard proofs > transfer_count CHECK backstop maps to 409 transfer_limit_reached (constraint registered)
+AssertionError: expected error: column "transfer_count" of relatio… { …(15) } to match object { constraint: 'tk_transfer_ck' }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- Object {
+-   "constraint": "tk_transfer_ck",
++ DatabaseError {
++   "constraint": undefined,
+  }
+
+ ❯ tests/transfers.test.ts:264:5
+    262|   it('transfer_count CHECK backstop maps to 409 transfer_limit_reached…
+    263|     const { t } = await one();
+    264|     await expect(pool.query(`UPDATE tickets SET transfer_count = 4 WHE…
+       |     ^
+    265|   });
+    266| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+ Test Files  1 failed (1)
+      Tests  16 failed | 1 passed (17)
+   Start at  20:08:32
+   Duration  1.66s (transform 183ms, setup 0ms, collect 153ms, tests 1.41s, environment 0ms, prepare 30ms)
+
+

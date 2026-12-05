@@ -23,10 +23,7 @@ export const toOrder = (r: any, items: any[]) => ({
   paid_at: r.paid_at ? r.paid_at.toISOString() : null,
 });
 
-/** Who is looking. J25 fills the rule (code only to holder and org owner/staff); today every viewer sees the code. */
-export type Viewer = { userId?: string; email?: string; staffOfOrg?: boolean } | null | undefined;
-
-export const serializeTicket = (r: any, _viewer?: Viewer) => ({
+export const toTicket = (r: any) => ({
   id: r.id,
   order_id: r.order_id ?? null,
   event_id: r.event_id,
@@ -41,11 +38,24 @@ export const serializeTicket = (r: any, _viewer?: Viewer) => ({
   fee_cents: r.fee_cents,
   tax_cents: r.tax_cents,
   refunded_cents: r.refunded_cents ?? null,
+  transfer_count: r.transfer_count ?? 0,
   checked_in_at: r.checked_in_at ? r.checked_in_at.toISOString() : null,
   created_at: r.created_at.toISOString(),
 });
 
-export const toTicket = (r: any) => serializeTicket(r);
+export type Viewer = { emailLc?: string; staff?: boolean };
+
+/** Viewer rule (twist 2 C5a): `code` only for the current holder (email, case-insensitive) and org owner/staff. */
+export const serializeTicket = (r: any, viewer: Viewer) => {
+  const t = toTicket(r);
+  if (viewer.staff || (viewer.emailLc !== undefined && String(r.holder_email).toLowerCase() === viewer.emailLc)) return t;
+  const { code: _c, ...rest } = t;
+  return rest;
+};
+
+export const TICKET_COLS = `t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name,
+  t.code, t.status, t.price_cents, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.transfer_count, t.checked_in_at, t.created_at`;
+export const TICKET_FROM = `FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id`;
 
 /** 192 random bits, base64url (I18). */
 export const newCode = () => randomBytes(24).toString('base64url');
@@ -70,7 +80,7 @@ export async function issueTickets(tx: Tx, orderId: string, eventId: string, hol
     `INSERT INTO tickets (id, order_id, event_id, ticket_type_id, holder_email, holder_email_lc, holder_name, code, price_cents, price_paid_cents, fee_cents, tax_cents)
      SELECT u.id, $1, $2, u.tt, $3, lower($3), $4, u.code, u.price, u.paid, u.fee, u.tax
        FROM unnest($5::text[], $6::text[], $7::text[], $8::bigint[], $9::bigint[], $10::bigint[], $11::bigint[]) AS u(id, tt, code, price, paid, fee, tax)
-     RETURNING id, order_id, event_id, ticket_type_id, holder_email, holder_name, code, status, price_cents, price_paid_cents, fee_cents, tax_cents, refunded_cents, checked_in_at, created_at, seq`,
+     RETURNING id, order_id, event_id, ticket_type_id, holder_email, holder_name, code, status, price_cents, price_paid_cents, fee_cents, tax_cents, refunded_cents, transfer_count, checked_in_at, created_at, seq`,
     [orderId, eventId, holder.email, holder.name, ids, tts, codes, prices, paids, fees, taxes],
   );
   rows.sort((a: any, b: any) => a.seq - b.seq);

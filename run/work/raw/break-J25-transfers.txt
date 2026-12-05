@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J25/run/breaker-tests
+
+ ✓ transfers.test.ts (22 tests) 4622ms
+   ✓ transfer: races > double transfer of same ticket: exactly one 200, others 404, no 5xx  453ms
+   ✓ transfer: races > transfer vs old-code check-in: exactly one outcome, consistent  918ms
+   ✓ transfer: races > transfer vs refund: void -> transfer 409 ticket_void, or transferred then refunded  983ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  15:14:32
+   Duration  4.78s (transform 24ms, setup 0ms, collect 25ms, tests 4.62s, environment 0ms, prepare 23ms)
+
