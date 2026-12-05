@@ -1,4 +1,4 @@
-Received at 14:53 ET · elapsed ****4:0-297**** · source: work/twist2.md (human, /twist) · saved verbatim below
+Received at 14:53 ET · elapsed ****4:03**** · source: work/twist2.md (human, /twist) · saved verbatim below
 
 # Addendum B: Promo codes, transfers, reserved seats and fees
 
