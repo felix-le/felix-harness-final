@@ -45,3 +45,5 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J9 smoke | API_PORT=8083 docker compose -p j9 up --build -d; GET :8083/health | 0 | Pass (200) | maker J9 | 12:13 | ran |
 | J9 breaker contract+edge+X8+X61 (checkin 13, attendees 16) | `npm --prefix breaker-tests test` (API_URL :8083) | 1 | 1 J9 fail (F1 event_cancelled) / 390 pass / 3 skipped = NOT RUN (webhooks); 7 harness-env fails not J9 | test-breaker J9 | 12:18 | ran |
 | J9 guard proof check-in conditional UPDATE (drop `AND status='valid'`, checkin.ts:30) | proof stack :8089, breaker tests | 1 | 6 fail for that reason; api/ diff 0 | test-breaker J9 | 12:18 | ran |
+| F1 RED: cancelled-event check-in expected ticket_void got event_cancelled | npx vitest run tests/checkin.test.ts | 1 | Fail (RED) | maker | 12:20 | T1 |
+| F1 GREEN full suite | docker compose -p j9 run --build --rm test | 0 | Pass | maker | 12:20 | T1 |

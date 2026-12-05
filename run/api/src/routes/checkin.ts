@@ -24,7 +24,7 @@ export default async function checkin(app: FastifyInstance) {
       const { code } = parseBody(req, Body);
       const found = await tx.query(`SELECT id, status FROM tickets WHERE code = $1 AND event_id = $2`, [code, eventId]);
       if (!found.rows[0]) throw notFound();
-      if (ev.rows[0].status === 'cancelled') throw conflict('Event is cancelled', 'event_cancelled');
+      if (ev.rows[0].status === 'cancelled') throw conflict('Ticket is void', 'ticket_void');
       // Contended (C2): one conditional UPDATE decides the winner.
       const upd = await tx.query(
         `UPDATE tickets SET status = 'checked_in', checked_in_at = now() WHERE id = $1 AND event_id = $2 AND status = 'valid' RETURNING id`,

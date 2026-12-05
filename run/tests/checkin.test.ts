@@ -42,13 +42,13 @@ describe('check-in', () => {
     expect((await ticketsOf(other.event.id))[0].status).toBe('valid');
   });
 
-  it('cancelled event -> 409 event_cancelled', async () => {
+  it('check-in on a cancelled event returns 409 ticket_void', async () => {
     const fx = await mkFx(srv.baseUrl);
     await buyFree(srv.baseUrl, fx);
     const [t] = await ticketsOf(fx.event.id);
     await pool.query(`UPDATE events SET status = 'cancelled' WHERE id = $1`, [fx.event.id]);
     await pool.query(`UPDATE tickets SET status = 'valid' WHERE id = $1`, [t.id]);
-    isErr(await post(`${fx.base}/check-in`, fx.owner.token, { code: t.code }), 409, 'event_cancelled');
+    isErr(await post(`${fx.base}/check-in`, fx.owner.token, { code: t.code }), 409, 'ticket_void');
   });
 
   it('100 parallel check-ins of one code -> exactly one 200, 99 x 409 already_checked_in', async () => {
