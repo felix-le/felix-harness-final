@@ -1,0 +1,3 @@
+# Repo-root entry point: `docker compose up` here starts the same stack as run/docker-compose.yml.
+include:
+  - path: run/docker-compose.yml

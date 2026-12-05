@@ -9,7 +9,7 @@
 //
 // Do not copy another spec's values. The two blocks at the end are EXAMPLES only.
 
-import { api, setErrorShape, type Res } from "./helpers.ts";
+import { api, setErrorShape, uniqueEmail, type Res } from "./helpers.ts";
 
 export type ApiProfile = {
   /** Path prefix of the day's API: "" or "/api" (CONTRACT). Unknown-route probes use it. */
@@ -53,7 +53,26 @@ export type ApiProfile = {
   nonJson?: { name: string; run: () => Promise<Res>; status: number; header?: string }[];
 };
 
-export const PROFILE: ApiProfile | null = null;
+export const PROFILE: ApiProfile | null = {
+  prefix: "/api",
+  idType: "code",
+  missingId: "evt_AAAAAAAAAAAAAAAAAAAAAA",
+  badId: "a.b",
+  malformedIdStatus: 404,
+  missingIdStatus: 404,
+  auth: "bearer",
+  idRoute: "/api/events/:id",
+  authIdRoute: "/api/orgs/:id",
+  postRoute: "/api/auth/register",
+  nulProbe: { method: "POST", path: "/api/auth/register", body: { email: "nul@example.com", password: "secret12345", name: "a\u0000b" }, auth: false },
+  getToken: async () => {
+    const email = uniqueEmail("fw"), password = "secret12345";
+    const r = await api("POST", "/api/auth/register", { email, password, name: "fw" });
+    return r.body.token;
+  },
+  idRouteMethods: [],
+  contended: { none: "J1 scaffold has no contended write; CONTRACT contended writes (orders, waitlist) arrive in later jobs" },
+};
 
 /** Return the filled profile or throw a loud, explicit failure. Never skip, never guess. */
 export function requireProfile(): ApiProfile {

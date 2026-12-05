@@ -4,14 +4,14 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J1-scaffold |
+| Branch | job/J2-auth |
 | Worktrees open | none (parked / running job worktrees) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s1 |
-| Step | 4 scaffold (J1) |
+| Step | 5 build (J2 next) |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J1 scaffold / 15 (T1) |
+| Job | J2 auth / 15 (T1) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
