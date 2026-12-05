@@ -53,6 +53,7 @@ export type ApiProfile = {
   nonJson?: { name: string; run: () => Promise<Res>; status: number; header?: string }[];
 };
 
+let contendedEv: Promise<{ eid: string; tt: string }> | undefined;
 const contendedSlug = "race-" + Math.random().toString(36).slice(2, 10);
 
 export const PROFILE: ApiProfile | null = {
@@ -73,7 +74,20 @@ export const PROFILE: ApiProfile | null = {
     return r.body.token;
   },
   idRouteMethods: [], // CONTRACT: only GET exists on /api/orgs/{orgId}
-  contended: { n: 10, run: (i, token) => api("POST", "/api/orgs", { name: "race", slug: contendedSlug }, { token }) },
+  // J5: parallel orders on ONE ticket type (5 units): must be only 201 / 409 sold_out, never 5xx.
+  contended: { n: 10, run: async (i, token) => {
+    contendedEv ??= (async () => {
+      const u = await api("POST", "/api/auth/register", { email: uniqueEmail("ce"), password: "secret12345", name: "o" });
+      const t = u.body.token;
+      const o = (await api("POST", "/api/orgs", { name: "Org", slug: "c-" + contendedSlug }, { token: t })).body.org;
+      const e = (await api("POST", `/api/orgs/${o.id}/events`, { title: "E", timezone: "UTC", starts_at_local: "2031-06-01T10:00", ends_at_local: "2031-06-01T12:00" }, { token: t })).body.event;
+      const tt = (await api("POST", `/api/orgs/${o.id}/events/${e.id}/ticket-types`, { name: "GA", price_cents: 100, quantity: 5 }, { token: t })).body.ticket_type;
+      await api("POST", `/api/orgs/${o.id}/events/${e.id}/publish`, undefined, { token: t });
+      return { eid: e.id as string, tt: tt.id as string };
+    })();
+    const { eid, tt } = await contendedEv;
+    return api("POST", `/api/events/${eid}/orders`, { items: [{ ticket_type_id: tt, quantity: 1 }] }, { token, headers: { "idempotency-key": `c-${i}-${Math.random()}` } });
+  } },
 };
 
 /** Return the filled profile or throw a loud, explicit failure. Never skip, never guess. */

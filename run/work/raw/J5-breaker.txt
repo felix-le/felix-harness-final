@@ -1,0 +1,164 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J5/run/breaker-tests
+
+ ✓ security/scaffold.test.ts (12 tests) 335ms
+ ✓ security/orgs.test.ts (21 tests) 630ms
+ ✓ security/orders.test.ts (14 tests) 666ms
+ ✓ security/events.test.ts (27 tests) 895ms
+ ✓ events.test.ts (38 tests) 1513ms
+ ✓ auth.test.ts (34 tests) 3614ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  1036ms
+   ✓ login limit (spec :145) > 429 replies are not counted: further attempts stay 429 and 400-validation not limited  755ms
+ ✓ orgs.test.ts (14 tests) 3789ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  769ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  2195ms
+ ✓ orders.test.ts (27 tests) 4064ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1078ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  971ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  389ms
+ ❯ expiry.test.ts (5 tests | 4 failed) 4799ms
+   × hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold 2ms
+     → run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+   × hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer 1328ms
+     → expected 409 to be 201 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored 1240ms
+     → expected +0 to be 3 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx 1161ms
+     → expected +0 to be 5 // Object.is equality
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  1067ms
+ ❯ framework.test.ts (17 tests | 1 failed) 43821ms
+   ✓ framework: routing, ids and enumeration (every spec) > unknown route without token → 404 in the CONTRACT error shape (no global auth) 22ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 59ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 23ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 24ms
+   ✓ framework: routing, ids and enumeration (every spec) > id above Node's header limit (~16 KB): 431 is information only; never 414 or 5xx 2ms
+   ✓ framework: routing, ids and enumeration (every spec) > enumeration: missing id → missingIdStatus, wrong-format id → malformedIdStatus (two separate CONTRACT values) 34ms
+   ✓ framework: routing, ids and enumeration (every spec) > id route, other CONTRACT methods (idRouteMethods): missing and wrong-format id → CONTRACT statuses, never 5xx 23ms
+   ✓ framework: input > NUL byte (\u0000) in a string field → 400, never 500 2ms
+   ✓ framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503) 93ms
+   ✓ framework: tokens (C1 token / roles) > token signed with a wrong secret → 401 4ms
+   ✓ framework: tokens (C1 token / roles) > alg:none token → 401 2ms
+   ✓ framework: non-JSON success routes > each nonJson route: right status, header present, body is not the JSON error shape 0ms
+   × framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable 8022ms
+     → expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  382ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5019ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30023ms
+   ✓ framework: body limit and stalled bodies > /health is 200 after the bad requests above 6ms
+ ✓ security/auth.test.ts (63 tests) 66223ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  326ms
+   ✓ limiter (X63-X66) > X63 case variants share the counter; other email unaffected  495ms
+   ✓ limiter (X63-X66) > X63b whitespace/padded variants cannot dodge limiter  599ms
+   ✓ limiter (X63-X66) > X64 30 parallel wrong: 10x401 + 20x429; 20 parallel correct all 200  482ms
+   ✓ limiter (X63-X66) > X66 unknown email x11  431ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62450ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold
+AssertionError: run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+ ❯ expiry.test.ts:22:83
+     20| describe("hold expiry (ORDER_HOLD_SECONDS small)", () => {
+     21|   it("stack has small hold", async () => {
+     22|     expect(HOLD, "run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the targ…
+       |                                                                                   ^
+     23|     const s = await setup({ name: "A", price_cents: 10, quantity: 1 });
+     24|     const r = await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer
+AssertionError: expected 409 to be 201 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 409[39m
+
+ ❯ expiry.test.ts:36:23
+     34|     await sleep(HOLD * 1000 + 1200);
+     35|     const r2 = await order(s.e.id, u2.token, [{ ticket_type_id: s.t.id…
+     36|     expect(r2.status).toBe(201);
+       |                       ^
+     37|   });
+     38|   it("after expiry public remaining restored", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored
+AssertionError: expected +0 to be 3 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:45:34
+     43|     const r = await api("GET", `/api/events/${s.e.id}`);
+     44|     const tt = (r.body.ticket_types ?? []).find((t: any) => t.id === s…
+     45|     if (tt) expect(tt.remaining).toBe(3);
+       |                                  ^
+     46|     void get;
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx
+AssertionError: expected +0 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:57:55
+     55|     const w2 = await wave();
+     56|     expect(w2.filter((r) => r.status >= 500).length).toBe(0);
+     57|     expect(w2.filter((r) => r.status === 201).length).toBe(5);
+       |                                                       ^
+     58|   });
+     59|   it("replay of an expired order returns original body (contract: repl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  framework.test.ts > framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable
+AssertionError: expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+
+[32m- Expected:[39m 
+/^HTTP\/1\.1 413/
+
+[31m+ Received:[39m 
+"HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+x-content-type-options: nosniff
+cache-control: no-store
+content-length: 65
+Date: Sat, 05 Dec 2026 17:09:42 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{\"error\":{\"code\":\"validation_error\",\"message\":\"Invalid request\"}}"
+
+ ❯ framework.test.ts:221:20
+    219|     const body = Buffer.alloc(BODY_LIMIT * 4, 65);
+    220|     const r = await raw(head(R.postRoute, `Content-Length: ${body.leng…
+    221|     expect(r.data).toMatch(/^HTTP\/1\.1 413/);
+       |                    ^
+    222|     expect(r.data.length).toBeGreaterThan(0); // readable response (er…
+    223|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed | 9 passed (11)
+      Tests  5 failed | 267 passed (272)
+   Start at  12:09:41
+   Duration  66.43s (transform 231ms, setup 0ms, collect 612ms, tests 130.35s, environment 1ms, prepare 350ms)
+

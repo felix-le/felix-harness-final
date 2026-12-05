@@ -4,18 +4,18 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J5-orders-create, job/J12-webhook-delivery |
-| Worktrees open | wt-J5, wt-J12 |
+| Branch | job/J12-webhook-delivery, job/J6-pay-cancel-expiry, job/J9-checkin-attendees-export |
+| Worktrees open | wt-J12, wt-J6, wt-J9 |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s1 |
 | Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J5 orders ∥ J12 webhook-delivery / 15 (T1) |
+| Job | J12 breakers; J6 pay ∥ J9 check-in / 15 (T1) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
-| Last green commit | e19be19 |
+| Last green commit | a7ede45 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
