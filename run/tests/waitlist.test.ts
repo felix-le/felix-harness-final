@@ -208,12 +208,23 @@ describe('inventory vs waitlist (X62, X67)', () => {
     expect(await remainingOf(U(), ev, tt)).toBe(0);
     expect(await wlCount(tt)).toBe(1);
   });
+  it('remaining is 0 while the waitlist is non-empty, even after hold expiry before the sweeper', async () => {
+    const s = await mkSale(U(), [{ quantity: 1 }]);
+    const [ev, tt] = [s.event.id, s.types[0].id];
+    const o = await buy(s, 1);
+    await mkWaiter(U(), ev, tt);
+    await expireNow(o.body.order.id);
+    expect(await remainingOf(U(), ev, tt)).toBe(0);
+    // settle: a stranger's write under the lock materialises the expiry and promotes the waiter (keeps the I12 check clean)
+    isErr(await buy(s, 1, (await mkUser(U())).token), 409, 'sold_out');
+    await until(async () => (await wlCount(tt)) === 0);
+  });
   it('I12: no ticket type has a waitlist and remaining > 0', async () => {
     const r = await pool.query(
       `SELECT t.id FROM ticket_types t WHERE EXISTS (SELECT 1 FROM waitlist_entries w WHERE w.ticket_type_id = t.id)
          AND t.quantity - t.sold_qty - COALESCE((SELECT SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id
               WHERE oi.ticket_type_id = t.id AND o.status = 'pending' AND o.expires_at > now()), 0) > 0`,
     );
-    expect(r.rowCount).toBe(0);
+    expect(r.rows).toEqual([]);
   });
 });

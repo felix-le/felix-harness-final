@@ -16,7 +16,8 @@ export const EVENT_COLS = `e.id, e.seq, e.org_id, e.title, e.description, e.time
   e.starts_at, e.ends_at, e.status, e.has_cover, e.created_at, e.updated_at`;
 
 export const TT_COLS = `t.id, t.seq, t.event_id, t.name, t.price_cents, t.quantity, t.max_per_order, t.sales_start, t.sales_end,
-  t.sold_qty, t.created_at, (t.quantity - t.sold_qty - ${HELD_SQL}) AS remaining_raw`;
+  t.sold_qty, t.created_at, (CASE WHEN EXISTS (SELECT 1 FROM waitlist_entries w WHERE w.ticket_type_id = t.id) THEN 0
+    ELSE t.quantity - t.sold_qty - ${HELD_SQL} END) AS remaining_raw`;
 
 const localStr = (s: string) => formatLocal(parseLocal(s)!);
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
