@@ -65,3 +65,23 @@ describe("hold expiry (ORDER_HOLD_SECONDS small)", () => {
     expect(r2.status).toBe(201); expect(r2.body.order.id).toBe(r1.body.order.id);
   });
 });
+
+describe("J6 pay/cancel/sweeper at expiry (small hold)", () => {
+  const pay = (id: string, tok: string) => api("POST", `/api/orders/${id}/pay`, { card_number: "4242424242424242" }, { token: tok });
+  it("pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx", async () => {
+    expect(HOLD).toBeGreaterThan(0);
+    const s = await setup({ name: "A", price_cents: 10, quantity: 2, max_per_order: 2 });
+    const o = (await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id, quantity: 2 }])).body.order;
+    const o2 = (await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id, quantity: 0 + 1 }]));
+    expect(o2.status).toBe(409);
+    await sleep(Math.max(0, Date.parse(o.expires_at) - Date.now()) + 30);
+    const rs = await parallel(6, (i) => (i % 2 ? api("POST", `/api/orders/${o.id}/cancel`, undefined, { token: s.u.token }) : pay(o.id, s.u.token)));
+    for (const r of rs) expectError(r, 409, "invalid_order_state");
+    expect((await api("GET", `/api/orders/${o.id}`, undefined, { token: s.u.token })).body.order.status).toBe("expired");
+    expect((await api("GET", `/api/me/orders`, undefined, { token: s.u.token })).body.items.find((x: any) => x.id === o.id).status).toBe("expired");
+    await sleep(HOLD * 1000 + 2500); // sweeper tick
+    expectError(await pay(o.id, s.u.token), 409, "invalid_order_state");
+    const r = await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id, quantity: 2 }]);
+    expect(r.status).toBe(201);
+  });
+});

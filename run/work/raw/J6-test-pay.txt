@@ -1,0 +1,17 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J6/run/breaker-tests
+
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ pay.test.ts (18 tests) 4044ms
+   ✓ pay success > parallel double-pay: exactly one 200, one ledger row, tickets once  1092ms
+   ✓ pay success > pay vs cancel race: consistent end state  1255ms
+   ✓ invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run  396ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  12:19:46
+   Duration  4.19s (transform 23ms, setup 0ms, collect 23ms, tests 4.04s, environment 0ms, prepare 25ms)
+
