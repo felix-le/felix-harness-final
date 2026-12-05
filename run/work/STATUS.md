@@ -8,9 +8,9 @@
 | Worktrees open | wt-J15 (docs, parked) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
-| Session | s2 |
-| Step | 7 full break next (twist 1 delta merged) |
-| Gate | G2 APPROVED, conditions met; G3 pending |
+| Session | s4 |
+| Step | twist 2 received during step 7 (break stops at next boundary, full break restarts after delta) |
+| Gate | G2 (twist 2) pending |
 | Job | none running; J15 docs parked (job/J15-docs, wt-J15) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze (fixes only) |
