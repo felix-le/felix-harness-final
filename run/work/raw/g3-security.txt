@@ -1,0 +1,232 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/refunds.test.ts (16 tests) 1580ms
+ ✓ security/waitlist.test.ts (10 tests) 1785ms
+   ✓ waitlist promotion > race: join while the unit is released; each waiter ends listed or with an order, never both or none  449ms
+ ✓ security/lead-money.test.ts (12 tests) 1798ms
+ ✓ security/checkin.test.ts (15 tests) 1805ms
+Error response from daemon: No such container: s7b-db-1
+ ❯ security/event-scope.test.ts (41 tests | 41 skipped) 192ms
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types valid: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types malformed: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types empty: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > PATCH ticket-types malformed: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > PATCH ticket-types real tt: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees ?q=: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees bad q: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees bad limit: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees.csv: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in valid code: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in empty body: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in bad type: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in NUL: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST import json (not multipart): uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST event cancel: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET orders by event: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart valid csv: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart no file: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart bad utf8: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover png: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover non-image: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover no file: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > oversize multipart (>1 MiB import, >5 MiB cover) to uncovered event is 404, not 413/400
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > no unauth/cross-org distinction either: non-member and covered-vs-uncovered all 404 on cancel
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > covered staff keep 403 on owner-only cancel (not 404) and lead of B also 403 on B
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > attendees / CSV for covered staff contain no rows of uncovered events; uncovered CSV has no body rows
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > attendee list ?q= of buyer's email on uncovered event does not leak
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > org orders list: M sees only A-subtree/none orders; L (lead of B) sees B; N (no team) sees all; owner all
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > owner cursor replayed by staff M / L never reveals other roles' rows; no 500
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > cursor tampering on org orders: 400 or filtered, never 500/leak
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > orders list ?event_id-style filters (if ignored or honoured) never expose B to M
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > by-event orders route does not exist or is filtered
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > staff M reading order of uncovered event by id: 404 identical to unknown order
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > pay/cancel by non-buyer: uncovered staff 404, covered staff 403, buyer ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > buyer access unaffected: own orders, tickets, event public, even if buyer is also uncovered staff
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > check-in: codes of uncovered event via covered event route -> 404; via uncovered route -> 404; covered ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > write attempts by uncovered staff leave no trace (ticket types, cover, import)
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > cover GET (public) unaffected by teams; covered PUT ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > team membership change takes effect immediately (no stale scope); removing last team gives all
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > SQL-ish ids and long ids in path stay 404 for staff in teams
+ ✓ security/events.test.ts (27 tests) 2004ms
+ ✓ security/team-events.test.ts (28 tests) 2035ms
+stdout | security/webhook-lead.test.ts > J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?
+demoted-lead create [33m403[39m list [33m403[39m {"error":{"code":"forbidden","message":"Forbidden"}} hook whk_NG4EiEpBjma1HqbbXjB44w
+
+ ✓ security/step7-short.test.ts (26 tests) 2637ms
+   ✓ promo mass assignment, injection, types, overflow > create: injection / types / overflow -> 400, never 5xx  393ms
+ ✓ security/seats-j24a.test.ts (5 tests) 785ms
+ ✓ security/pay.test.ts (16 tests) 819ms
+Error response from daemon: No such container: s7b-db-1
+Error response from daemon: No such container: s7b-db-1
+stderr | security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+NOT RUN: no docker/psql access
+
+ ❯ security/event-cancel.test.ts (8 tests | 1 failed) 752ms
+   ✓ event cancel authz > other org owner / non-member / buyer / anon / staff; nothing changes 69ms
+   ✓ event cancel authz > SQLi and long ids in path 56ms
+   ✓ event cancel authz > mass assignment / odd bodies are ignored 83ms
+   ✓ event cancel authz > second cancel 409; parallel cancels: exactly one 200 80ms
+   ✓ event cancel vs refunds / pay > refund after cancel is rejected; no second ledger refund 159ms
+   ✓ event cancel vs refunds / pay > pay / cancel of pending order after event cancel: 409, never double effects 78ms
+   ✓ event cancel vs refunds / pay > parallel pay + refund + cancel: ledger consistent, no 5xx 109ms
+   × event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids 55ms
+     → expected null not to be null
+ ✓ security/orders.test.ts (14 tests) 1013ms
+ ✓ security/teams-chain.test.ts (21 tests) 2939ms
+   ✓ J20 chain: lead webhooks > webhook created while lead, event then moved out: no job for the lead; moved back: job again; demoted lead's hook keeps existing but is mute  777ms
+ ✓ security/teams.test.ts (18 tests) 1025ms
+ ✓ security/scaffold.test.ts (12 tests) 269ms
+ ✓ security/orgs.test.ts (21 tests) 998ms
+ ✓ security/step7-role-matrix.test.ts (3 tests) 424ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 528ms
+ ✓ security/step7-sweep.test.ts (24 tests) 4462ms
+   ✓ step7 auth: every authenticated route > 401 for every route x bad credential  571ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: path params  1248ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: every body field x hostile value  1475ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 4739ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST x actors x events  353ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST (bad body) x actors x events  344ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH x actors x events  416ms
+ ✓ security/webhook-lead.test.ts (8 tests) 5466ms
+   ✓ J19 security: lead-owned webhooks > ownership: lead B cannot see/delete/list-deliveries of lead A hook; same 404 shape as missing; owner sees all  560ms
+   ✓ J19 security: lead-owned webhooks > cross-org: other org owner/lead gets 404 on every webhook route; other org's id in own org 404  698ms
+   ✓ J19 security: lead-owned webhooks > roles: staff (no team), member, non-member, anon cannot create/list/delete (403/404/401)  496ms
+   ✓ J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?  382ms
+   ✓ J19 security: lead-owned webhooks > mass assignment: created_by / owner / scope / org_id / id / secret ignored or 400; hook stays owned by caller  1147ms
+   ✓ J19 security: lead-owned webhooks > fire-time filter: lead hook gets only led events (subtree yes; ancestor/sibling/no-team no); owner gets all  1252ms
+   ✓ J19 security: lead-owned webhooks > other event types (refund, check-in, cancel) respect the lead filter; demoted lead receives nothing, regains on re-add  772ms
+ ✓ security/upload.test.ts (21 tests) 16667ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15007ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  605ms
+ ✓ security/webhook-delivery.test.ts (6 tests) 28965ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  768ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2579ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5581ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  13021ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  5844ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  1100ms
+ ✓ security/auth.test.ts (63 tests) 65282ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  344ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62257ms
+ ❯ security/step7-webhooks-real.test.ts (5 tests | 2 failed) 75214ms
+   × X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s 22034ms
+     → expected 4 to be 5 // Object.is equality
+   × X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops 9022ms
+     → expected [ 500, 500 ] to deeply equal [ 500, 500, 200 ]
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8227ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27726ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8098ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/event-scope.test.ts [ security/event-scope.test.ts ]
+Error: Command failed: docker exec -i s7b-db-1 psql -U postgres -d app -qAt
+Error response from daemon: No such container: s7b-db-1
+
+ ❯ sql security/event-scope.test.ts:9:28
+
+ ❯ ev security/event-scope.test.ts:21:13
+ ❯ security/event-scope.test.ts:41:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+AssertionError: expected null not to be null
+ ❯ security/event-cancel.test.ts:108:113
+    106| describe("event cancel webhook payloads (SQL)", () => {
+    107|   it("only own-org data, no ticket codes, no foreign ids", async () =>…
+    108|     if (sql("select 1") === null) { console.warn("NOT RUN: no docker/p…
+       |                                                                                                                 ^
+    109|     const { ev, tt } = await mkEvent(org, A.token); const { tickets } …
+    110|     const other = await mkEvent(org2, C.token); const ob = await buy(o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s
+AssertionError: expected 4 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 4[39m
+
+ ❯ security/step7-webhooks-real.test.ts:44:22
+     42|     await sleep(22000);
+     43|     const d = await deliveries(w);
+     44|     expect(d.length).toBe(5);
+       |                      ^
+     45|     expect(d.map((x) => x.attempt)).toEqual([1, 2, 3, 4, 5]);
+     46|     expect(new Set(d.map((x) => x.event_id)).size).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops
+AssertionError: expected [ 500, 500 ] to deeply equal [ 500, 500, 200 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    500,[22m
+[2m    500,[22m
+[32m-   200,[39m
+[2m  ][22m
+
+ ❯ security/step7-webhooks-real.test.ts:58:41
+     56|     await buyAndPay(); await sleep(9000);
+     57|     const d = await deliveries(w);
+     58|     expect(d.map((x) => x.status_code)).toEqual([500, 500, 200]);
+       |                                         ^
+     59|   }, 30000);
+     60| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 22 passed (25)
+      Tests  3 failed | 465 passed | 42 skipped (510)
+   Start at  16:26:31
+   Duration  75.47s (transform 833ms, setup 0ms, collect 1.43s, tests 224.18s, environment 2ms, prepare 905ms)
+
+=== rerun
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/event-cancel.test.ts (8 tests) 565ms
+ ✓ security/event-scope.test.ts (41 tests) 642ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 2505ms
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75184ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22035ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9031ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8267ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27719ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8069ms
+
+ Test Files  4 passed (4)
+      Tests  75 passed (75)
+   Start at  16:27:57
+   Duration  75.36s (transform 88ms, setup 0ms, collect 142ms, tests 78.90s, environment 0ms, prepare 95ms)
+
+=== sweep
+## localhost:8093/events/1%27%20OR%201=1--
+{"error":{"code":"not_found","message":"Not found"}} [404]
+## localhost:8093/orgs/0
+{"error":{"code":"not_found","message":"Not found"}} [404]
+## localhost:8093/tickets/abc
+{"error":{"code":"not_found","message":"Not found"}} [404]
+## -H Authorization: Bearer localhost:8093/orgs
+{"error":{"code":"not_found","message":"Not found"}} [404]
+## -H Authorization: Bearer eyJhbGciOiJub25lIn0.e30. localhost:8093/orgs
+{"error":{"code":"not_found","message":"Not found"}} [404]
+## -X POST -H content-type: application/json -d {"__proto__":{"x":1},"email":"a @b.co","password":"x"} localhost:8093/auth/login
+{"error":{"code":"not_found","message":"Not found"}} [404]
+## -X POST -H content-type: application/json --data-binary @/private/tmp/claude-501/s/422111690519/scratchpad/big localhost:8093/auth/login
+{"error":{"code":"payload_too_large","message":"Body too large"}} [413]
+## localhost:8093/health
+{"status":"ok"} [200]
