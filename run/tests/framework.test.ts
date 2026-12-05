@@ -202,6 +202,14 @@ describe('body handling', () => {
   const post = (body: unknown, extra: { contentType?: string; chunks?: Buffer[] } = {}) =>
     request(srv.baseUrl, 'POST', '/t/items/known/echo', { token: 't', body, ...extra });
 
+  it('deep nested JSON on a parseBody route returns 400', async () => {
+    for (const n of [5000, 30000]) {
+      const deep = '['.repeat(n) + ']'.repeat(n);
+      expectErr(await post(`{"name":"ok","extra":${deep}}`), 400, 'validation_error');
+      expectErr(await post(deep), 400, 'validation_error');
+    }
+  });
+
   it('valid body is echoed and unknown fields are dropped', async () => {
     const r = await post({ name: 'ok', extra: 1 });
     expect(r.status).toBe(200);

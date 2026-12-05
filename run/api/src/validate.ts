@@ -27,9 +27,24 @@ export function hasNul(root: unknown): boolean {
   return false;
 }
 
+const MAX_DEPTH = 64;
+
+/** True when nesting exceeds MAX_DEPTH (iterative, so never overflows the stack). */
+export function tooDeep(root: unknown): boolean {
+  const stack: Array<[unknown, number]> = [[root, 1]];
+  while (stack.length) {
+    const [v, d] = stack.pop()!;
+    if (v && typeof v === 'object') {
+      if (d > MAX_DEPTH) return true;
+      for (const x of Object.values(v)) stack.push([x, d + 1]);
+    }
+  }
+  return false;
+}
+
 /** Check a value against a TypeBox schema (no coercion). Unknown fields are dropped, never stored. */
 export function check<T extends TSchema>(schema: T, value: unknown): Static<T> {
-  if (value === BAD_BODY || value === undefined || hasNul(value) || !Value.Check(schema, value)) throw validation();
+  if (value === BAD_BODY || value === undefined || tooDeep(value) || hasNul(value) || !Value.Check(schema, value)) throw validation();
   return Value.Clean(schema, structuredClone(value)) as Static<T>;
 }
 
