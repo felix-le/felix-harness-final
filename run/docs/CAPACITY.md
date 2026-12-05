@@ -120,21 +120,21 @@ This section is the **one source** for the body limit and every server timeout; 
 ## 4. Proof: assumed vs measured (`ran` only)
 | Check | Assumed | Measured | Test | Verdict |
 |---|---|---|---|---|
-| Peak RPS sustained, no errors | 150 RPS × 60 s sustained, 400 RPS × 10 s spike, 0 errors | | | |
-| p95 latency, sustained | < 300 ms | | | |
-| p95 latency, spike | < 1 s | | | |
-| 5xx errors | 0 | | | |
-| Race burst on one record: invariants hold, done < 5 s, 0 5xx | 200 racers on 50 units → exactly 50 × 201; drain ≈ 1.0 s | | | |
-| Rows / DB size after one load run (fresh DB, before vs after; if not measurable, delete this row, never INCONCLUSIVE + PASS) | ≈ 18,200 rows, ≈ 5.5 MB added | | | |
-| Largest response body seen | ≤ 70 KB | | | |
-| Global invariant query after the run | holds | | | |
-| Server alive after the run (`/health` 200) | yes | | | |
-| CPU of `api` / `db` containers at the spike (`docker stats`) | api < 80%, db < 60% | | | |
-| Client send lag (from `paced()`) | < 10 ms | | | |
-| argon2 hashes per second (100 parallel registers, 100 parallel logins; hashes/s and p95) | ≥ 100 hashes/s on ≥ 4 cores | | | |
-| Hot-row hold time h (measured directly: race burst drain time ÷ writes) | ≈ 5 ms | | | |
+| Peak RPS sustained, no errors | 150 RPS × 60 s sustained, 400 RPS × 10 s spike, 0 errors | 150.0 RPS x 60 s (9,000 req) and 400.0 RPS x 10 s (4,000 req, 8 client processes): 0 5xx, 0 network errors, 0 4xx | g3-capacity.ts | PASS |
+| p95 latency, sustained | < 300 ms | 6.7 ms overall (slowest route GET ledger 13.2 ms; POST order 6.5 ms), 2xx only | g3-capacity.ts | PASS |
+| p95 latency, spike | < 1 s | 15.1 ms overall (POST order 19.9 ms, max 71.7 ms); client send lag p95 1.36 ms (< 10 ms, conclusive) | g3-capacity.ts | PASS |
+| 5xx errors | 0 | 0 in all phases (sustained, spike, race, idempotency, pay, check-in, argon2) | g3-capacity.ts | PASS |
+| Race burst on one record: invariants hold, done < 5 s, 0 5xx | 200 racers on 50 units → exactly 50 × 201; drain ≈ 1.0 s | 200 parallel orders on 50 units: 50 x 201 + 150 x 409, 0 5xx, drain 501 ms; sold+held = 50 of 50; 100 parallel same Idempotency-Key: 100 x 201, 1 order id, 1 row; 20 parallel pay: 1 x 200 + 19 x 409, 1 payment row; 100 parallel check-in: 1 x 200 + 99 x 409 | g3-capacity.ts | PASS |
+| Rows / DB size after one load run (fresh DB, before vs after; if not measurable, delete this row, never INCONCLUSIVE + PASS) | ≈ 18,200 rows, ≈ 5.5 MB added | Before 35,334 rows / 37,993,495 B (after seed of 5,000 paid orders, 100 events, 10,000 tickets, 5,000 ledger entries; fresh empty DB was 9,567,255 B); after the 13,000-request run 43,134 rows (+7,800) / 42,646,551 B (+4.65 MB). 2,600 orders x 3 rows (order, item, key) = 7,800 | g3-capacity.ts | PASS (fewer rows than assumed 18,200: no tickets or webhooks for pending orders) |
+| Largest response body seen | ≤ 70 KB | 24,992 B (list at default limit) | g3-capacity.ts | PASS |
+| Global invariant query after the run | holds | I1, I2, I3, I3b, I4, I7, I11 queries: 0 rows each | g3-capacity.ts | PASS |
+| Server alive after the run (`/health` 200) | yes | /health 200 | g3-capacity.ts | PASS |
+| CPU of `api` / `db` containers at the spike (`docker stats`) | api < 80%, db < 60% | during spike (docker stats, % of one core, 16-core host): api 28.2% / 26.4%, db 57.0% / 55.7% (two samples in the 10 s window). Both under the targets (api < 80%, db < 60%); db is close to its limit on this reading | g3-capacity.ts + docker stats | PASS (db margin small) |
+| Client send lag (from `paced()`) | < 10 ms | sustained p95 0.85 ms (max 6.2 ms); spike p95 1.36 ms (max 4.3 ms) | g3-capacity.ts | PASS |
+| argon2 hashes per second (100 parallel registers, 100 parallel logins; hashes/s and p95) | ≥ 100 hashes/s on ≥ 4 cores | 100 parallel registers 301.7 /s (331 ms total, p95 317 ms); 100 parallel logins 303.0 /s (330 ms, p95 317 ms), all 100 ok each | g3-capacity.ts | PASS |
+| Hot-row hold time h (measured directly: race burst drain time ÷ writes) | ≈ 5 ms | 500.7 ms drain / 200 writes = 2.50 ms per write (includes client and HTTP overhead, so an upper bound on h) | g3-capacity.ts | PASS (< 5 ms) |
 
-Machine: … (CPU; client on the same machine or not) · Date: … · Command: …
+Machine: Apple M4 Max, 16 cores, Docker 16 CPUs / 8.3 GB; client on the same machine (lower bound) · Date: 2026-12-05 16:44-16:46 EST · Command: `API_URL=http://localhost:8095 DC_PROJECT=clonel WT_RUN=<clone>/run node breaker-tests/load/g3-capacity.ts` on a fresh `git clone` of c1256ce (no .env), project clonel; raw `work/raw/g3-capacity.txt`. Mix: 20% POST order, 80% reads over the 6 spec routes at default limit; dataset 101 events, 10,000 tickets, 5,000 ledger entries.
 
 ## 5. Limits
 What we do not know yet: every `hypothesis` above (hash time 40 ms, h 5 ms, 7 rows per order, response sizes) is unmeasured until G3. What breaks first if load is higher than assumed: (1) one hot ticket type above ~200 writes/s (a very large on-sale); next change: move `sold_qty` to a pre-sharded counter set (4 rows per ticket type) and sum on read. (2) argon2 on a 2-core grader during a registration burst; next change: lower memory cost. (3) The ledger summary is a `SUM` over all org entries (5,000 rows ≈ 2 ms); above ~100,000 entries per org keep running totals in a table updated in the same transaction. (4) The login limiter and the background loops are single-instance by design (§2d).

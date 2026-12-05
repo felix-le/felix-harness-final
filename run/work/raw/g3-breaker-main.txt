@@ -1,0 +1,457 @@
+
+ RUN  v3.2.7 /private/tmp/claude-501/s/422111690519/scratchpad/g3/clone/run/breaker-tests
+
+Error response from daemon: No such container: s7b-db-1
+ ❯ security/event-scope.test.ts (41 tests | 41 skipped) 298ms
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types valid: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types malformed: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST ticket-types empty: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > PATCH ticket-types malformed: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > PATCH ticket-types real tt: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees ?q=: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees bad q: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees bad limit: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET attendees.csv: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in valid code: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in empty body: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in bad type: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST check-in NUL: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST import json (not multipart): uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > POST event cancel: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > GET orders by event: uncovered staff M gets exactly what a missing event gets
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart valid csv: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart no file: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > import multipart bad utf8: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover png: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover non-image: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > cover no file: PUT/POST uncovered == missing
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > oversize multipart (>1 MiB import, >5 MiB cover) to uncovered event is 404, not 413/400
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > no unauth/cross-org distinction either: non-member and covered-vs-uncovered all 404 on cancel
+   ↓ J17b: 404-vs-403 oracle on event-scoped routes (uncovered == missing, any body) > covered staff keep 403 on owner-only cancel (not 404) and lead of B also 403 on B
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > attendees / CSV for covered staff contain no rows of uncovered events; uncovered CSV has no body rows
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > attendee list ?q= of buyer's email on uncovered event does not leak
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > org orders list: M sees only A-subtree/none orders; L (lead of B) sees B; N (no team) sees all; owner all
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > owner cursor replayed by staff M / L never reveals other roles' rows; no 500
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > cursor tampering on org orders: 400 or filtered, never 500/leak
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > orders list ?event_id-style filters (if ignored or honoured) never expose B to M
+   ↓ J17b: data leaks (CSV, attendee list, org order list, cursors) > by-event orders route does not exist or is filtered
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > staff M reading order of uncovered event by id: 404 identical to unknown order
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > pay/cancel by non-buyer: uncovered staff 404, covered staff 403, buyer ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > buyer access unaffected: own orders, tickets, event public, even if buyer is also uncovered staff
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > check-in: codes of uncovered event via covered event route -> 404; via uncovered route -> 404; covered ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > write attempts by uncovered staff leave no trace (ticket types, cover, import)
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > cover GET (public) unaffected by teams; covered PUT ok
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > team membership change takes effect immediately (no stale scope); removing last team gives all
+   ↓ J17b: orders by id, pay/cancel, check-in with codes > SQL-ish ids and long ids in path stay 404 for staff in teams
+ ✓ security/events.test.ts (27 tests) 1962ms
+ ✓ security/team-events.test.ts (28 tests) 2090ms
+ ❯ events.test.ts (38 tests | 1 failed) 2783ms
+   ✓ events create + shape > 201 draft, exact fields, defaults, seconds rule 156ms
+   ✓ events create + shape > validation 400 219ms
+   ✓ events create + shape > description 5000 emoji chars boundary (chars not bytes) 48ms
+   ✓ events create + shape > body status/org_id/id injection ignored 37ms
+   ✓ DST > America/New_York 2027-03-14T02:30 38ms
+   ✓ DST > America/New_York 2027-03-14T02:00 40ms
+   ✓ DST > America/New_York 2027-03-14T03:00 36ms
+   ✓ DST > America/New_York 2027-11-07T01:30 39ms
+   ✓ DST > America/New_York 2027-11-07T02:00 36ms
+   ✓ DST > Europe/London 2027-03-28T01:30 34ms
+   ✓ DST > Europe/London 2027-10-31T01:30 35ms
+   ✓ DST > Europe/Berlin 2027-03-28T02:30 29ms
+   ✓ DST > Europe/Berlin 2027-10-31T02:30 35ms
+   ✓ DST > Australia/Sydney 2027-10-03T02:30 34ms
+   ✓ DST > Australia/Sydney 2027-04-04T02:30 32ms
+   ✓ DST > Australia/Lord_Howe 2027-10-03T02:15 37ms
+   ✓ DST > Australia/Lord_Howe 2027-04-04T01:45 35ms
+   ✓ DST > Asia/Kolkata 2031-01-01T10:00 33ms
+   ✓ DST > UTC 2031-01-01T10:00 29ms
+   ✓ DST > Pacific/Auckland 2027-09-26T02:30 27ms
+   ✓ DST > America/Sao_Paulo 2031-01-01T10:00 30ms
+   ✓ DST > gap on ends_at_local too; PATCH into gap 400; PATCH tz re-validates stored local 45ms
+   ✓ events patch/publish/cancel > patch 200, recomputes utc, unknown fields ignored, empty body ok 76ms
+   ✓ events patch/publish/cancel > publish needs ticket types; idempotent 80ms
+   ✓ events patch/publish/cancel > parallel publish: all 200, no 5xx 76ms
+   × ticket types > 201 shape, defaults, remaining=quantity, sales nulls, offset normalised 45ms
+     → expected [ 'created_at', 'event_id', …(10) ] to deeply equal [ 'created_at', 'event_id', …(9) ]
+   ✓ ticket types > boundaries ok 109ms
+   ✓ ticket types > invalid values 400 (integers only, overflow, floats, strings) 251ms
+   ✓ ticket types > patch: partial, quantity_below_sold n/a at 0 sold, validation, remaining tracks quantity 217ms
+   ✓ ticket types > tt of another event 404 on patch; get event lists tts 59ms
+   ✓ public events > lists only published, org filter, unknown slug empty, no auth needed, Authorization ignored 78ms
+   ✓ public events > public list pagination + 400s; cursor scope 120ms
+   ✓ public events > org list shows all statuses, with pagination 400 44ms
+   ✓ authz / tenancy / check order > 401 on all authed routes, before 404 42ms
+   ✓ authz / tenancy / check order > non-member / other-tenant 404 everywhere, even with invalid body 196ms
+   ✓ authz / tenancy / check order > staff: create/patch/publish/tt ok; staff can read 125ms
+   ✓ authz / tenancy / check order > removed staff loses access (404) 114ms
+   ✓ authz / tenancy / check order > sqli / odd ids in path never 5xx 65ms
+ ❯ security/step7-short.test.ts (26 tests | 1 failed) 2836ms
+   ✓ promo role matrix > owner -> 201 on POST/GET/PATCH 31ms
+   ✓ promo role matrix > free -> 201 on POST/GET/PATCH 30ms
+   ✓ promo role matrix > covered -> 201 on POST/GET/PATCH 23ms
+   ✓ promo role matrix > member -> 201 on POST/GET/PATCH 31ms
+   ✓ promo role matrix > lead -> 201 on POST/GET/PATCH 27ms
+   ✓ promo role matrix > uncovered -> 404 on POST/GET/PATCH 21ms
+   ✓ promo role matrix > outsider -> 404 on POST/GET/PATCH 18ms
+   ✓ promo role matrix > anon -> 401 on POST/GET/PATCH 3ms
+   ✓ promo role matrix > promo list of the other event does not leak across events; uncovered/outsider on ghost ids identical 404 7ms
+   ✓ promo IDOR > cross org / cross event promo ids 54ms
+   ✓ promo IDOR > promo code of event A cannot be used on event B / org B event 22ms
+   ✓ promo IDOR > ticket type of another event in ticket_type_ids -> 400 10ms
+   ✓ tickets, transfer, seat map IDOR + code leakage > non-holders get 404 on GET/transfer (stranger, owner, staff, other-org owner, anon=401) 62ms
+   ✓ tickets, transfer, seat map IDOR + code leakage > transfer response and views do not leak the new code; old code dead; mass assignment ignored 35ms
+   ✓ tickets, transfer, seat map IDOR + code leakage > new holder (registered with recipient email) sees code; mixed-case email works; third party still 404 53ms
+   ✓ tickets, transfer, seat map IDOR + code leakage > transfer limit and bad to_email (injection, oversize, NUL, types) never 5xx 232ms
+   ✓ tickets, transfer, seat map IDOR + code leakage > seat map: draft/cancelled/unknown/cross-event tt -> 404, no buyer data; mass-assign rejected 66ms
+   ✓ tickets, transfer, seat map IDOR + code leakage > seat labels injection / oversize / types -> 400 never 5xx 210ms
+   ✓ CSV injection via seat label and holder email, seats in outputs > attendees.csv cells with = + - @ are prefixed 75ms
+   ✓ CSV injection via seat label and holder email, seats in outputs > CSV and attendee list not reachable for buyers / outsiders / uncovered, and carry no codes outside staff routes 64ms
+   ✓ promo mass assignment, injection, types, overflow > PATCH non-editable fields -> 400; redemptions untouched 287ms
+   ✓ promo mass assignment, injection, types, overflow > create: injection / types / overflow -> 400, never 5xx  371ms
+   ✓ promo mass assignment, injection, types, overflow > promo uniqueness case-insensitive, duplicate -> 409 promo_code_taken; injection codes in order create -> 400 invalid_promo_code or validation 119ms
+   ✓ promo mass assignment, injection, types, overflow > order mass assignment: client totals/discount/redemptions ignored 15ms
+   × promo mass assignment, injection, types, overflow > fees/tax overflow bounds 299ms
+     → response leaks internals (/\bpg\b/): {"order":{"id":"ord_e6KKfe0kNoD8s3l2PExwjQ","event_id":"evt_UfE38aQn6JcSAHcFAjh1Ow","user_id":"usr_gsIA2__IIsZQjU5ijQXpBw","status":"paid","subtotal_cents":100000000000,"discount_cents":0,"fees_cents":100000000000,"tax_cents":50000000000,"total_cents":250000000000,"items":[{"ticket_type_id":"tt_LYJo
+   ✓ health > still healthy and burst-create survives 87ms
+ ✓ security/teams-chain.test.ts (21 tests) 3209ms
+   ✓ J20 chain: lead webhooks > webhook created while lead, event then moved out: no job for the lead; moved back: job again; demoted lead's hook keeps existing but is mute  879ms
+   ✓ J20 chain: lead webhooks > refund by lead fires order.refunded only to hooks of leads of that event  329ms
+stdout | teams-race.test.ts > J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500
+R2 refund status tally {"201":29,"404":19}
+
+ ✓ orders.test.ts (27 tests) 6064ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1382ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  1076ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  584ms
+ ✓ import-cover.test.ts (17 tests) 3800ms
+   ✓ J10 CSV import > X58 BOM+CRLF+quoted; partial errors rows from 1; comp tickets  366ms
+   ✓ J10 CSV import > header / UTF-8 / multipart errors -> 400  370ms
+   ✓ J10 CSV import > imports racing parallel orders never oversell  318ms
+   ✓ J10 CSV import > 20 parallel imports of 3 on 30 units: exactly 10 succeed  317ms
+   ✓ J10 cover > exact 5 MiB PNG ok, +1 -> 413, get returns bytes with headers  408ms
+ ✓ security/step7-sweep.test.ts (24 tests) 7455ms
+   ✓ step7 auth: every authenticated route > 401 for every route x bad credential  607ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: path params  1466ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: every body field x hostile value  3806ms
+   ✓ step7 FK / constraint paths must not 500 > team/event/member lifecycle edge cases  307ms
+ ✓ security/teams.test.ts (18 tests) 1281ms
+stdout | teams-race.test.ts > J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200
+R4 outcomes (del/create/move) 409/201/200 204/404/404
+
+ ✓ seats-j24a.test.ts (26 tests) 7991ms
+   ✓ seated create validation > 5000 labels ok, 5001 400, no 5xx, paginated in creation order  371ms
+   ✓ seat map > public, published only, statuses, 404s  318ms
+   ✓ seated order lines > 409 seat_unavailable holds nothing (incl. other lines), check order vs sold_out  331ms
+   ✓ release: expiry, cancel, refund, event cancel > refund frees seats, double refund 409, seat reusable, sold-seat not double-freed  578ms
+   ✓ release: expiry, cancel, refund, event cancel > event cancel: seats released/consistent, map 404, no 5xx  577ms
+   ✓ waitlist and seats > freed seat goes to first waiter as pending order for that (lowest available) seat  427ms
+   ✓ waitlist and seats > freed seat not takeable by outsider before waiter (seat held for waitlist)  485ms
+   ✓ waitlist and seats > refund of a sold seat promotes waiter to that seat  550ms
+   ✓ concurrency on seats > 40 parallel orders on overlapping seats: each seat <=1 winner, no 5xx  370ms
+   ✓ concurrency on seats > same seat, 30 buyers: exactly one winner  314ms
+   ✓ concurrency on seats > opposite-order seats across many orders (deadlock bait) never 5xx  543ms
+   ✓ concurrency on seats > parallel pay + cancel + new order on same seats: consistent  366ms
+   ✓ concurrency on seats > parallel refund of sold seats and new orders: seat never double-sold  387ms
+ ✓ refunds.test.ts (17 tests) 8334ms
+   ✓ refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff  476ms
+   ✓ refund access and validation > 400 for bad key, bad ticket_ids; nothing changes  418ms
+   ✓ refund behaviour > partial then full refund, amounts, statuses, ledger  434ms
+   ✓ refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing  654ms
+   ✓ refund behaviour > order state: pending / cancelled orders have no refundable ticket; free order refund writes 0 entry  344ms
+   ✓ refund idempotency > replay returns same status and body; no second refund  462ms
+   ✓ refund idempotency > same key different body 409 idempotency_conflict, also across orders; other user may reuse key  812ms
+   ✓ refund idempotency > 20 parallel same-key requests: one refund, all answers identical  734ms
+   ✓ refund idempotency > parallel same key, conflicting bodies: exactly one 201, rest 409 idempotency_conflict (or replay)  447ms
+   ✓ refund races > 20 parallel refunds of the same single ticket: exactly one 201  331ms
+   ✓ refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx  682ms
+   ✓ refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact  1399ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 8289ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST x actors x events  365ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST (bad body) x actors x events  405ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH x actors x events  450ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH (bad body) x actors x events  389ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > import (not multipart) x actors x events  555ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > check-in (unknown code) x actors x events  462ms
+   ✓ J17b attendee list / CSV / orders rows are filtered > attendee list rows and ?q and csv show only covered events' tickets (via single event), invisible empty-200 is not allowed  655ms
+   ✓ J17b attendee list / CSV / orders rows are filtered > org orders list: exactly the covered events' orders, all pages, with cursor replay across callers  590ms
+   ✓ J17b staff order read, pay, cancel non-buyer > GET /api/orders/{id}: buyer 200, covering staff 200, invisible 404 == missing, nonmember 404  382ms
+   ✓ J17b staff order read, pay, cancel non-buyer > pay / cancel by non-buyer: visible 403, invisible 404 (before 400 invalid_card), order untouched; buyer unaffected  955ms
+   ✓ J17b event cancel is owner-only > visible non-owner 403, invisible 404 (identical to missing), owner 200  518ms
+stdout | security/webhook-lead.test.ts > J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?
+demoted-lead create [33m403[39m list [33m403[39m {"error":{"code":"forbidden","message":"Forbidden"}} hook whk_7_TquUKpAQXvgQj9XajaTQ
+
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 2154ms
+   ✓ SSRF guard at registration > blocked addresses and encodings are all 400 validation_error  333ms
+ ✓ security/lead-money.test.ts (12 tests) 1404ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ pay.test.ts (18 tests) 8240ms
+   ✓ pay success > 200 shape, tickets, ledger, card not stored  382ms
+   ✓ pay success > parallel double-pay: exactly one 200, one ledger row, tickets once  1999ms
+   ✓ pay success > pay vs cancel race: consistent end state  2720ms
+   ✓ pay success > many orders on a scarce type paid in parallel never oversell  305ms
+   ✓ invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run  548ms
+ ✓ attendees.test.ts (16 tests) 7197ms
+   ✓ attendees list > 200 {items,next_cursor}; owner and staff; all statuses; non-member 404; no token 401  368ms
+   ✓ attendees list > event of another org -> 404; list is scoped to that event only  780ms
+   ✓ attendees list > attendee-visible 'code' field: spec/contract allow ticket shape (note only)  664ms
+   ✓ attendees list > ? q with %, _, \ matched literally  764ms
+   ✓ attendees list > q validation: 200 chars ok, 201 -> 400, repeated q -> 400, NUL -> 400 never 500  335ms
+   ✓ attendees list > pagination: limit, cursor walk covers all once; default 50, cap 100; bad limit/cursor 400  699ms
+   ✓ attendees list > cursor scope: from another event, another q, or tampered -> 400; q+cursor continues  410ms
+   ✓ CSV export > X61: neutralised after leading whitespace in every column  1498ms
+   ✓ CSV export > quotes, commas, newlines, unicode round-trip (modulo neutraliser)  479ms
+ ✓ teams.test.ts (19 tests) 10534ms
+   ✓ teams x actors > GET teams / GET members: every org member 200, non-member 404, anon 401  573ms
+   ✓ teams x actors > POST root: owner 201; staff S0, member, leads of any team 403; N 404; anon 401  381ms
+   ✓ teams x actors > POST child under A: owner/lead of A/lead of ancestor 201; member, S0, sibling lead, descendant lead 403; N 404  489ms
+   ✓ teams x actors > PATCH team: only owner 200; everybody else 403 (incl. lead of the team and of ancestor); N 404; A 401  545ms
+   ✓ teams x actors > DELETE team: only owner 204; others 403; N 404; A 401; children -> 409 team_not_empty; other-org 404  431ms
+   ✓ teams x actors > team delete removes memberships (observable via first-team rule)  482ms
+   ✓ team members x actors > add: owner any org member 201 (lead/member); non-org-member 404; bad body 400  1315ms
+   ✓ team members x actors > add: non-managers 403 (member, S0, sibling lead, descendant lead), N 404, anon 401 - even for unknown user_id  1304ms
+   ✓ team members x actors > add by lead: union rule D53  1619ms
+   ✓ team members x actors > add: already_member 409 for any role combination, any actor with manage right  558ms
+   ✓ team members x actors > remove: owner anywhere; lead in subtree with other team 204; last team 403 (self too); non-member 404; outside 403  668ms
+   ✓ team members x actors > org-member removal drops team rows; staff removed from last team stays org member  376ms
+   ✓ team members x actors > owner demoted: loses owner team rights; staff promoted to owner gains them  334ms
+   ✓ constraints > pagination of teams and members lists  334ms
+   ✓ constraints > parallel moves never create a cycle or exceed depth 5  538ms
+ ✓ security/orgs.test.ts (21 tests) 767ms
+ ✓ lead-money.test.ts (8 tests) 4022ms
+   ✓ J18 lead refunds x roles > refund matrix  1313ms
+   ✓ J18 lead ledger > scoped entries + summary; owner full; roles  629ms
+   ✓ J18 lead ledger > cursor walk never leaks; replay across callers 400; summary stable over pages  640ms
+   ✓ J18 refund atomicity > parallel lead + owner refunds of the same ticket -> one success, ledger balanced  552ms
+ ✓ auth.test.ts (34 tests) 2890ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  653ms
+ ✓ security/refunds.test.ts (16 tests) 1061ms
+ ✓ transfers.test.ts (22 tests) 11169ms
+   ✓ transfer: happy path and visibility > 200 ticket without code; new code differs; holder_email lower-cased; count 1; id/order kept  383ms
+   ✓ transfer: errors and order > 400 before 409: void ticket + invalid email -> 400; void + valid -> ticket_void  309ms
+   ✓ transfer: errors and order > transfer_closed: started, cancelled, draft event  395ms
+   ✓ transfer: errors and order > limit: 3 transfers ok (round trip allowed through third parties), 4th -> transfer_limit_reached; count 3 at DB  384ms
+   ✓ transfer: errors and order > refund of transferred ticket by owner voids it for new holder; new holder transfer -> ticket_void  531ms
+   ✓ transfer: errors and order > transfer to self-case-variant of holder is 400, not a count bump  737ms
+   ✓ transfer: errors and order > injection-ish to_email does not 5xx  496ms
+   ✓ transfer: races > double transfer of same ticket: exactly one 200, others 404, no 5xx  1181ms
+   ✓ transfer: races > transfer vs old-code check-in: exactly one outcome, consistent  1640ms
+   ✓ transfer: races > transfer vs refund: void -> transfer 409 ticket_void, or transferred then refunded  1876ms
+   ✓ transfer: races > transfer vs transfer-chain: concurrent transfers by successive holders never exceed 3  429ms
+   ✓ transfer: security > code never in any ticket-bearing response for the wrong viewer  317ms
+   ✓ transfer: security > buyer-after-transfer cannot transfer again or read; new holder-of-other-ticket IDOR  312ms
+   ✓ transfer: security > recipient who registers later with same email in other case cannot be pre-empted; mass-assignment in body ignored  391ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 828ms
+ ✓ security/orders.test.ts (14 tests) 1322ms
+ ✓ teams-race.test.ts (9 tests) 9608ms
+   ✓ J20 races: team features > R1 membership add vs access on scoped routes: only 200/404, end state exact  775ms
+   ✓ J20 races: team features > R2 event move vs refund/check-in/orders/attendees/ticket-types: refund is 201 or 404, never 500  1688ms
+   ✓ J20 races: team features > R3 buyer order+pay during event move: unaffected (201 / 200)  528ms
+   ✓ J20 races: team features > R4 team delete vs event create / event move: no orphan, 204+404 or 409+201/200  2081ms
+   ✓ J20 races: team features > R5 reparent races: cycle -> one 200 one 400; depth overflow never > 5; no 5xx  499ms
+   ✓ J20 races: team features > R6 lead demotion vs ledger/refund/webhook create: 200|201 then definitively 403; no 5xx  878ms
+   ✓ J20 races: team features > R7 org member removal vs team add vs access: end state has no team rows for the removed user  566ms
+   ✓ J20 races: team features > R9 X74 parallel last-team removals by two leads: user keeps >= 1 team, only 204/403/404, no 5xx  2124ms
+   ✓ J20 races: team features > R8 mixed storm in one org (teams, members, moves, events): 0 x 5xx, no 503  468ms
+ ✓ security/checkin.test.ts (15 tests) 2078ms
+ ✓ security/pay.test.ts (16 tests) 812ms
+Error response from daemon: No such container: s7b-db-1
+Error response from daemon: No such container: s7b-db-1
+stderr | security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+NOT RUN: no docker/psql access
+
+ ❯ security/event-cancel.test.ts (8 tests | 1 failed) 737ms
+   ✓ event cancel authz > other org owner / non-member / buyer / anon / staff; nothing changes 71ms
+   ✓ event cancel authz > SQLi and long ids in path 24ms
+   ✓ event cancel authz > mass assignment / odd bodies are ignored 72ms
+   ✓ event cancel authz > second cancel 409; parallel cancels: exactly one 200 76ms
+   ✓ event cancel vs refunds / pay > refund after cancel is rejected; no second ledger refund 75ms
+   ✓ event cancel vs refunds / pay > pay / cancel of pending order after event cancel: 409, never double effects 50ms
+   ✓ event cancel vs refunds / pay > parallel pay + refund + cancel: ledger consistent, no 5xx 250ms
+   × event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids 46ms
+     → expected null not to be null
+ ✓ security/step7-role-matrix.test.ts (3 tests) 524ms
+   ✓ step7 team role matrix > every route x actor returns the exact contract status  345ms
+ ✓ security/seats-j24a.test.ts (5 tests) 872ms
+ ✓ security/scaffold.test.ts (12 tests) 239ms
+ ✓ seat-output.test.ts (4 tests) 639ms
+ ✓ orgs.test.ts (14 tests) 3403ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  1028ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  907ms
+ ✓ security/webhook-lead.test.ts (8 tests) 7001ms
+   ✓ J19 security: lead-owned webhooks > ownership: lead B cannot see/delete/list-deliveries of lead A hook; same 404 shape as missing; owner sees all  486ms
+   ✓ J19 security: lead-owned webhooks > cross-org: other org owner/lead gets 404 on every webhook route; other org's id in own org 404  633ms
+   ✓ J19 security: lead-owned webhooks > roles: staff (no team), member, non-member, anon cannot create/list/delete (403/404/401)  382ms
+   ✓ J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?  491ms
+   ✓ J19 security: lead-owned webhooks > mass assignment: created_by / owner / scope / org_id / id / secret ignored or 400; hook stays owned by caller  1060ms
+   ✓ J19 security: lead-owned webhooks > fire-time filter: lead hook gets only led events (subtree yes; ancestor/sibling/no-team no); owner gets all  2164ms
+   ✓ J19 security: lead-owned webhooks > other event types (refund, check-in, cancel) respect the lead filter; demoted lead receives nothing, regains on re-add  1473ms
+   ✓ J19 security: lead-owned webhooks > SQLi / bad ids / type confusion on webhook routes  310ms
+ ✓ teams-events.test.ts (5 tests) 4035ms
+   ✓ events x actors > GET / PATCH / publish exact status per actor x event; list filtered  1884ms
+   ✓ events x actors > create: team_id rules  537ms
+   ✓ events x actors > move team_id  635ms
+   ✓ events x actors > rule 3: last-team removal by owner restores full visibility; lead cannot  364ms
+   ✓ events x actors > concurrency: parallel event moves vs team delete: no orphan, team_not_empty  614ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ webhook-lead.test.ts (9 tests) 12743ms
+   ✓ J19 webhook routes x roles (addendum Leads) > owner all; lead own only; staff / member 403; non-member 404; anon 401  532ms
+   ✓ J19 webhook routes x roles (addendum Leads) > lead of org X is nobody in org Y; lead who loses last team becomes plain staff (403) and regains on re-add; keeps webhook rows  1559ms
+   ✓ J19 webhook routes x roles (addendum Leads) > lead of a team with NO events may still create; validation still applies  962ms
+   ✓ J19 fire-time filter, all event types > per team of the event: owner hook always; lead hook only for ancestors-or-self; all 5 types incl. cancel cascade  3769ms
+   ✓ J19 fire-time filter, all event types > subscription still respected: lead hook subscribed to event.cancelled only gets only that  753ms
+   ✓ J19 fire-time filter, all event types > owner webhook gets event.cancelled even for a team event; draft-only event cancel; lead of unrelated team gets none  623ms
+   ✓ J19 fire-time filter, all event types > decided at fire time: remove lead -> nothing; re-add -> again; member role -> nothing; org removal -> nothing  2020ms
+   ✓ J19 fire-time filter, all event types > event moved between teams and team re-parented changes who receives (fire time)  1924ms
+   ✓ J19 fire-time filter, all event types > ticket.checked_in / order.refunded refund by owner reaches lead of the event only  599ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ ledger.test.ts (10 tests) 4255ms
+   ✓ ledger access > 401, 403 staff, 404 stranger/unknown/malformed org, no cross-org data  412ms
+   ✓ ledger content > entry shape, oldest first, summary balance = payments - refunds at every step  439ms
+   ✓ ledger content > summary is for the whole ledger, not the page; cursor pagination is stable and complete  520ms
+   ✓ ledger content > cursor tampered, from another org, or from another list is 400  331ms
+   ✓ ledger content > balance holds after racing refunds on many orders; ledger refunded equals refunds table  567ms
+   ✓ invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent  1171ms
+ ✓ checkin.test.ts (13 tests) 3903ms
+   ✓ check-in contract > 200 {ticket} checked_in with timestamp; staff and owner; second -> 409  318ms
+   ✓ check-in contract > auth: 401 no token, 404 non-member and attendee, unknown org/event/code 404  345ms
+   ✓ check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9)  516ms
+   ✓ check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in  770ms
+   ✓ check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in  519ms
+ ✓ cross-feature.test.ts (2 tests) 2391ms
+   ✓ cross-feature: promo + seats + fees + tax > one order with all three: amounts, refund one seated, then event cancel; ledger identities hold  1484ms
+   ✓ cross-feature: transfer > transfer of a seated, discounted, fee+tax ticket keeps seat and money; then refund by owner org; new holder cannot be double-booked  906ms
+ ✓ security/upload.test.ts (21 tests) 16736ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15006ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  606ms
+ ✓ event-cancel.test.ts (11 tests) 20116ms
+   ✓ cancel access / state > 401, 404 non-member/unknown/malformed/wrong org, 403 staff (nothing changes), 200 owner, 409 second  682ms
+   ✓ cascade > tickets void incl checked-in/comp; refunds, ledger, webhooks, orders, waitlist, sold_qty  3458ms
+   ✓ cascade > cancelled event: edits 409, public 404, order/waitlist/import/cover/check-in/refund rules  554ms
+   ✓ cascade > pending order cancelled by cascade cannot be paid; no ledger; inventory freed  970ms
+   ✓ cascade > sold_qty recomputed with comp imports and quantity_below_sold before cancel  664ms
+   ✓ cascade > another event of the same org/buyer is untouched  1100ms
+   ✓ races > double cancel in parallel: one 200, rest 409; exactly one cascade  1099ms
+   ✓ races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold  6060ms
+   ✓ races > cancel vs parallel refunds of the same tickets: no double refund  553ms
+   ✓ races > cancel vs concurrent check-in: ticket ends void; checked-in response never leaves valid ticket  434ms
+   ✓ large cascade > 500 paid orders cancel quickly, constant counts  4542ms
+ ✓ pricing-j22.test.ts (34 tests) 38426ms
+   ✓ J22 tax rounding and totals > price 5 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1254ms
+   ✓ J22 tax rounding and totals > price 4 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1162ms
+   ✓ J22 tax rounding and totals > price 15 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1233ms
+   ✓ J22 tax rounding and totals > price 14 fee 0 bps 1000: tax half-up, total identity, stored on tickets  1331ms
+   ✓ J22 tax rounding and totals > price 3 fee 2 bps 1000: tax half-up, total identity, stored on tickets  1306ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 500: tax half-up, total identity, stored on tickets  1184ms
+   ✓ J22 tax rounding and totals > price 199 fee 1 bps 1300: tax half-up, total identity, stored on tickets  1247ms
+   ✓ J22 tax rounding and totals > price 9999 fee 0 bps 1: tax half-up, total identity, stored on tickets  1172ms
+   ✓ J22 tax rounding and totals > price 1 fee 0 bps 2500: tax half-up, total identity, stored on tickets  1287ms
+   ✓ J22 tax rounding and totals > price 0 fee 1 bps 2500: tax half-up, total identity, stored on tickets  1260ms
+   ✓ J22 tax rounding and totals > price 100000000 fee 100000000 bps 2500: tax half-up, total identity, stored on tickets  1297ms
+   ✓ J22 tax rounding and totals > price 7 fee 0 bps 0: tax half-up, total identity, stored on tickets  1233ms
+   ✓ J22 tax rounding and totals > multi-line order: totals are per-ticket sums, rounding per ticket not per order  755ms
+   ✓ J22 tax rounding and totals > price 0 + fee is not free: pending, payable, ledger payment = total  886ms
+   ✓ J22 tax rounding and totals > pay of a pending order uses frozen amounts, not the current event/ticket values  728ms
+   ✓ J22 existing orders unchanged by PATCH > price, fee and tax PATCH do not change paid/pending orders, tickets, or refund amounts  752ms
+   ✓ J22 refunds, event cancel, ledger > refund = paid + tax, fee kept; refunded_cents per void ticket; summary  1079ms
+   ✓ J22 refunds, event cancel, ledger > refund of price-0 fee ticket: refunds just tax; amount may be 0 without breaking identities  813ms
+   ✓ J22 refunds, event cancel, ledger > refund one fee ticket, then cancel event: remaining refunded paid+fee+tax; ledger sums  1141ms
+   ✓ J22 refunds, event cancel, ledger > event cancel with fee-only (price 0) paid order refunds fee + tax  846ms
+   ✓ J22 refunds, event cancel, ledger > cancel pending/expired do not touch fees_cents; gross counts only paid  822ms
+   ✓ J22 refunds, event cancel, ledger > order refunded fully: order.status refunded; per-order sum of refunded_cents + kept fees = total  834ms
+   ✓ J22 refunds, event cancel, ledger > CSV import tickets cost 0: price, fee and tax 0, no ledger effect, refunded_cents sane after cancel  1054ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion order carries fee and tax (maker edit of waitlist.ts)  809ms
+   ✓ J22 refunds, event cancel, ledger > waitlist promotion of price-0 + fee ticket is pending (not free)  1561ms
+   ✓ J22 concurrency > parallel refunds of different tickets of one order: order ends refunded, ledger consistent (detects removed order/ticket locks)  1955ms
+   ✓ J22 concurrency > same ticket refunded in parallel with different keys: exactly one 201, rest 409, one refund row  780ms
+   ✓ J22 concurrency > refund racing event cancel: every ticket void once, refunded_cents correct, ledger = sum  5734ms
+   ✓ J22 concurrency > parallel payments and refunds across orders: payment entries = totals, no 5xx  990ms
+   ✓ J22 refund lock order (guard for removed ticket-type / order / ticket locks) > parallel multi-type refunds in opposite type orders: no 5xx (deadlock), order refunded, ledger consistent  1526ms
+ ✓ framework.test.ts (17 tests) 36296ms
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  522ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5023ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30024ms
+ ✓ security/auth.test.ts (63 tests) 65572ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  506ms
+   ✓ limiter (X63-X66) > X63 case variants share the counter; other email unaffected  401ms
+   ✓ limiter (X63-X66) > X63b whitespace/padded variants cannot dodge limiter  321ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62225ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/event-scope.test.ts [ security/event-scope.test.ts ]
+Error: Command failed: docker exec -i s7b-db-1 psql -U postgres -d app -qAt
+Error response from daemon: No such container: s7b-db-1
+
+ ❯ sql security/event-scope.test.ts:9:28
+
+ ❯ ev security/event-scope.test.ts:21:13
+ ❯ security/event-scope.test.ts:41:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  events.test.ts > ticket types > 201 shape, defaults, remaining=quantity, sales nulls, offset normalised
+AssertionError: expected [ 'created_at', 'event_id', …(10) ] to deeply equal [ 'created_at', 'event_id', …(9) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -8,6 +8,7 @@[39m
+[2m    "price_cents",[22m
+[2m    "quantity",[22m
+[2m    "remaining",[22m
+[2m    "sales_end",[22m
+[2m    "sales_start",[22m
+[31m+   "seated",[39m
+[2m  ][22m
+
+ ❯ events.test.ts:115:35
+    113|     const r = await mkTt(o, e.id, u); expect(r.status).toBe(201);
+    114|     const t = r.body.ticket_type;
+    115|     expect(Object.keys(t).sort()).toEqual(["created_at","event_id","fe…
+       |                                   ^
+    116|     expect(t.id).toMatch(/^tt_[A-Za-z0-9_-]{22}$/);
+    117|     expect(t.max_per_order).toBe(10); expect(t.remaining).toBe(10); ex…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  security/event-cancel.test.ts > event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids
+AssertionError: expected null not to be null
+ ❯ security/event-cancel.test.ts:108:113
+    106| describe("event cancel webhook payloads (SQL)", () => {
+    107|   it("only own-org data, no ticket codes, no foreign ids", async () =>…
+    108|     if (sql("select 1") === null) { console.warn("NOT RUN: no docker/p…
+       |                                                                                                                 ^
+    109|     const { ev, tt } = await mkEvent(org, A.token); const { tickets } …
+    110|     const other = await mkEvent(org2, C.token); const ob = await buy(o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  security/step7-short.test.ts > promo mass assignment, injection, types, overflow > fees/tax overflow bounds
+Error: response leaks internals (/\bpg\b/): {"order":{"id":"ord_e6KKfe0kNoD8s3l2PExwjQ","event_id":"evt_UfE38aQn6JcSAHcFAjh1Ow","user_id":"usr_gsIA2__IIsZQjU5ijQXpBw","status":"paid","subtotal_cents":100000000000,"discount_cents":0,"fees_cents":100000000000,"tax_cents":50000000000,"total_cents":250000000000,"items":[{"ticket_type_id":"tt_LYJo
+ ❯ expectNoLeak helpers.ts:75:54
+     73| export function expectNoLeak(res: Res): void {
+     74|   const bad = [/\bSELECT\b/i, /\bINSERT\b/i, /\bpg\b/, /postgres/i, /\…
+     75|   for (const re of bad) if (re.test(res.text)) throw new Error(`respon…
+       |                                                      ^
+     76| }
+     77| 
+ ❯ no5xx security/step7-short.test.ts:17:109
+ ❯ security/step7-short.test.ts:301:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 41 passed (45)
+      Tests  3 failed | 828 passed | 44 skipped (875)
+   Start at  16:31:21
+   Duration  74.65s (transform 1.00s, setup 0ms, collect 1.80s, tests 338.36s, environment 3ms, prepare 1.32s)
+

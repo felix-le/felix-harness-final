@@ -1,0 +1,86 @@
+
+ RUN  v3.2.7 /private/tmp/claude-501/s/422111690519/scratchpad/g3/clone/run/breaker-tests
+
+ ✓ security/event-cancel.test.ts (8 tests) 622ms
+ ✓ security/event-scope.test.ts (41 tests) 770ms
+ ✓ security/events.test.ts (27 tests) 876ms
+ ✓ security/team-events.test.ts (28 tests) 935ms
+ ✓ security/step7-short.test.ts (26 tests) 1224ms
+ ❯ events.test.ts (38 tests | 1 failed) 1327ms
+   ✓ events create + shape > 201 draft, exact fields, defaults, seconds rule 53ms
+   ✓ events create + shape > validation 400 123ms
+   ✓ events create + shape > description 5000 emoji chars boundary (chars not bytes) 26ms
+   ✓ events create + shape > body status/org_id/id injection ignored 24ms
+   ✓ DST > America/New_York 2027-03-14T02:30 21ms
+   ✓ DST > America/New_York 2027-03-14T02:00 21ms
+   ✓ DST > America/New_York 2027-03-14T03:00 24ms
+   ✓ DST > America/New_York 2027-11-07T01:30 21ms
+   ✓ DST > America/New_York 2027-11-07T02:00 21ms
+   ✓ DST > Europe/London 2027-03-28T01:30 20ms
+   ✓ DST > Europe/London 2027-10-31T01:30 21ms
+   ✓ DST > Europe/Berlin 2027-03-28T02:30 22ms
+   ✓ DST > Europe/Berlin 2027-10-31T02:30 22ms
+   ✓ DST > Australia/Sydney 2027-10-03T02:30 21ms
+   ✓ DST > Australia/Sydney 2027-04-04T02:30 27ms
+   ✓ DST > Australia/Lord_Howe 2027-10-03T02:15 21ms
+   ✓ DST > Australia/Lord_Howe 2027-04-04T01:45 25ms
+   ✓ DST > Asia/Kolkata 2031-01-01T10:00 23ms
+   ✓ DST > UTC 2031-01-01T10:00 23ms
+   ✓ DST > Pacific/Auckland 2027-09-26T02:30 21ms
+   ✓ DST > America/Sao_Paulo 2031-01-01T10:00 21ms
+   ✓ DST > gap on ends_at_local too; PATCH into gap 400; PATCH tz re-validates stored local 35ms
+   ✓ events patch/publish/cancel > patch 200, recomputes utc, unknown fields ignored, empty body ok 34ms
+   ✓ events patch/publish/cancel > publish needs ticket types; idempotent 41ms
+   ✓ events patch/publish/cancel > parallel publish: all 200, no 5xx 41ms
+   × ticket types > 201 shape, defaults, remaining=quantity, sales nulls, offset normalised 30ms
+     → expected [ 'created_at', 'event_id', …(10) ] to deeply equal [ 'created_at', 'event_id', …(9) ]
+   ✓ ticket types > boundaries ok 91ms
+   ✓ ticket types > invalid values 400 (integers only, overflow, floats, strings) 84ms
+   ✓ ticket types > patch: partial, quantity_below_sold n/a at 0 sold, validation, remaining tracks quantity 39ms
+   ✓ ticket types > tt of another event 404 on patch; get event lists tts 26ms
+   ✓ public events > lists only published, org filter, unknown slug empty, no auth needed, Authorization ignored 30ms
+   ✓ public events > public list pagination + 400s; cursor scope 44ms
+   ✓ public events > org list shows all statuses, with pagination 400 20ms
+   ✓ authz / tenancy / check order > 401 on all authed routes, before 404 21ms
+   ✓ authz / tenancy / check order > non-member / other-tenant 404 everywhere, even with invalid body 90ms
+   ✓ authz / tenancy / check order > staff: create/patch/publish/tt ok; staff can read 43ms
+   ✓ authz / tenancy / check order > removed staff loses access (404) 35ms
+   ✓ authz / tenancy / check order > sqli / odd ids in path never 5xx 22ms
+ ✓ teams-events.test.ts (5 tests) 1720ms
+   ✓ events x actors > GET / PATCH / publish exact status per actor x event; list filtered  711ms
+   ✓ events x actors > create: team_id rules  326ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 2595ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  events.test.ts > ticket types > 201 shape, defaults, remaining=quantity, sales nulls, offset normalised
+AssertionError: expected [ 'created_at', 'event_id', …(10) ] to deeply equal [ 'created_at', 'event_id', …(9) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -8,6 +8,7 @@[39m
+[2m    "price_cents",[22m
+[2m    "quantity",[22m
+[2m    "remaining",[22m
+[2m    "sales_end",[22m
+[2m    "sales_start",[22m
+[31m+   "seated",[39m
+[2m  ][22m
+
+ ❯ events.test.ts:115:35
+    113|     const r = await mkTt(o, e.id, u); expect(r.status).toBe(201);
+    114|     const t = r.body.ticket_type;
+    115|     expect(Object.keys(t).sort()).toEqual(["created_at","event_id","fe…
+       |                                   ^
+    116|     expect(t.id).toMatch(/^tt_[A-Za-z0-9_-]{22}$/);
+    117|     expect(t.max_per_order).toBe(10); expect(t.remaining).toBe(10); ex…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 193 passed (194)
+   Start at  16:32:57
+   Duration  2.79s (transform 203ms, setup 0ms, collect 428ms, tests 10.07s, environment 1ms, prepare 207ms)
+

@@ -1,0 +1,132 @@
+
+ RUN  v3.2.7 /private/tmp/claude-501/s/422111690519/scratchpad/g3/clone/run/breaker-tests
+
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ❯ webhook-transfer.test.ts (5 tests | 2 failed) 21663ms
+   ✓ J25b ticket.transferred webhook > real delivery: one per transfer, no code anywhere, from/to correct, ticket fields  6130ms
+   ✓ J25b ticket.transferred webhook > failed transfers emit nothing (400, 404, void, checked-in, limit, closed)  3455ms
+   × J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event 4179ms
+     → expected +0 to be 6 // Object.is equality
+   ✓ J25b ticket.transferred webhook > subscription filter and other orgs: only subscribers of this type in this org get it  3618ms
+   × J25b ticket.transferred webhook > team / lead scoping like other types 4276ms
+     → expected [] to deeply equal [ 'evt_10DXdZjw5h3NE1WUen2X-w', …(2) ]
+ ✓ security/webhook-delivery.test.ts (6 tests) 23595ms
+   ✓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail  676ms
+   ✓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested  2567ms
+   ✓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive  5374ms
+   ✓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive  9385ms
+   ✓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null  4990ms
+   ✓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request  558ms
+ ❯ security/step7-webhooks-real.test.ts (5 tests | 3 failed) 75188ms
+   × X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s 22041ms
+     → expected 4 to be 5 // Object.is equality
+   × X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops 9035ms
+     → expected [ 500, 500 ] to deeply equal [ 500, 500, 200 ]
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8227ms
+   × X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id 27727ms
+     → expected 51 to be less than or equal to 5
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8084ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  webhook-transfer.test.ts > J25b ticket.transferred webhook > two parallel transfers of one ticket emit exactly one event
+AssertionError: expected +0 to be 6 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 6[39m
+[31m+ 0[39m
+
+ ❯ webhook-transfer.test.ts:132:23
+    130|     await sleep(4000);
+    131|     const hs = transferredHits(tag);
+    132|     expect(hs.length).toBe(6);
+       |                       ^
+    133|     expect(new Set(hs.map((h) => h.json.data.ticket.id)).size).toBe(6);
+    134|   }, 40000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  webhook-transfer.test.ts > J25b ticket.transferred webhook > team / lead scoping like other types
+AssertionError: expected [] to deeply equal [ 'evt_10DXdZjw5h3NE1WUen2X-w', …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "evt_10DXdZjw5h3NE1WUen2X-w",[39m
+[32m-   "evt_hhRTLjyDks7F63FrDwPWCA",[39m
+[32m-   "evt_lSX8PNBxv4nFgAxdBAY03w",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ webhook-transfer.test.ts:167:33
+    165|     await sleep(4000);
+    166|     const evIds = (t: string) => transferredHits(t).map((h) => h.json.…
+    167|     expect(evIds(tag + "-own")).toEqual([ea.e.id, eb.e.id, en.e.id].so…
+       |                                 ^
+    168|     expect(evIds(tag + "-la")).toEqual([ea.e.id]);
+    169|     expect(evIds(tag + "-lb")).toEqual([eb.e.id]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s
+AssertionError: expected 4 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 4[39m
+
+ ❯ security/step7-webhooks-real.test.ts:44:22
+     42|     await sleep(22000);
+     43|     const d = await deliveries(w);
+     44|     expect(d.length).toBe(5);
+       |                      ^
+     45|     expect(d.map((x) => x.attempt)).toEqual([1, 2, 3, 4, 5]);
+     46|     expect(new Set(d.map((x) => x.event_id)).size).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops
+AssertionError: expected [ 500, 500 ] to deeply equal [ 500, 500, 200 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    500,[22m
+[2m    500,[22m
+[32m-   200,[39m
+[2m  ][22m
+
+ ❯ security/step7-webhooks-real.test.ts:58:41
+     56|     await buyAndPay(); await sleep(9000);
+     57|     const d = await deliveries(w);
+     58|     expect(d.map((x) => x.status_code)).toEqual([500, 500, 200]);
+       |                                         ^
+     59|   }, 30000);
+     60| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id
+AssertionError: expected 51 to be less than or equal to 5
+ ❯ security/step7-webhooks-real.test.ts:83:25
+     81|     await sleep(25000);
+     82|     const hits = (await log()).filter((h) => h.url.startsWith("/fail-r…
+     83|     expect(hits.length).toBeLessThanOrEqual(5); expect(hits.length).to…
+       |                         ^
+     84|     expect(new Set(hits.map((h) => JSON.parse(h.body).id)).size).toBe(…
+     85|     expect((await deliveries(w)).length).toBeLessThanOrEqual(5);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed | 1 passed | 1 skipped (4)
+      Tests  5 failed | 11 passed | 10 skipped (26)
+   Start at  16:35:03
+   Duration  75.35s (transform 78ms, setup 0ms, collect 119ms, tests 120.45s, environment 0ms, prepare 102ms)
+
