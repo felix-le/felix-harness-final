@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J20/run/breaker-tests
+
+ ✓ security/event-scope.test.ts (41 tests) 562ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 2370ms
+
+ Test Files  2 passed (2)
+      Tests  62 passed (62)
+   Start at  14:35:10
+   Duration  2.54s (transform 48ms, setup 0ms, collect 64ms, tests 2.93s, environment 0ms, prepare 48ms)
+

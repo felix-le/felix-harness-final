@@ -54,6 +54,8 @@ export type ApiProfile = {
 };
 
 let contendedEv: Promise<{ oid: string; ord: string; tok: string; tix: string[] }> | undefined;
+// J20/J21: teams (Addendum A). One shared org with a team tree, a staff user and an event, used by the odd-numbered contended writes.
+let contendedTeams: Promise<{ oid: string; tok: string; a: string; b: string; uid: string; ev: string }> | undefined;
 const contendedSlug = "race-" + Math.random().toString(36).slice(2, 10);
 
 export const PROFILE: ApiProfile | null = {
@@ -76,7 +78,7 @@ export const PROFILE: ApiProfile | null = {
   idRouteMethods: [], // CONTRACT: only GET exists on /api/orgs/{orgId}
   // J7: parallel refunds on ONE paid order (10 tickets), overlapping ticket sets, distinct keys: only 201 / 409, never 5xx.
   // The kit token is a fresh non-member, so run() refunds as the org owner created in the shared setup.
-  contended: { n: 10, run: async (i) => {
+  contended: { n: 24, run: async (i) => {
     contendedEv ??= (async () => {
       const u = await api("POST", "/api/auth/register", { email: uniqueEmail("ce"), password: "secret12345", name: "o" });
       const t = u.body.token;
@@ -88,6 +90,28 @@ export const PROFILE: ApiProfile | null = {
       const p = await api("POST", `/api/orders/${c.body.order.id}/pay`, { card_number: "4242424242424242" }, { token: t });
       return { oid: o.id as string, ord: c.body.order.id as string, tok: t as string, tix: p.body.tickets.map((x: any) => x.id as string) };
     })();
+    if (i % 2 === 1) {
+      // teams: parallel add of the SAME user to one team (one 201, the rest 409 already_member), moves of team a <-> b (one 200, one 400 team_cycle)
+      // and event moves between the teams (200) -- only 2xx / 4xx are allowed, never 5xx / 503.
+      contendedTeams ??= (async () => {
+        const u = await api("POST", "/api/auth/register", { email: uniqueEmail("ct"), password: "secret12345", name: "o" });
+        const t = u.body.token;
+        const o = (await api("POST", "/api/orgs", { name: "OrgT", slug: "ct-" + contendedSlug }, { token: t })).body.org;
+        const mk = async (name: string) => (await api("POST", `/api/orgs/${o.id}/teams`, { name }, { token: t })).body.team.id as string;
+        const su = await api("POST", "/api/auth/register", { email: uniqueEmail("cs"), password: "secret12345", name: "s" });
+        await api("POST", `/api/orgs/${o.id}/members`, { email: su.body.user.email, role: "staff" }, { token: t });
+        const ev = (await api("POST", `/api/orgs/${o.id}/events`, { title: "E", timezone: "UTC", starts_at_local: "2031-06-01T10:00", ends_at_local: "2031-06-01T12:00" }, { token: t })).body.event;
+        return { oid: o.id as string, tok: t as string, a: await mk("A"), b: await mk("B"), uid: su.body.user.id as string, ev: ev.id as string };
+      })();
+      const c = await contendedTeams;
+      const k = i % 12;
+      if (k === 1) return api("POST", `/api/orgs/${c.oid}/teams/${c.a}/members`, { user_id: c.uid, role: "member" }, { token: c.tok });
+      if (k === 3) return api("PATCH", `/api/orgs/${c.oid}/teams/${c.a}`, { parent_team_id: c.b }, { token: c.tok });
+      if (k === 5) return api("PATCH", `/api/orgs/${c.oid}/teams/${c.b}`, { parent_team_id: c.a }, { token: c.tok });
+      if (k === 7) return api("PATCH", `/api/orgs/${c.oid}/events/${c.ev}`, { team_id: c.a }, { token: c.tok });
+      if (k === 9) return api("PATCH", `/api/orgs/${c.oid}/events/${c.ev}`, { team_id: c.b }, { token: c.tok });
+      return api("POST", `/api/orgs/${c.oid}/teams/${c.a}/members`, { user_id: c.uid, role: "lead" }, { token: c.tok });
+    }
     const x = await contendedEv;
     return api("POST", `/api/orgs/${x.oid}/orders/${x.ord}/refunds`, { ticket_ids: [x.tix[i % 10], x.tix[(i + 1) % 10], x.tix[(i + 2) % 10]] }, { token: x.tok, headers: { "idempotency-key": `c-${i}-${Math.random()}` } });
   } },

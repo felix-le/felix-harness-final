@@ -3,6 +3,12 @@ import { api, uniqueEmail, parallel, expectError } from "./helpers.ts";
 import { execSync } from "node:child_process";
 
 const sql = (q: string) => execSync(`docker compose -p ${process.env.DC_PROJECT ?? "j9"} exec -T db psql -U postgres -d app -At -c "${q}"`, { cwd: process.env.WT_RUN ?? "/Users/mc.vietanhicloud.com/Downloads/git/wt-J9/run", encoding: "utf8" }).trim();
+// The SQL fixtures below bend the state; undo it so the whole-database invariant queries (ledger.test.ts) stay true.
+const restoreFixture = (eid: string) => {
+  sql(`UPDATE tickets SET status='valid' WHERE event_id='${eid}' AND status='void'`);
+  sql(`UPDATE ticket_types tt SET sold_qty=(SELECT count(*) FROM tickets t WHERE t.ticket_type_id=tt.id AND t.status<>'void') WHERE tt.event_id='${eid}'`);
+  sql(`UPDATE events SET status='published' WHERE id='${eid}'`);
+};
 const PW = "secret12345";
 const slug = () => "j9-" + Math.random().toString(36).slice(2, 12);
 const user = async (name = "T", email = uniqueEmail("o")) => { const r = await api("POST", "/api/auth/register", { email, password: PW, name }); if (r.status !== 201) throw new Error("reg " + r.text); return { email, token: r.body.token as string, id: r.body.user.id as string }; };
@@ -102,20 +108,24 @@ describe("check-in contract", () => {
     const o = await s.buy(s.ev.e, s.ev.free, 2);
     const [a, b] = o.tickets;
     sql(`UPDATE tickets SET status='void' WHERE id='${a.id}'`);
+    sql(`UPDATE ticket_types SET sold_qty = sold_qty - 1 WHERE id='${a.ticket_type_id}'`); // keep I2 true for the whole-DB check in ledger.test.ts
     expectError(await s.ci(s.ev.e.id, a.code, s.owner.token), 409, "ticket_void");
     expect((await s.ci(s.ev.e.id, b.code, s.owner.token)).status).toBe(200);
     const l = await api("GET", `/api/orgs/${s.o.id}/events/${s.ev.e.id}/attendees`, undefined, { token: s.owner.token });
     expect(l.body.items.find((x: any) => x.id === a.id).status).toBe("void");
     expect(l.body.items.find((x: any) => x.id === a.id).checked_in_at).toBeNull();
+    restoreFixture(s.ev.e.id);
   });
   it("event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in", async () => {
     const s = await setup();
     const o = await s.buy(s.ev.e, s.ev.free, 2);
     await s.ci(s.ev.e.id, o.tickets[0].code, s.owner.token);
     sql(`UPDATE tickets SET status='void' WHERE event_id='${s.ev.e.id}'`);
+    sql(`UPDATE ticket_types SET sold_qty = 0 WHERE event_id='${s.ev.e.id}'`);
     sql(`UPDATE events SET status='cancelled' WHERE id='${s.ev.e.id}'`);
     expectError(await s.ci(s.ev.e.id, o.tickets[1].code, s.owner.token), 409, "ticket_void");
     expectError(await s.ci(s.ev.e.id, o.tickets[0].code, s.owner.token), 409, "ticket_void");
+    restoreFixture(s.ev.e.id);
   });
   it("cancelled event but ticket still valid (inconsistent SQL state): must not be checked in", async () => {
     const s = await setup();
@@ -123,6 +133,7 @@ describe("check-in contract", () => {
     sql(`UPDATE events SET status='cancelled' WHERE id='${s.ev.e.id}'`);
     const r = await s.ci(s.ev.e.id, o.tickets[0].code, s.owner.token);
     expect(r.status).toBe(409);
+    restoreFixture(s.ev.e.id);
   });
 });
 
