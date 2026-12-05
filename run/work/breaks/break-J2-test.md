@@ -18,3 +18,9 @@ register 201 shape/usr_ id/ms-Z time, 409 case-insensitive, 10 parallel same ema
 N1: 10 parallel logouts with the same token: 5 x 204 (not exactly 1). Harmless idempotent revoke, no 5xx; contract says revoked -> 401, so a later sequential logout is 401 (passes). Question for the judge only.
 N2: header of 100,000 B gives 431 non-contract shape; contract accepts up to 70,000 B; 60,000 B passes. Matches CONTRACT.
 N3: the login limit window-lift (60 s) is covered by the maker test X65 (62 s run), not re-run by this suite.
+
+## Re-run 1
+B1: deep JSON (10000 nested arrays) to POST /api/auth/login -> 400 validation_error (was 500). FIXED.
+auth.test.ts 34/34 pass; security/scaffold.test.ts 12/12 pass (incl. deep JSON); security/auth.test.ts 63/63 pass. 0 skipped.
+Out of scope, noted from full suite (framework.test.ts, 4 fail, 122 pass): long id (3000/9000/15000 chars) on id route returns 404 not 401 without token (3 tests); oversize body with Content-Length > 10240 returns 400 not 413 (BODY_LIMIT env is 131072, so test limit 10240 may mismatch the profile). Not related to B1.
+git diff --exit-code run/api/ = 0.
