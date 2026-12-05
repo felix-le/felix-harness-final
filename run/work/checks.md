@@ -22,3 +22,4 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J3 RED: orgs/members/tenancy tests | docker compose -p j3 run --build --rm test | 1 | Fail (18 failed; e.g. expected 404 to be 201, expected 404 to be 401, expected 404 to be 409) | maker J3 | 11:51 | T1 |
 | J3 GREEN full suite 147/147 (incl. auth, framework, constraints) | docker compose -p j3 run --build --rm test | 0 | Pass: 147 passed / 0 failed / 0 skipped | maker J3 | 11:51 | T1 |
 | J3 smoke | API_PORT=8081 docker compose -p j3 up --build -d --wait; GET :8081/health | 0 | Pass (200) | maker J3 | 11:51 | T1 |
+| J3 security: breaker-tests/security/orgs.test.ts (tenancy, roles, injection) | API_URL=http://localhost:8081 npm --prefix breaker-tests test -- security/orgs | 0 | Pass: 21 passed / 0 failed / 0 skipped; guard proof NOT RUN | security-breaker J3 | 11:52 | ran |
