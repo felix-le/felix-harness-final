@@ -1,0 +1,145 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/ --exclude security/webhook-delivery.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/teams.test.ts (18 tests) 2367ms
+   ✓ X76/X83 cross-org, enumeration, mass assignment > invalid roles / types -> 400, never 500  333ms
+   ✓ X73 last-team / X83 removal > lead cannot remove a user's last team (nor own); removed org member loses team rows  333ms
+ ✓ security/event-scope.test.ts (41 tests) 2480ms
+ ✓ security/refunds.test.ts (16 tests) 2604ms
+ ✓ security/waitlist.test.ts (10 tests) 2717ms
+   ✓ waitlist promotion > 50 parallel joins: unique positions 1..n, none lost  351ms
+   ✓ waitlist promotion > race: join while the unit is released; each waiter ends listed or with an order, never both or none  703ms
+ ✓ security/checkin.test.ts (15 tests) 2736ms
+ ✓ security/lead-money.test.ts (12 tests) 2992ms
+   ✓ J18 lead ledger: scope > cursor tampering / foreign cursor / limit abuse leak nothing  463ms
+ ✓ security/events.test.ts (27 tests) 3385ms
+   ✓ injection in filters/params > list params (limit, cursor, sort, q, status, org)  451ms
+   ✓ numbers: overflow / negative / type confusion on ticket types > create rejects  353ms
+   ✓ numbers: overflow / negative / type confusion on ticket types > patch rejects, price 0 and boundary ok  385ms
+stdout | security/webhook-lead.test.ts > J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?
+demoted-lead create [33m403[39m list [33m403[39m {"error":{"code":"forbidden","message":"Forbidden"}} hook whk_UutCv3Tz4Ov9Sxg5MZ1HOw
+
+ ✓ security/team-events.test.ts (28 tests) 3626ms
+   ✓ J17a roles: uncovered events are 404 identical to missing > every event route: uncovered == nonexistent  337ms
+   ✓ J17a mass assignment and type confusion on team_id > bad types -> 400 (never 500, never 201)  314ms
+ ✓ security/scaffold.test.ts (12 tests) 560ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 1057ms
+ ✓ security/event-cancel.test.ts (8 tests) 1530ms
+   ✓ event cancel vs refunds / pay > refund after cancel is rejected; no second ledger refund  340ms
+   ✓ event cancel webhook payloads (SQL) > only own-org data, no ticket codes, no foreign ids  372ms
+ ✓ security/orgs.test.ts (21 tests) 1447ms
+   ✓ mass assignment, injection, types > SQLi in name/slug/email/role/path never 5xx or leaks  409ms
+ ✓ security/pay.test.ts (16 tests) 1298ms
+ ✓ security/orders.test.ts (14 tests) 1475ms
+   ✓ order create attacks > bad quantities -> 400  310ms
+   ✓ order create attacks > bad Idempotency-Key -> 400; injection/long/odd keys safe  323ms
+ ✓ security/step7-role-matrix.test.ts (3 tests) 763ms
+   ✓ step7 team role matrix > every route x actor returns the exact contract status  465ms
+ ✓ security/teams-chain.test.ts (21 tests) 4705ms
+   ✓ J20 chain: lead webhooks > webhook created while lead, event then moved out: no job for the lead; moved back: job again; demoted lead's hook keeps existing but is mute  1246ms
+   ✓ J20 chain: lead webhooks > refund by lead fires order.refunded only to hooks of leads of that event  305ms
+ ✓ security/step7-sweep.test.ts (24 tests) 6180ms
+   ✓ step7 auth: every authenticated route > 401 for every route x bad credential  1050ms
+   ✓ step7 IDOR: outsider orgs and ids > user from org2 and a non-member get 404 (never 403/200) on every org-scoped route of org  448ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: path params  1864ms
+   ✓ step7 injection / type confusion / NUL / proto on every write route > no 5xx, no leak: every body field x hostile value  1726ms
+ ✓ security/event-scope-roles.test.ts (21 tests) 6510ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST x actors x events  814ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types POST (bad body) x actors x events  442ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH x actors x events  810ms
+   ✓ J17b role matrix: invisible = 404 identical to missing, before 403/400 > ticket-types PATCH (bad body) x actors x events  342ms
+ ✓ security/webhook-lead.test.ts (8 tests) 7086ms
+   ✓ J19 security: lead-owned webhooks > ownership: lead B cannot see/delete/list-deliveries of lead A hook; same 404 shape as missing; owner sees all  884ms
+   ✓ J19 security: lead-owned webhooks > cross-org: other org owner/lead gets 404 on every webhook route; other org's id in own org 404  1155ms
+   ✓ J19 security: lead-owned webhooks > roles: staff (no team), member, non-member, anon cannot create/list/delete (403/404/401)  873ms
+   ✓ J19 security: lead-owned webhooks > lead of non-leading context: lead whose only team is removed gets what on create/list?  630ms
+   ✓ J19 security: lead-owned webhooks > mass assignment: created_by / owner / scope / org_id / id / secret ignored or 400; hook stays owned by caller  1196ms
+   ✓ J19 security: lead-owned webhooks > fire-time filter: lead hook gets only led events (subtree yes; ancestor/sibling/no-team no); owner gets all  1343ms
+   ✓ J19 security: lead-owned webhooks > other event types (refund, check-in, cancel) respect the lead filter; demoted lead receives nothing, regains on re-add  824ms
+ ✓ security/upload.test.ts (21 tests) 17072ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15010ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  618ms
+ ✓ security/auth.test.ts (63 tests) 66094ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  476ms
+   ✓ limiter (X63-X66) > X63 case variants share the counter; other email unaffected  315ms
+   ✓ limiter (X63-X66) > X64 30 parallel wrong: 10x401 + 20x429; 20 parallel correct all 200  305ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62265ms
+ ❯ security/step7-webhooks-real.test.ts (5 tests | 3 failed) 72477ms
+   × X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s 22116ms
+     → expected 2 to be 5 // Object.is equality
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9037ms
+   × X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once 8175ms
+     → expected +0 to be 20 // Object.is equality
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27778ms
+   × X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing 5058ms
+     → expected +0 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s
+AssertionError: expected 2 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 2[39m
+
+ ❯ security/step7-webhooks-real.test.ts:49:25
+     47|     expect(d.every((x) => x.status_code === 500)).toBe(true);
+     48|     const hits = (await log()).filter((h) => h.url.startsWith("/fail")…
+     49|     expect(hits.length).toBe(5); expect(new Set(hits.map((h) => JSON.p…
+       |                         ^
+     50|     const gaps = hits.slice(1).map((h, i) => (h.t - hits[i].t) / 1000);
+     51|     [1, 2, 4, 8].forEach((g, i) => expect(Math.abs(gaps[i] - g), `gaps…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once
+AssertionError: expected +0 to be 20 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20[39m
+[31m+ 0[39m
+
+ ❯ security/step7-webhooks-real.test.ts:71:25
+     69|     const hits = (await log()).filter((h) => h.url.startsWith("/ok-"));
+     70|     const ids = hits.map((h) => JSON.parse(h.body).id);
+     71|     expect(hits.length).toBe(20); expect(new Set(ids).size).toBe(20);
+       |                         ^
+     72|     expect((await deliveries(w)).length).toBe(20);
+     73|     expect(sql(`select count(*) from (select event_id, webhook_id from…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  security/step7-webhooks-real.test.ts > X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ security/step7-webhooks-real.test.ts:102:29
+    100|     expect(h.filter((x) => x.url.startsWith("/only-") && JSON.parse(x.…
+    101|     const lateHits = h.filter((x) => x.url.startsWith("/late-")).map((…
+    102|     expect(lateHits.length).toBe(1); expect(JSON.stringify(lateHits[0]…
+       |                             ^
+    103|     expect(h.filter((x) => x.url.startsWith("/del-"))).toEqual([]);
+    104|     // check-in fires to the checked_in hook only, and without ticket …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 21 passed (22)
+      Tests  3 failed | 469 passed | 1 skipped (473)
+   Start at  15:01:01
+   Duration  72.77s (transform 464ms, setup 0ms, collect 1.12s, tests 211.16s, environment 2ms, prepare 1.19s)
+

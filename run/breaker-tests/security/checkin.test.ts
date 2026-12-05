@@ -95,7 +95,7 @@ describe("check-in IDOR / enumeration", () => {
   });
   it("wildcard / case / whitespace variants of a real code do not match", async () => {
     const c: string = tkA[0].code;
-    for (const v of [c.slice(0, 4) + "%", "%" + c.slice(-4), c.slice(0, -1) + "_", c + " ", " " + c, c + "\u0000"]) {
+    for (const v of [c.slice(0, 4) + "%", "%" + c.slice(-4), c.slice(0, -1) + (c.endsWith("_") ? "%" : "_"), c + " ", " " + c, c + "\u0000"]) {
       const r = await ci(orgA, XA.e.id, v); expect([400, 404]).toContain(r.status);
     }
   });

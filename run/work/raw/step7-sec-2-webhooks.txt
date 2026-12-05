@@ -1,0 +1,19 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' security/step7-webhooks-real
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/felix-harness-final/run/breaker-tests
+
+ ✓ security/step7-webhooks-real.test.ts (5 tests) 75204ms
+   ✓ X52 retries on a real order.paid emit > always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s  22029ms
+   ✓ X52 retries on a real order.paid emit > succeeds on try 3: exactly 3 rows, then stops  9027ms
+   ✓ X54 one POST per attempt under parallel emits > 20 parallel pays: each (event, attempt) hits the receiver exactly once  8264ms
+   ✓ X54 one POST per attempt under parallel emits > worker restart mid-retry: attempts still <= 5 per event, same id  27734ms
+   ✓ X55 subscription scoping on real emits > ticket.checked_in-only hook gets no order.paid; hook created after action gets nothing earlier; deleted hook gets nothing  8079ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  15:02:51
+   Duration  75.36s (transform 19ms, setup 0ms, collect 19ms, tests 75.20s, environment 0ms, prepare 27ms)
+
