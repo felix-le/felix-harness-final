@@ -7,6 +7,7 @@ import { EVT_ID_RE } from '../inventory.js';
 import { emit } from '../outbox-stub.js';
 import { toTicket } from '../orders/tickets.js';
 import * as orgs from '../orgs/repo.js';
+import { assertEventVisible } from '../orders/read.js';
 
 const Body = Type.Object({ code: Type.String({ minLength: 1, maxLength: 128 }) });
 const COLS = `t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name,
@@ -21,6 +22,7 @@ export default async function checkin(app: FastifyInstance) {
       // Event row FOR SHARE first (lock order), so a cancel cascade and a check-in never interleave.
       const ev = await tx.query(`SELECT status FROM events WHERE id = $1 AND org_id = $2 FOR SHARE`, [eventId, orgId]);
       if (!ev.rows[0]) throw notFound();
+      await assertEventVisible(tx, orgId, eventId, req.user!.id, me.role);
       const { code } = parseBody(req, Body);
       const found = await tx.query(`SELECT id, status FROM tickets WHERE code = $1 AND event_id = $2`, [code, eventId]);
       if (!found.rows[0]) throw notFound();

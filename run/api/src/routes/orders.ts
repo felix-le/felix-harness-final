@@ -41,9 +41,11 @@ export default async function orders(app: FastifyInstance) {
     const { orgId } = req.params as { orgId: string };
     const org = isOrgId(orgId) ? await getOrgFor(pool, orgId, req.user!.id) : null;
     if (!org) throw notFound();
-    const scope = `org-orders:${orgId}`;
+    // Cursor scope carries the caller kind and, for restricted callers, the user id (no replay across callers).
+    const restricted = org.role !== 'owner';
+    const scope = restricted ? `org-orders:${orgId}:staff:${req.user!.id}` : `org-orders:${orgId}`;
     const { limit, afterSeq } = await parsePage(req.query as any, scope);
-    const rows = await listOrders(pool, 'org_id', orgId, afterSeq, limit + 1);
+    const rows = await listOrders(pool, 'org_id', orgId, afterSeq, limit + 1, restricted ? req.user!.id : undefined);
     return buildPage(rows, limit, scope, (r) => r.order);
   });
 }

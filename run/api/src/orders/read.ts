@@ -1,6 +1,8 @@
 // Order reads. Every query is scoped to the caller (hard rule 6): buyer, or member of the order's org.
 import { pool, type Tx } from '../db.js';
 import { ORDER_COLS, toOrder, toTicket } from './tickets.js';
+import { notFound } from '../errors.js';
+import { coveredEventSql } from '../teams/access.js';
 
 type Db = Tx | typeof pool;
 
@@ -27,17 +29,37 @@ export async function ticketsOf(db: Db, orderId: string) {
   return rows.map(toTicket);
 }
 
-/** The order visible to `userId` with the relationship: buyer, member (owner/staff of the order's org), or null. */
+/**
+ * Twist 1 (rule 3, 4): is the event visible to this org member? null when the event is not in the org; owners see all,
+ * everyone else only covered events. Callers answer 404 for both null and false (404 before 403 before 400).
+ */
+export async function eventCovered(db: Db, orgId: string, eventId: string, userId: string, role: string): Promise<boolean | null> {
+  const owner = role === 'owner';
+  const { rows } = await db.query(
+    `SELECT ${owner ? 'true' : coveredEventSql('e', '$2', '$3')} AS ok FROM events e WHERE e.id = $1 AND e.org_id = $2`,
+    owner ? [eventId, orgId] : [eventId, orgId, userId],
+  );
+  return rows[0] ? !!rows[0].ok : null;
+}
+
+/** Throws 404 unless the event exists in the org and the member covers it. */
+export async function assertEventVisible(db: Db, orgId: string, eventId: string, userId: string, role: string): Promise<void> {
+  if (!(await eventCovered(db, orgId, eventId, userId, role))) throw notFound();
+}
+
+/** The order visible to `userId` with the relationship: buyer, member who covers the order's event (owner sees all), or null. */
 export async function visibleOrder(db: Db, orderId: string, userId: string) {
   if (!ORD_ID_RE.test(orderId)) return null;
   const { rows } = await db.query(
     `SELECT ${ORDER_COLS}, (o.user_id = $2) AS is_buyer,
-            (SELECT m.role FROM memberships m WHERE m.org_id = o.org_id AND m.user_id = $2) AS role
-       FROM orders o WHERE o.id = $1`,
+            (SELECT m.role FROM memberships m WHERE m.org_id = o.org_id AND m.user_id = $2) AS role,
+            ((SELECT m.role FROM memberships m WHERE m.org_id = o.org_id AND m.user_id = $2) = 'owner'
+              OR ${coveredEventSql('ev', 'o.org_id', '$2')}) AS covered
+       FROM orders o JOIN events ev ON ev.id = o.event_id WHERE o.id = $1`,
     [orderId, userId],
   );
   const r = rows[0];
-  if (!r || (!r.is_buyer && !r.role)) return null;
+  if (!r || (!r.is_buyer && (!r.role || !r.covered))) return null;
   return r;
 }
 
@@ -50,12 +72,19 @@ export async function getOrderBody(db: Db, row: any) {
   return { order: await orderWithItems(db, row), tickets: await ticketsOf(db, row.id) };
 }
 
-export async function listOrders(db: Db, where: 'user_id' | 'org_id', ownerId: string, afterSeq: number | null, limitPlus1: number) {
+/** `restrictedFor`: a non-owner org caller; the org list then holds only orders of events the caller covers. */
+export async function listOrders(db: Db, where: 'user_id' | 'org_id', ownerId: string, afterSeq: number | null, limitPlus1: number, restrictedFor?: string) {
   const col = where === 'user_id' ? 'o.user_id' : 'o.org_id';
-  const { rows } = await db.query(
-    `SELECT ${ORDER_COLS}, o.seq FROM orders o WHERE ${col} = $1 AND ($2::bigint IS NULL OR o.seq > $2) ORDER BY o.seq LIMIT $3`,
-    [ownerId, afterSeq, limitPlus1],
-  );
+  const { rows } = restrictedFor
+    ? await db.query(
+        `SELECT ${ORDER_COLS}, o.seq FROM orders o JOIN events ev ON ev.id = o.event_id
+          WHERE ${col} = $1 AND ($2::bigint IS NULL OR o.seq > $2) AND ${coveredEventSql('ev', '$1', '$4')} ORDER BY o.seq LIMIT $3`,
+        [ownerId, afterSeq, limitPlus1, restrictedFor],
+      )
+    : await db.query(
+        `SELECT ${ORDER_COLS}, o.seq FROM orders o WHERE ${col} = $1 AND ($2::bigint IS NULL OR o.seq > $2) ORDER BY o.seq LIMIT $3`,
+        [ownerId, afterSeq, limitPlus1],
+      );
   const items = await itemsOf(db, rows.map((r: any) => r.id));
   return rows.map((r: any) => ({ seq: r.seq as number, order: toOrder(r, items.get(r.id) ?? []) }));
 }

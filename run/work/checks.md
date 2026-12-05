@@ -85,3 +85,6 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J17a RED events-teams.test: team_id ignored on create/move, lists unfiltered (assertions: expected 204 to be 409 X77; to include null; 403/404 vs 200 role cells) | docker compose -p j17a run --build --rm test npx vitest run tests/events-teams.test.ts | 1 | Fail (17 failed / 1 passed) | maker J17a | 13:42 | T1 |
 | J17a GREEN full suite (32 files, 393 tests; events-teams 18) | docker compose -p j17a run --build --rm test | 0 | Pass (393 passed / 0 failed / 0 skipped) | maker J17a | 13:44 | ran |
 | J17a smoke | API_PORT=8081 docker compose -p j17a up --build -d; GET :8081/health | 0 | Pass (200) | maker J17a | 13:44 | ran |
+| J17b RED tests/event-scope.test.ts (9 of 12 fail on status assertions, e.g. Sd cancel 403 not 404, attendees 400 not 404, T-event 200 not 404) | docker compose -p j17b run --build --rm test npx vitest run tests/event-scope.test.ts | 1 | Fail (expected RED) | maker J17b | 13:42 | ran |
+| J17b GREEN full suite (32 files, 387 tests; one earlier run had a webhook-delivery X54 flake, passes alone and on rerun) | docker compose -p j17b run --build --rm test | 0 | Pass (387 passed / 0 failed / 0 skipped) | maker J17b | 13:47 | ran |
+| J17b smoke | API_PORT=8082 docker compose -p j17b up --build -d; GET :8082/health | 0 | Pass (200) | maker J17b | 13:47 | ran |

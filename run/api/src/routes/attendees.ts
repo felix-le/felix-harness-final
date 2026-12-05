@@ -6,6 +6,7 @@ import { EVT_ID_RE } from '../inventory.js';
 import { toTicket } from '../orders/tickets.js';
 import { csvRow } from '../csv-write.js';
 import * as orgs from '../orgs/repo.js';
+import { assertEventVisible } from '../orders/read.js';
 
 const auth = { config: { auth: true } };
 type P = { orgId: string; eventId: string };
@@ -18,8 +19,7 @@ async function guard(req: FastifyRequest): Promise<P> {
   const { orgId, eventId } = req.params as P;
   const me = orgs.isOrgId(orgId) && EVT_ID_RE.test(eventId) ? await orgs.getOrgFor(pool, orgId, req.user!.id) : null;
   if (!me) throw notFound();
-  const ev = await pool.query(`SELECT 1 FROM events WHERE id = $1 AND org_id = $2`, [eventId, orgId]);
-  if (!ev.rows[0]) throw notFound();
+  await assertEventVisible(pool, orgId, eventId, req.user!.id, me.role);
   return { orgId, eventId };
 }
 

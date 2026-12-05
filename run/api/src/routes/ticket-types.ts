@@ -7,6 +7,7 @@ import { parseBody } from '../validate.js';
 import * as orgs from '../orgs/repo.js';
 import { EVT_ID_RE, HELD_SQL, TT_COLS, TT_ID_RE, toTicketType } from '../inventory.js';
 import { parseInstant } from '../time.js';
+import { assertEventVisible } from '../orders/read.js';
 
 const auth = { config: { auth: true } };
 type P = { orgId: string; eventId: string; ttId?: string };
@@ -39,6 +40,7 @@ async function lockEvent(tx: any, orgId: string, eventId: string, userId: string
   if (!org) throw notFound();
   const { rows } = await tx.query(`SELECT status FROM events WHERE id = $1 AND org_id = $2 FOR UPDATE`, [eventId, orgId]);
   if (!rows[0]) throw notFound();
+  await assertEventVisible(tx, orgId, eventId, userId, org.role); // invisible -> 404 before 403 and 400
   return rows[0].status as string;
 }
 
