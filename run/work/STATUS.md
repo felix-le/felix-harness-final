@@ -4,18 +4,18 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J8-waitlist |
-| Worktrees open | wt-J8 (:8081) |
+| Branch | job/J13-event-cancel |
+| Worktrees open | wt-J13 (:8081) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s2 |
 | Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J8 waitlist / 15 (T1) |
+| Job | J13 event cancel / 15 (T1) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
-| Last green commit | ef4e782 |
+| Last green commit | 35e688d |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |

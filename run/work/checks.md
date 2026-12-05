@@ -68,3 +68,7 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J14 full suite | docker compose -p j14 run --build --rm test | 0 | Pass | maker J14 | 12:26 | T2 |
 | J14 smoke | API_PORT=8083 docker compose -p j14 up --build -d; GET :8083/health | 0 | Pass (200) | maker J14 | 12:26 | T2 |
 | J14 full suite re-run with api container stopped (running api worker shares DB and steals webhook jobs) | docker compose -p j14 run --rm test | 0 | Pass 277/277 | maker J14 | 12:30 | T2 |
+| J8 RED: tests/waitlist.test.ts fails on status assertions (expected 404 to be 201 / 409 / 204; routes and table absent) | docker compose -p j8 run --build --rm test npx vitest run tests/waitlist.test.ts | 1 | Fail (12 failed / 0 passed, as intended RED) | maker J8 | 12:37 | ran |
+| J8 GREEN full suite (27 files, 320 tests incl. waitlist 12, expiry, refunds, payments) | docker compose -p j8 run --build --rm test | 0 | Pass (320 passed / 0 failed / 0 skipped) | maker J8 | 12:37 | ran |
+| J8 smoke | API_PORT=8081 docker compose -p j8 up --build -d; GET :8081/health | 0 | Pass (200) | maker J8 | 12:37 | ran |
+| J8 security: waitlist attacks (join targets, double join, authz, mass assignment, SQLi, promotion, races, email leaks) | API_URL=http://localhost:8081 npm --prefix breaker-tests test -- security/waitlist | 0 | Pass (10 passed / 0 failed / 0 skipped; cancelled-event parts NOT RUN, J13) | security-breaker | 12:38 | ran |
