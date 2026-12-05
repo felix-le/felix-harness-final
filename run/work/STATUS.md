@@ -5,17 +5,17 @@
 | Harness | 2.0.0 |
 | Base branch | main |
 | Branch | main |
-| Worktrees open | wt-J15 (docs, parked) |
+| Worktrees open | wt-J15, wt-J22, wt-J23, wt-J24a, wt-J24b1, wt-J24b2, wt-J25, wt-J25b, wt-J27 (branches merged, worktrees not removed); wt-J28 (job/J28-doc-fixes, at 4703a32) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s5 |
-| Step | twist 2 received during step 7 (break stops at next boundary, full break restarts after delta) |
+| Step | step 8 docs: doc review 1 FAIL at 16:08 (6 PASS / 5 FAIL / 4 NOT RUN or PARTIAL in its table); fixes pending on wt-J28 |
 | Gate | G2 twist 2 APPROVED WITH CONDITIONS (C1-C5, 0 escalations) |
-| Job | twist 2 jobs J22-J25b all merged; shortened step 7 next; J15 parked, J27 docs after |
+| Job | all 30 jobs merged (J1–J15, J16–J21, J22–J25b, J27); J28 doc fixes: no commits yet (wt-J28 at 4703a32) |
 | Timebox | 0' / 25' |
 | Next fixed time | 17:30 feature freeze (moved from 16:30 by the human at 14:55 for twist 2; 19:00 submit deadline unchanged) |
 | Open escalations | none |
-| Last green commit | b7eccdb |
+| Last green commit | b8e95d1 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
@@ -31,6 +31,10 @@ Update **Job, Gate, Branch, Last green commit, Next fixed time** on the base bra
 ## Self-corrections
 | Time ET | What was wrong | What changed |
 |---|---|---|
+| 16:09 | Last green commit was b7eccdb (528). Latest main commit whose maker suite ran green is b8e95d1 (J24b2, 535/535, ran, 16:02). The scribe brief asked for the latest green-suite commit; the literal rule "equals `git log -1` of main" would give 4703a32, a docs-only head with no suite run | Last green commit → b8e95d1 |
+| 16:09 | Job said J15 parked and J27 pending; git and logs show J27 merged (9ed079f 16:05) and J15 merged (fea4ad1 16:07) | Job → all 30 jobs merged; doc review 1 FAIL |
+| 16:09 | Worktrees open listed only wt-J15; `git worktree list` shows 10 job worktrees besides the main checkout; all job branches merged except wt-J28, at 4703a32 with no job commits | Worktrees open updated |
+| 16:09 | Step still said twist 2 in step 7; doc review 1 FAILED at 16:08 (4703a32, work/reviews/doc-review-1.md) | Step → step 8 docs, fixes pending |
 
 ## Run facts
 - Spec source: Build-spec.md (copied verbatim to work/spec.md), SHA-256 875eae1e51136ddd0a2c3cb395af9089b71d0304ab9d6177900a9a4894957493
