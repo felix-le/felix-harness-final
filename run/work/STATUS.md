@@ -4,14 +4,14 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J7-refunds-ledger, job/J10-import-cover, job/J14-perf-indexes |
-| Worktrees open | wt-J7 (j7 :8081), wt-J10 (j10 :8082), wt-J14 (j14 :8083) |
+| Branch | job/J7-refunds-ledger, job/J14-perf-indexes |
+| Worktrees open | wt-J7 (:8081), wt-J14 (:8083) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s2 |
 | Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J7 + J10 test-breakers, J14 maker (resumed) |
+| Job | J7 test-breaker, J14 maker / 15 |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
