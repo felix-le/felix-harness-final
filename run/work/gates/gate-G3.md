@@ -1,70 +1,68 @@
-# Gate G3 (judge, main 2e06098)
+# Gate G3 (judge, re-read at main 12d2469; first pass at 2e06098)
 
-Verdict: NO-SUBMIT
+Verdict: SUBMIT
 
-Reason in one line: no product defect is open, but the pre-G3 checklist (JUDGE-RULES §10) has no rows in `work/checks.md`, the clean-machine run and the load run do not cover the last code change (J31), and several records are stale. 5 blocking conditions, 0 escalations. Rule basis: §1 (2 hidden tests, 3 security, 4 load), §5, §5b, §5d, §10, §11. I have no shell: every line below is `read` of a file unless marked `ran` (the tier the file itself states).
+Reason in one line: the five blocking conditions of the first pass (NO-SUBMIT) are now answered by `ran` rows and raw files; no product defect is open; the remaining gaps are documentation and record gaps that need no code and no rerun, listed as pre-tag items with owners. Rule basis: §1 (2 hidden tests, 3 security, 4 load, 5 docs), §5, §5b, §5d, §10, §11. I have no shell: every line is `read` of a file unless the file itself says `ran`. Escalations: 0 of 3.
 
-## 1. Pre-G3 checklist rows (§10)
-No row for any of the 11 items exists in `work/checks.md` (the file ends at line 146, "G3 rerun step7-short rerun", 17:16). The orchestrator's message is not evidence (§5d). Status:
+## 1. Re-read of C1-C5 (only the rows that answer them)
 
-| # | Item | Result | Source |
-|---|---|---|---|
-| 1 | STATUS = git log | FAIL. `STATUS.md:14` Job says "J1-J30 merged ... X52 breaker filter fix running"; git has J31 (42c612a) and J32 (8f37d7b) merged and the X52 fix done (c1256ce). Last commit is 2e06098, STATUS.md:18 names 8f37d7b (allowed by STATUS.md:34 rule for the green suite, but Job is stale) | `.git/logs/HEAD:86-92`, STATUS.md:14,18 |
-| 2 | `git status --porcelain work/ docs/` empty | FAIL on the snapshot given at start: `?? work/twist2.md`. No row | gitStatus at start |
-| 3 | `checks.md` valid | FAIL. Misordered rows: lines 12, 29, 31, 35, 50, 84, 133. Tier "T1" (not ran/read/hypothesis): lines 20-28, 33-34, 42-43, 57-58, 66-68, 75-80, 85, 91, 95, 98-105, 106-112, 125-131. Time not HH:MM: lines 44, 62, 84. Duplicate J22 rows 106-108 and 125-127 | checks.md |
-| 4 | Doc review exists, no FAIL | FAIL. `doc-review-2.md` item 16 "Stale state" is FAIL; J28/J30 fixes were never re-reviewed; fix list items 6-7 (BEYOND-SPEC run, G3 clean clone) still open | doc-review-2.md:19,33-40 |
-| 5 | BEYOND-SPEC complete | FAIL. `docs/BEYOND-SPEC.md` has 10 rows (D51-D60, twist 1 only). J31 changed webhook worker behaviour (independent deliveries); no row. Twist-2 [NGAYM] decisions also absent | BEYOND-SPEC.md:7-16, break-J31.md:4 |
-| 6 | Clean machine as judged | FAIL / NOT RUN at HEAD. Clean clones ran at c1256ce and af8f03a (before J32): maker 535/2/0 twice and 536/1/0, 534/3/0 (Vitest output). The 537/537 runs after J32 were on the main checkout, not a real clone | checks.md:135,141-142; g3-2-maker-1.txt:274-275; g3-2-maker-2.txt:315-316; g3-3-maker-main-up.txt:253-254 |
-| 7 | Load after last change | FAIL. `api/` changed after the capacity run (J31 commit 42c612a is after the 16:46 capacity run; `break-G3-test.md:53` says "Load/capacity not repeated"). Invariant queries in break-J31.md:5 are not a load run | break-G3-test.md:53, break-J31.md:5 |
-| 8 | Packages | NOT RUN: no row | checks.md |
-| 9 | 503 paths on the last commit | NOT RUN: no row after J20 (checks.md:98-105). Gate G2 M7/M8 owners ("scribe before G3", "orchestrator at pre-G3") did not deliver | gate-G2-twist2.md:63-64 |
-| 10 | Raw output of G3 runs | PASS (read). `work/raw/g3-*.txt`, `g3-2-*.txt`, `g3-3-maker-main-up.txt`, `J31-maker-1..3.txt`, `J32-up-run1/2.txt`, `J32-down-run.txt` exist. J32 raw files ARE on main (contrary to the orchestrator note); they have no `checks.md` row | Glob work/raw |
-| 11 | Layout check `--clean-clone` | NOT RUN with `--clean-clone`; the run reported by the orchestrator lists 11 unexpected files, no row, no raw file | none |
+| Id | Result | Source (file:line, tier) |
+|---|---|---|
+| C1 clean machine at HEAD | MET, with 2 accepted deviations. Real `git clone`, no `.env`, `JWT_SECRET` unset, :8080: health 200, README curls 200/201/200/200/401, maker suite `Test Files 45 passed (45)`, `Tests 537 passed (537)` (no skipped count in the output) | `work/raw/g3-4-readme-curls.txt:8-13` (ran); `work/raw/g3-4-maker-clone.txt:263-264`; `checks.md:171-173` (ran) |
+| C1 deviation a: clone source | The clone is of local `7b8090b`, not of the pushed HEAD (log correction `work/logs/20261205-1541_2.0.0_s5.md:21`; the commit message of 32c2c40 says otherwise). `api/` is identical to HEAD (`g3-4-api-diff.txt:1` lists only `worker.ts` since c1256ce; STATUS.md:41 says the `api/` diff 8f37d7b..HEAD is empty). Accepted: the clone ran the code that is submitted (priority 2, `read` for "identical") | STATUS.md:41; `g3-4-api-diff.txt:1` |
+| C1 deviation b: layout check | `check-layout.py --phase g3 --clean-clone` exit 1: 12 unexpected files (+ Build-spec top-level entry) and "clean clone failed" because the git root is the parent of `run/` (STATUS.md:47 human decision, root wrapper). This is a tool limit, not a product fault. Accepted as documented deviation (priority 5; none of the files touches spec, security or invariants). Item 11 is NOT a PASS: it is recorded as FAIL-accepted | `g3-4-layout.txt:1-14` (ran); `checks.md:174` |
+| C2 load at HEAD | MET. `api/` since c1256ce and af8f03a: only `api/src/webhooks/worker.ts` (J31 + J32). Capacity at HEAD: sustained 150.0 RPS x 60 s ALL n=9000 p95 8.4 ms, 0 5xx; spike 400 RPS ALL n=4000 p95 21.9 ms, 0 5xx; race 50 x 201 + 150 x 409; idempotency 1 order; pay 1/19; check-in 1/99; 7 invariant queries 0 rows. DB volume was NOT fresh (60.7 MB before seed, 106,400 rows before load): the dataset is heavier than a fresh one, so the numbers are conservative; accepted | `g3-4-capacity.txt:26,27,48,52-66` (ran); `checks.md:175-176` |
+| C2 receiver files at HEAD | MET. Each file alone on its own receiver stack: webhook-delivery `6 passed (6)`, step7-webhooks-real `5 passed (5)`, j31-concurrency `1 passed (1)`, webhook-transfer `5 passed (5)`; 0 failed. The earlier NOT RUN (g3-4, receiver not up, `checks.md:177`) is closed by these rows. `security/webhooks.test.ts` 68 passed / 1 skipped (the DNS `it.skip`, reason written in the first pass); webhook-lead 8/8 | `g3-5-webhooks.txt:18,39,64,85`; `g3-4-sec-webhooks.txt:2-4,11-12`; `checks.md:180-183` (ran) |
+| C3 records | MET with gaps. `checks.md` shape rows and the shape log exist (`checks.md:152`, `:162-170`); J31 x3, J32 x3, main 17:25 rows added (`:144-149`); items 1-11 have rows (`:150-160`). `work/twist2.md` is still untracked (gitStatus at start) but is listed and explained in DECISIONS.md:73 (L-11), as my first pass allowed ("committed or listed"). Gap: rows 154-158 and 160 still read "pending / NOT RUN" (written 17:32) while rows 171-183 hold the results; they are not closed row by row (see pre-tag item 2). STATUS.md:12-13 still say "pending C1-C5": correct until this verdict, to be updated (pre-tag item 1) | `checks.md:150-160,171-183`; STATUS.md:12-18 |
+| C4 docs | MET with gaps. BEYOND-SPEC has J31 and J32 rows with named tests (`BEYOND-SPEC.md:17-18`) and twist-2 rows D70, D73, M10-c (`:19-21`); D70 test line exists (`tests/transfer-webhook.test.ts:33-35`, read). DECISIONS D1 updated for J31/J32 (`DECISIONS.md:62`); L-1..L-11 present (`:63-73`). doc-review-3 FAILed items 11, 12, 16 (stale state); fix commit 54558be: README live status and diagram show 537/0 clone, capacity at HEAD, receiver 4/4 (`README.md:9-10,102-103`), flake note (`README.md:121`), METRICS jobs and break counts current (`METRICS.md:10,12,17`). I checked these lines by reading: the stale items are closed (read). No doc-review round 4 exists | `work/reviews/doc-review-3.md:15-19,22-27`; files above |
+| C5 packages and 503 | MET with a stated limit. Packages: all approved, runtime 6 of 7 (`@fastify/jwt` absent), breaker `vitest` only: `read` of package.json against SCAFFOLD.md. 503: lock-timeout tests at HEAD `Tests 13 passed \| 127 skipped (140)`; the 127 are the `-t` name filter, not a skip (seats, promo, transfers, teams-race, all 503 `service_unavailable`). Pool 503 tests exist (`tests/framework.test.ts:158,315`) and are inside the full clone suite 537 passed, 0 failed. A named statement-timeout 503 test was not found by me: recorded under Missed | `checks.md:178-179`; `g3-4-503.txt:1-12` (ran) |
 
-## 2. Decisions on the orchestrator's proposals and evidence
+## 2. The doc-review-3 items it did not check (4, 5, 6, 13)
+| Item | State | Decision / rule |
+|---|---|---|
+| 4 BEYOND-SPEC tests | NOT RUN by the doc reviewer. I read the named test lines for D70, D73, M10-c and lead-webhook rows; all exist by grep (`tests/` counts: lead-webhooks 5, promo 6, ledger 5, orders 1, events-teams 1). Not executed by me | Accept as `read`; row stays "test named, existing"; pre-tag item 3 |
+| 5 TRACEABILITY | NOT RUN. TRACEABILITY.md:3 claims no cell holds `pending` (grep shows only order-status text) | Accept as `read` |
+| 6 HARNESS.md | NOT RUN. HARNESS.md:95 and TIMELINE.md:83, FINAL-REPORT.md:28 say 535/535 at `b8e95d1`: true for that commit, older than 537/537, not wrong | Accept; FINAL-REPORT.md:3 "draft, finalised at G3" and :30 "doc-review pending" are stale: pre-tag item 3 |
+| 13 TIMELINE / defect table | NOT RUN. TIMELINE.md last G3 row is 17:35 (`:105`) and says webhook NOT RUN, which g3-5 closed | Pre-tag item 3 |
+
+## 3. Decisions
 | Id | Decision | Rule applied |
 |---|---|---|
-| G3-1 maker 537/537 on the main checkout counts as the clean-machine maker run | Reject | §10 #6, VERIFY §6 (real clone, port 8080, no .env) |
-| G3-2 record the 11 layout files as known deviations, delete none | Accept, with conditions (see C1: row with raw output; DECISIONS row naming each file and why; the clean-clone run shows exactly those 11) | §1 priority 5 (documentation only: none of the 11 touches spec, security or invariants; `tools/snapshot.sh` read, text-only, no secrets); evidence files are not deleted |
-| G3-3 capacity section 4 | Accept the 13 rows as `ran` at c1256ce: 150.0 RPS x 60 s p95 6.7 ms, spike 400 RPS p95 15.1 ms, 0 5xx, race 50x201 + 150x409, 7 invariant queries 0 rows (checked against g3-capacity.txt:26,27,52,56,61,70, CAPACITY.md:123-135). Not accepted for HEAD (C2). DB 57.0% vs target 60% is a stated PASS with small margin: accepted, measured | §5, §10 #7 |
-| G3-4 breaker main 871 / 2 / 3 skipped | Accept both failures as test-side (step7-short `\bpg\b` regex false positive, rerun 26/0/0; j31-concurrency env unset, rerun 1/0/0). Skipped 3: one has a written reason (`security/webhooks.test.ts:42` DNS `it.skip`); the 2 in `webhooks.test.ts` have no reason in the report and no `skip` text in the file: record as NOT RUN | §5b, g3-2-breaker-main.txt:151,203,311 |
-| G3-5 small-hold 82/82, receiver files 33/0, security 75/75 rerun | Accept as `ran` for the commits they ran on (af8f03a, c1256ce). Note: break-G3-test.md says "33 across 5 files", raw shows 6 files (6+5+5+16 over 2 files+1) | §5d; g3-2-breaker-small-hold.txt:41, g3-2-breaker-webhooks-seq.txt |
-| G3-6 maker clean-clone failures (X48/X52/J29) | Not a pass. Cause "test service shares the DB with the running api worker" was `read`; J32 (own test DB) then gave 537/537 x3 with the app up and once down (J32-up-run1/2, J32-down-run, g3-3: each 45 files, 537 passed, 0 reported skipped, `ran`). Accept J32 as fix on main; the clean-clone proof is C1 | §1 priority 2, §5b |
-| G3-7 accepted risks D1, X52, refund-lock proof gap (M10-b), M10 | Accept as accepted-risk rows. D1 text (DECISIONS.md:62, dated 16:16) predates J31 and J32 and must be updated | §11(b), §1 priority 4 |
+| G3-R1 submit on the evidence above | SUBMIT | §1 priorities 1-4 have `ran` evidence at the submitted `api/`; open items are priority 5 |
+| G3-R2 §10 item 4 (doc review has no FAIL) and item 11 (layout `--clean-clone` passes) are literally not met | Accept both, explicitly, as documented deviations; neither touches spec, security or invariants | §1 priority 5; §10 |
+| G3-R3 capacity DB not fresh | Accept: heavier dataset, measured, 0 5xx, 0 invariant rows | §5 |
+| G3-R4 CAPACITY.md section 4 still shows the c1256ce run (`CAPACITY.md:137`) | Accept as `ran` for c1256ce; the HEAD run lives in raw and `checks.md`; the HEAD numbers must be added (pre-tag item 4) | §5 |
+| G3-R5 skipped tests | `webhooks.test.ts` 1 skipped = DNS `it.skip` with a written reason; the maker suites show no skipped. Elsewhere, "skipped" in `g3-4-503.txt` is a name filter. No unexplained skip is open | §5b |
 
-## 3. Blocking conditions (5; each needs a record or a rerun, no new product code expected)
-| Id | Condition | Owner |
-|---|---|---|
-| C1 | Clean machine at HEAD (items 6, 10, 11): real `git clone` of origin/main HEAD, no `.env`, no `JWT_SECRET`, main stack stopped, `docker compose up --build` on :8080, `/health` 200; README curls 1-5; `docker compose run --build --rm test` with the app up, pass/fail/skipped copied from Vitest; `python3 tools/check-layout.py --phase g3 --clean-clone` output. Raw files `work/raw/g3-4-*.txt`, one row each | test-breaker G3 + orchestrator |
-| C2 | Load and security after the last api change (item 7): a row proving which `api/` files changed since c1256ce (`git diff --name-only c1256ce..HEAD -- api/`) and since af8f03a; rerun `breaker-tests/load/g3-capacity.ts` (fresh DB, grader profile, may be shortened to 150 RPS x 20 s plus race and invariants) at HEAD; rerun the `security/` webhook files at HEAD; add commit hash to CAPACITY.md section 4 | test-breaker + security-breaker |
-| C3 | Records (items 1, 2, 3): STATUS Job, Step, Last commit, Gate and "X52 fix running" match `git log`; `work/twist2.md` committed or listed; fix every invalid `checks.md` row named in section 1 #3; add rows for J31 maker x3, J32 x3, the 17:25 main run (with raw file names) and one row per pre-G3 item 1-11; record the 3 skipped breaker tests as NOT RUN with reasons | scribe |
-| C4 | Docs (items 4, 5): BEYOND-SPEC rows with passing tests for the J31 worker behaviour (`breaker-tests/security/j31-concurrency.test.ts`, `tests/webhook-attempts.test.ts`) and for each twist-2 [NGAYM] decision that has code; a doc review round 3 that closes doc-review-2 item 16 and fixes 1-7 (README.md:9 sha vs STATUS.md:18, webhook NOT RUN texts, X52 note, 537/537 vs 535/535 wording, TRACEABILITY `pending` cells) | doc-reviewer + scribe |
-| C5 | Packages and 503 paths (items 8, 9): a row listing root `package.json` and `breaker-tests/package.json` dependencies against `SCAFFOLD.md` section 1; a row naming the tests for pool, lock and statement timeout 503 and their result on HEAD (the C1 maker run counts if the test names are listed) | orchestrator + scribe |
+## 4. Pre-tag items (doc and record only, no new code, no rerun; owner each; none is a blocking condition)
+1. STATUS.md Step, Gate, Job, Last commit and Next fixed time set to "G3 SUBMIT" and the real `git log -1`; README.md:9-10 live status "pending judge re-read" and README.md:103 diagram node updated. Owner: scribe.
+2. `checks.md`: one closing row per pre-G3 item 1-11 at HEAD (6, 7, 8, 9, 10 PASS with the rows above; 4 and 11 "FAIL, accepted by G3-R2"; 2 "twist2.md listed, L-11"), so rows 154-160 no longer contradict rows 171-183. Owner: scribe.
+3. A 5-minute doc-reviewer re-check of 54558be plus items 4, 5, 6, 13; stale lines fixed by docs only (FINAL-REPORT.md:3,30; TIMELINE.md after 17:35; DECISIONS row for the check-layout clean-clone limit and for `breaker-tests/load/g3-capacity.ts`, which has no L row while the checker lists it). Owner: doc-reviewer + scribe.
+4. CAPACITY.md section 4: add the HEAD run (p95 8.4 ms / 21.9 ms, volume not fresh, commit hash, raw `g3-4-capacity.txt`). Owner: scribe.
+5. Before the tag: stop leftover stacks (g35, g3b, j31 and others; `j31-db-1` was still running during the capacity run, 0% CPU, `g3-4-capacity.txt:29`), confirm the main stack on :8080 and `git diff --exit-code api/` exit 0, `git status --porcelain` empty except `work/twist2.md`, tag and push after `gh auth status`. Owner: orchestrator.
 
-When C1-C5 rows exist, I re-read only those rows (no new breaker round needed unless C1 or C2 fails). Time: C1 about 12', C2 about 6'; both fit before the 18:15 freeze. If C1 or C2 fails on a product cause, a fix-sized job is allowed until 18:15; after 18:15 only an accepted-risk row and re-judgement.
+## 5. Escalations
+None (0 of 3).
 
-## 4. Escalations
-None (0 of 3). Every open point is decided by §5, §5b, §10 and the priority order.
-
-## 5. Previous gate Missed lines (§11, gate-G2-twist2.md:54-66)
+## 6. Previous gate Missed lines (§11, first pass of this file)
 | Id | Owner check | Result |
 |---|---|---|
-| M1, M2 | orchestrator, scribe | STATUS.md:26 `last_usage_reading` still "—"; token proxy only (STATUS.md:25). Accepted: human instruction, recorded |
-| M3 (5,000-label seat create) | J24a test, step 7 | Owner named; no raw file found by me: NOT VERIFIED |
-| M5, M6 | J25b, J23 tests | Merged with breakers 27/27, 113/113 per log; read, not re-run |
-| M7, M8 (503 paths, evidence row) | scribe, orchestrator | NOT DELIVERED, carried into C5 |
-| M9 (old tests changed by name) | each maker | No file list seen: NOT VERIFIED |
-| M10 | scribe | Delivered: DECISIONS.md:52-54 (M10-a/b/c), :39,43,45,47-48 |
+| M1 D1 retry-gap drift at HEAD | accepted-risk row | DECISIONS.md:62 updated; j31-concurrency 1/1 at HEAD (`g3-5-webhooks.txt:64`). Closed |
+| M2 security-breaker role for J31 | C2 | The security files ran at HEAD via the test-breaker role (`checks.md:180-183`); no separate security-breaker row. Accepted, stays open as a note |
+| M3 2 skipped in webhooks tests | scribe | Now 1 skipped with reason (`g3-4-sec-webhooks.txt:4`). Closed |
+| M4, M5 env names, receiver files one at a time | README note | NOT VERIFIED in README by me. Carried to pre-tag item 3 |
+| M6 535/535 wording | scribe | Accepted (section 2, item 6) |
+| M7 layout deviation by DECISIONS rows | orchestrator | Delivered L-1..L-10 (`DECISIONS.md:63-72`), `g3-capacity.ts` missing: item 3 |
+| M8 time to freeze | orchestrator | Not checked by me (no `date`). Carried |
+| M9 "33 across 5 files" vs 6 files | scribe | Not corrected in `checks.md:142`. Carried (note only) |
 
 ## Missed (nobody has checked yet; owner per §11)
 | Id | What | Owner |
 |---|---|---|
-| M1 | Hidden-test risk D1: webhook retry gap drift under load. Breaker files are green after J31 (33/33), the maker flake is explained by J32, but a grader test with tight retry timing on a loaded machine has not been run at HEAD | accepted-risk row update in DECISIONS (orchestrator), C1 maker run |
-| M2 | `security-breaker` role for J31: `break-J31.md` is one file with no role; SSRF re-check on retries and lease handling were exercised only through existing `security/` files | C2 (security-breaker) |
-| M3 | 2 skipped tests in `breaker-tests/webhooks.test.ts` have no visible reason | scribe (C3) |
-| M4 | Test env variable names inconsistent (SEC_DB_CONTAINER, J17B_DB, DB_CONTAINER, DC_PROJECT); a stranger judge running breaker tests gets false failures | doc-reviewer: README line in C4 |
-| M5 | Receiver files must run one at a time on a receiver stack; running together gives false failures | README note (C4) |
-| M6 | Docs still say 535/535 at b8e95d1 in HARNESS.md:95, TIMELINE.md:83, FINAL-REPORT.md:28; latest green is 537/537 | scribe (C3/C4) |
-| M7 | `tools/check-layout.py` accepts none of the 11 files; fix by DECISIONS row (G3-2), not by editing the checker during the freeze | orchestrator |
-| M8 | Time-to-freeze not checked by me (no shell, no `date`): the orchestrator computes it from `date` before starting C1 | orchestrator |
-| M9 | break-G3-test.md "33 across 5 files" vs 6 files in raw | scribe |
+| M1 | I did not run or read the BEYOND-SPEC twist-2 [NGAYM] list against `work/twist-delta-2.md` (no marker found by grep); rows D70, D73, M10-c may be incomplete | doc-reviewer (item 3) |
+| M2 | A named statement-timeout 503 test at HEAD (only lock and pool 503 tests found) | accepted-risk row in DECISIONS (orchestrator) |
+| M3 | The C1 clone is of local `7b8090b`; nobody has cloned the pushed HEAD 12d2469 (docs-only after `api/` was identical) | orchestrator: one `git diff --name-only 7b8090b HEAD -- run/api run/docker-compose.yml run/tests` row before the tag |
+| M4 | `work/twist2.md` and `work/twist-2.md` are said to be identical (DECISIONS.md:73); not compared | scribe |
+| M5 | DECISIONS.md "Not done, and why" table header has 2 columns while rows have 6-7: renders badly for a stranger | scribe |
+| M6 | doc-review-3 curls not re-run by a reviewer; README.md:20 wording (tier read) | doc-reviewer (item 3) |
+| M7 | Time left before 18:15 and 19:00 not computed by me (no shell); the orchestrator computes it from `date` before the pre-tag items | orchestrator |
