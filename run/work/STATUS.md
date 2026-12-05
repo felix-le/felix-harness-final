@@ -15,7 +15,7 @@
 | Timebox | 0' / 25' |
 | Next fixed time | 17:30 feature freeze (moved from 16:30 by the human at 14:55 for twist 2; 19:00 submit deadline unchanged) |
 | Open escalations | none |
-| Last green commit | c2863a1 |
+| Last green commit | b7eccdb |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
