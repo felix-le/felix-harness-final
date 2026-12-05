@@ -9,9 +9,9 @@
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s5 |
-| Step | step 8 docs: doc review 1 FAIL at 16:08 (6 PASS / 5 FAIL / 4 NOT RUN or PARTIAL in its table); fixes pending on wt-J28 |
+| Step | step 8 docs done (review 2 fixes merged J30); G3 next |
 | Gate | G2 twist 2 APPROVED WITH CONDITIONS (C1-C5, 0 escalations) |
-| Job | all 30 jobs merged (J1–J15, J16–J21, J22–J25b, J27); J28 doc fixes: no commits yet (wt-J28 at 4703a32) |
+| Job | all build, twist and doc jobs merged (J1–J30, J26 unused); X52 breaker filter fix running |
 | Timebox | 0' / 25' |
 | Next fixed time | 17:30 feature freeze (moved from 16:30 by the human at 14:55 for twist 2; 19:00 submit deadline unchanged) |
 | Open escalations | none |
