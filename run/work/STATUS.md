@@ -9,8 +9,8 @@
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s5 |
-| Step | G3 conditions C1–C5 (judge NO-SUBMIT 17:29, pending) |
-| Gate | G3 NO-SUBMIT 17:29, pending conditions C1–C5 (0 escalations) |
+| Step | submit: tag, push, cleanup |
+| Gate | G3 SUBMIT (e15fda0, 17:44; work/gates/gate-G3.md) |
 | Job | all jobs merged J1–J32 (J31 webhook worker fix, J32 test DB isolation; J26 unused); X52 breaker filter fix done (c1256ce); J33 docs commit 289f2c9 on main at 17:29 |
 | Timebox | 0' / 25' |
 | Next fixed time | 18:15 feature freeze (moved from 17:30 by the human at 17:05; fix-sized jobs only, and only for a real problem found by the G3 rerun; after 18:15 docs and checks only; 19:00 submit deadline unchanged) |
@@ -39,6 +39,7 @@ Update **Job, Gate, Branch, Last green commit, Next fixed time** on the base bra
 | 17:32 | Job said J1–J30 merged and "X52 breaker filter fix running"; git has J31 (42c612a) and J32 (8f37d7b) merged and the X52 fix done (c1256ce) | Job → J1–J32 merged; J33 docs commit 289f2c9 (17:29) noted |
 | 17:32 | Last green commit had no evidence path; HEAD is now 289f2c9 (J33 docs, 17:29, no suite run), so `git log -1` ≠ Last green | Evidence path added (work/raw/g3-3-maker-main-up.txt). Value kept at 8f37d7b by the suite-green rule (16:09 row); orchestrator to confirm |
 | 17:41 | Last green commit 8f37d7b was open for orchestrator confirmation (17:32 row) | Orchestrator confirms Last green = 8f37d7b by the suite-green rule: docs-only commits after it (api/ unchanged between 8f37d7b and HEAD, `git diff --name-only 8f37d7b HEAD -- api` empty); clean clone at 32c2c40 ran maker 537/0 (work/raw/g3-4-maker-clone.txt; checks.md names the clone source as 7b8090b, api/ identical in both) |
+| 17:46 | Gate read G3 NO-SUBMIT pending C1–C5, Step read C1–C5; judge G3 re-read is SUBMIT at 17:44 (e15fda0, work/gates/gate-G3.md) | Gate → G3 SUBMIT (e15fda0); Step → submit: tag, push, cleanup |
 
 ## Run facts
 - Spec source: Build-spec.md (copied verbatim to work/spec.md), SHA-256 875eae1e51136ddd0a2c3cb395af9089b71d0304ab9d6177900a9a4894957493

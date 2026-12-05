@@ -134,6 +134,15 @@ This section is the **one source** for the body limit and every server timeout; 
 | argon2 hashes per second (100 parallel registers, 100 parallel logins; hashes/s and p95) | ≥ 100 hashes/s on ≥ 4 cores | 100 parallel registers 301.7 /s (331 ms total, p95 317 ms); 100 parallel logins 303.0 /s (330 ms, p95 317 ms), all 100 ok each | g3-capacity.ts | PASS |
 | Hot-row hold time h (measured directly: race burst drain time ÷ writes) | ≈ 5 ms | 500.7 ms drain / 200 writes = 2.50 ms per write (includes client and HTTP overhead, so an upper bound on h) | g3-capacity.ts | PASS (< 5 ms) |
 
+HEAD re-run (G3 C2, same load script, `work/raw/g3-4-capacity.txt`, 17:32 ET, at HEAD as recorded in `work/checks.md` row 176). The volume was reused, not fresh, so its row counts are not comparable to the fresh-DB run above (the raw file's "DB size fresh (before seed)" line is the script label).
+
+| Measure | c1256ce (fresh DB, 16:44–16:46) | HEAD (volume reused, 17:32) | Raw |
+|---|---|---|---|
+| p95, sustained 150 RPS × 60 s (9,000 req) | 6.7 ms overall | 8.4 ms overall | `g3-4-capacity.txt` |
+| p95, spike 400 RPS × 10 s (4,000 req) | 15.1 ms overall | 21.9 ms overall | `g3-4-capacity.txt` |
+| 5xx · 4xx · network errors, sustained and spike | 0 · 0 · 0 | 0 · 0 · 0 | `g3-4-capacity.txt` |
+| Invariant queries after the run | 0 rows | 0 rows (7 invariants, `work/checks.md` row 176) | `g3-4-capacity.txt` |
+
 Machine: Apple M4 Max, 16 cores, Docker 16 CPUs / 8.3 GB; client on the same machine (lower bound) · Date: 2026-12-05 16:44-16:46 EST · Command: `API_URL=http://localhost:8095 DC_PROJECT=clonel WT_RUN=<clone>/run node breaker-tests/load/g3-capacity.ts` on a fresh `git clone` of c1256ce (no .env), project clonel; raw `work/raw/g3-capacity.txt`. Mix: 20% POST order, 80% reads over the 6 spec routes at default limit; dataset 101 events, 10,000 tickets, 5,000 ledger entries.
 
 ## 5. Limits

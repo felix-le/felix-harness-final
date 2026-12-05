@@ -106,3 +106,4 @@ Filled in step 8 by the docs maker from `work/logs/` and `git log`; the doc-revi
 | 17:39 | G3 webhook receiver files at HEAD: webhook-delivery 6/0/0, step7-webhooks-real 5/0/0, j31-concurrency 1/0/0, webhook-transfer 5/0/0 | DONE | f7adc46, work/raw/g3-5-webhooks.txt |
 | 17:40 | Doc review round 3 (commit; result in the review file, not read here) | DONE (commit) | 8aa76ef, work/reviews/doc-review-3.md |
 | 17:40 | R144 final state for G3; README diagram and metrics current (J34) | DONE | 54558be |
+| 17:44 | G3 SUBMIT: judge re-read of C1–C5 (answered by rows 171–183 in `work/checks.md`); api+tests diff 7b8090b..HEAD = 0 files (17:44) | SUBMIT | e15fda0, work/gates/gate-G3.md |
