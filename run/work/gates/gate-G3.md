@@ -66,3 +66,7 @@ None (0 of 3).
 | M5 | DECISIONS.md "Not done, and why" table header has 2 columns while rows have 6-7: renders badly for a stranger | scribe |
 | M6 | doc-review-3 curls not re-run by a reviewer; README.md:20 wording (tier read) | doc-reviewer (item 3) |
 | M7 | Time left before 18:15 and 19:00 not computed by me (no shell); the orchestrator computes it from `date` before the pre-tag items | orchestrator |
+
+## Submit layout check (17:48 ET)
+- `python3 tools/check-layout.py --phase submit`: FAIL, 12 problems, all known kept files (DECISIONS L-1..L-12). Raw: work/raw/submit-layout.txt. First FAIL fixed by one docs-only commit (ending.html, L-12); second FAIL lists only accepted deviations.
+- Flow rule (second FAIL = degraded, NO-SUBMIT (layout)) overridden by the human at 17:48: **Verdict stays SUBMIT**, layout FAIL recorded as an accepted deviation. Escalation G3-E1: human chose "Submit as SUBMIT anyway".

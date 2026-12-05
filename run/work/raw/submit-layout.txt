@@ -1,0 +1,13 @@
+FAIL check-layout.py --phase submit (12 problem(s)):
+  - unexpected top-level entry: Build-spec.md (from Build-spec.md)
+  - unexpected file: Build-spec.md
+  - unexpected file: breaker-tests/load/g3-capacity.ts
+  - unexpected file: tools/snapshot.sh
+  - unexpected file: work/.gitattributes
+  - unexpected file: work/addendum.md
+  - unexpected file: work/breaks/inv-I2.md
+  - unexpected file: work/gates/gate-G2-twist2.md
+  - unexpected file: work/plan-g1-conditions.md
+  - unexpected file: work/plan-g1-revision.md
+  - unexpected file: work/reviews/harness-review-consult.md
+  - unexpected file: work/reviews/harness-review-external.md
