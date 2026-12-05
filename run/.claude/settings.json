@@ -1,0 +1,77 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker:*)",
+      "Bash(docker compose:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(git:*)",
+      "Bash(gh repo view:*)",
+      "Bash(curl:*)",
+      "Bash(date:*)",
+      "Bash(TZ=America/Toronto date:*)",
+      "Bash(cp:*)",
+      "Bash(rm -r:*)",
+      "Bash(bash .claude/hooks/selftest.sh)",
+      "Bash(python3 .claude/hooks/:*)",
+      "Bash(python3 tools/usage-report.py:*)",
+      "Bash(python3 tools/export-chat-logs.py:*)",
+      "Bash(python3 tools/check-layout.py:*)",
+      "Bash(python3 tools/make-beginning.py:*)",
+      "Bash(python3 tools/make-ending.py:*)",
+      "Bash(gh auth status:*)",
+      "Bash(gh auth switch:*)",
+      "Bash(gh api user:*)",
+      "Bash(test:*)",
+      "Bash(python3 --version)",
+      "Bash(mkdir:*)",
+      "Bash(git worktree add:*)",
+      "Bash(git worktree remove:*)",
+      "Bash(docker compose -p proof:*)",
+      "Bash(bash tools/muse-review.sh:*)",
+      "Bash(bash tools/gemini-review.sh:*)",
+      "Bash(python3 tools/make-harness-page.py:*)",
+      "Bash(git push -u origin job/:*)",
+      "Bash(git -C:*)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(~/.ssh/**)",
+      "Read(~/.config/gh/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(rm -rf:*)",
+      "Bash(gh repo delete:*)",
+      "Edit(.claude/settings.json)",
+      "Edit(.claude/hooks/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-breaker-tests.py\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/compact-handoff.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

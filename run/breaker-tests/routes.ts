@@ -1,0 +1,117 @@
+// API profile for the framework test kit (framework.test.ts, manual/db-stop.test.ts).
+//
+// TODO(test-breaker of job 1): fill PROFILE from docs/CONTRACT.md of the day.
+// The maker cannot write here: the guard hook lets only breakers write breaker-tests/.
+// While PROFILE is null, or a field is missing, every profile-dependent test FAILS with a
+// clear message. Nothing is guessed and nothing is skipped (VERIFY.md §1, §5b).
+// Fill PROFILE by editing the `= null` declaration in place. NEVER append a second
+// `export const PROFILE`. The file must contain exactly one.
+//
+// Do not copy another spec's values. The two blocks at the end are EXAMPLES only.
+
+import { api, setErrorShape, type Res } from "./helpers.ts";
+
+export type ApiProfile = {
+  /** Path prefix of the day's API: "" or "/api" (CONTRACT). Unknown-route probes use it. */
+  prefix: string;
+  /** Id type in paths (CONTRACT): "uuid" | "integer" | "code" (short string such as a short-link code). */
+  idType: "uuid" | "integer" | "code";
+  /** An id with the right format that does not exist (e.g. a random UUID, 999999999, "zzzzzzzz"). */
+  missingId: string;
+  /** An id with the WRONG format for idType, URL-safe (it is put in the path as is): e.g. "abc" for integer, "not-a-uuid" for uuid, "a.b" for a code. */
+  badId: string;
+  /** Status the CONTRACT assigns to a wrong-format id (e.g. 400 when the spec mandates 400 for malformed uuids). Filled by the job-1 test-breaker from docs/CONTRACT.md. Never default to 404. */
+  malformedIdStatus: number;
+  /** Status the CONTRACT assigns to a right-format id that does not exist. Optional; defaults to 404. */
+  missingIdStatus?: number;
+  /** Card C1 mode: "none" (no auth anywhere), "bearer" (token / roles, `Authorization: Bearer`) or "header"
+   *  (a credential in a custom header such as X-Api-Key; the CONTRACT names it, cards/C1 §2). */
+  auth: "none" | "bearer" | "header";
+  /** Required when auth = "header": the header name from the CONTRACT (e.g. "X-Api-Key"). */
+  headerName?: string;
+  /** A GET route template with ":id". Long-id, enumeration and DB-stop probes use it. May be public. Never change `idRoute` to force auth coverage — use `authIdRoute`, or record NOT RUN. */
+  idRoute: string;
+  /** An id route that requires auth (for the token cases). Omit when no id route requires auth; the token cases are then NOT RUN with that reason, never FAIL. */
+  authIdRoute?: string;
+  /** A POST route that accepts a JSON body. Oversize / stalled body probes are sent here. */
+  postRoute: string;
+  /** A request whose body carries a string with a NUL byte (\u0000); the app must answer 400. */
+  nulProbe: { method: string; path: string; body: Record<string, unknown>; auth: boolean };
+  /** Required when auth = "bearer" or "header": a valid token / credential for a fresh random user (per the CONTRACT). */
+  getToken?: () => Promise<string>;
+  /** Reads the error code from an error body. Omit when the CONTRACT uses { error: { code, message } }. */
+  errorCode?: (body: any) => string | undefined;
+  /** Other methods the CONTRACT allows on idRoute's path (e.g. ["DELETE", "PATCH"]). Each gets the bad-id and missing-id probes. [] = GET only. */
+  idRouteMethods?: string[];
+  /** Card C2/C3 contention probe: run(i, token) sends the i-th of n parallel writes on ONE contended resource
+   *  (partly overlapping where the spec has ranges). The kit asserts 0 × 5xx (only 2xx / 4xx).
+   *  Tokens are created ONCE in beforeAll (in small batches — see framework.test.ts, D-25), never inside run().
+   *  `token` is the credential from getToken() (or "" when auth is "none"); run() sends it as the CONTRACT requires.
+   *  No contended write in the CONTRACT → { none: "<reason>" }: the test prints NOT RUN with that reason. */
+  contended?: { n?: number; run: (i: number, token: string) => Promise<Res> } | { none: string };
+  /** Routes that do NOT answer JSON on success (e.g. a 302 redirect). Each run() creates what it needs. */
+  nonJson?: { name: string; run: () => Promise<Res>; status: number; header?: string }[];
+};
+
+export const PROFILE: ApiProfile | null = null;
+
+/** Return the filled profile or throw a loud, explicit failure. Never skip, never guess. */
+export function requireProfile(): ApiProfile {
+  const p = PROFILE as ApiProfile | null;
+  if (!p) {
+    throw new Error(
+      "breaker-tests/routes.ts is not filled: PROFILE is null. " +
+        "The test-breaker of job 1 must fill it from docs/CONTRACT.md before these tests can pass.",
+    );
+  }
+  const missing = (["prefix", "idType", "missingId", "badId", "malformedIdStatus", "auth", "idRoute", "postRoute", "nulProbe"] as const)
+    .filter((k) => (p as any)[k] === undefined);
+  if (missing.length) throw new Error(`routes.ts: PROFILE is missing ${missing.join(", ")}`);
+  if (!p.idRoute.includes(":id")) throw new Error(`routes.ts: idRoute must contain ":id", got "${p.idRoute}"`);
+  if (p.authIdRoute && !p.authIdRoute.includes(":id")) throw new Error(`routes.ts: authIdRoute must contain ":id", got "${p.authIdRoute}"`);
+  if (p.auth !== "none" && !p.getToken) throw new Error(`routes.ts: auth is "${p.auth}" but getToken is missing`);
+  if (p.auth === "header" && !p.headerName) throw new Error("routes.ts: auth is \"header\" but headerName is missing");
+  if (p.errorCode) setErrorShape(p.errorCode);
+  return p;
+}
+
+/** Auth options for a request: a bearer token, a custom-header credential, or nothing (auth = "none"). */
+export async function authOpts(p: ApiProfile): Promise<{ token?: string; headers?: Record<string, string> }> {
+  if (p.auth === "bearer") return { token: await p.getToken!() };
+  if (p.auth === "header") return { headers: { [p.headerName!]: await p.getToken!() } };
+  return {};
+}
+
+/** Substitute an id into a route template. */
+export const withId = (route: string, id: string) => route.replace(":id", id);
+
+// Keep `api` referenced so the examples below type-check when uncommented.
+void api;
+
+/* ---------------------------------------------------------------------------
+ * EXAMPLE A (bearer auth, integer ids, /api prefix). Do not uncomment as-is on the day.
+ *
+ * import { uniqueName } from "./helpers.ts";
+ * export const PROFILE: ApiProfile | null = {
+ *   prefix: "/api", idType: "integer", missingId: "999999999", badId: "abc", auth: "bearer",
+ *   idRoute: "/api/bookings/:id", postRoute: "/api/bookings",
+ *   nulProbe: { method: "POST", path: "/api/users/register", body: { username: "a\u0000b", password: "secret123" }, auth: false },
+ *   getToken: async () => {
+ *     const username = uniqueName("fw"), password = "secret123";
+ *     await api("POST", "/api/users/register", { username, password });
+ *     return (await api("POST", "/api/users/login", { username, password })).body.token;
+ *   },
+ * };
+ *
+ * EXAMPLE B (no auth, short-code ids, no prefix, a 302 redirect route).
+ *
+ * export const PROFILE: ApiProfile | null = {
+ *   prefix: "", idType: "code", missingId: "zzzzzzzz", badId: "a.b", auth: "none",
+ *   idRoute: "/api/links/:id/stats", postRoute: "/api/shorten",
+ *   nulProbe: { method: "POST", path: "/api/shorten", body: { url: "https://a.b/\u0000" }, auth: false },
+ *   nonJson: [{ name: "redirect", status: 302, header: "location", run: async () => {
+ *     const c = (await api("POST", "/api/shorten", { url: "https://example.com/x" })).body.code;
+ *     return api("GET", `/${c}`);
+ *   } }],
+ * };
+ * ------------------------------------------------------------------------- */

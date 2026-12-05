@@ -1,0 +1,14 @@
+{
+  "name": "breaker-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --exclude 'load/**' --exclude 'manual/**'",
+    "test:load": "vitest run load --testTimeout=180000",
+    "selftest": "node helpers.selftest.ts",
+    "test:dbstop": "vitest run manual"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.0"
+  }
+}

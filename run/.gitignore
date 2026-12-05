@@ -1,0 +1,8 @@
+node_modules
+.env
+dist
+.claude/settings.local.json
+run*/
+brain/
+.claude/worktrees/
+*.key

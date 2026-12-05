@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>The Team — felix-harness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0f14; --bg2:#12141c; --card:#171a23; --card2:#1c1f2a; --line:#2a2e3d; --line2:#34384c;
+    --text:#f5f6fa; --muted:#c6ccd9; --dim:#a3abc0;
+    --coordinate:#f5b83d; --make:#2dd4a8; --break:#ff5a5a; --approve:#a78bfa; --advise:#5ab0ff; --record:#c9a86a;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 18px 36px}
+  /* HEADER */
+  .top{border:1px solid var(--line);background:radial-gradient(900px 300px at 15% -50px, rgba(245,184,61,.16), transparent 60%),radial-gradient(700px 260px at 90% -40px, rgba(90,176,255,.14), transparent 60%),var(--bg2);border-radius:20px;padding:28px 26px 22px;overflow:hidden}
+  .kicker{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--coordinate);font-weight:700}
+  h1{font-family:Archivo,sans-serif;font-size:56px;line-height:.95;letter-spacing:-.02em;margin:10px 0 8px;font-weight:900}
+  h1 span{color:var(--coordinate)}
+  .sub{font-size:17px;line-height:1.65;color:#e4e7f0;max-width:720px;margin:0;font-weight:500}
+  .sub b{color:#fff}
+  .gates{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .gate{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;padding:8px 11px;border:1px solid var(--line2);border-radius:999px;background:#0f1118;color:#e8eaf2}
+  .gate i{font-style:normal;color:var(--coordinate)}
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px}
+  .stat label{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:6px}
+  .stat strong{display:block;font-family:Archivo,sans-serif;font-size:24px;line-height:1;font-weight:800;letter-spacing:-.01em}
+  .stat p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
+  .stat.red strong{color:#ff7a7a}.stat.green strong{color:#4ade80}.stat.amber strong{color:var(--coordinate)}.stat.blue strong{color:#7cc0ff}
+  /* LEGEND */
+  .legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 2px 14px}
+  .legend span{font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
+  .pill{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;padding:6px 9px;border-radius:999px;border:1px solid var(--line);background:#14161f}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  /* FACTIONS */
+  .faction{margin-top:30px}
+  .faction-head{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:14px 26px;flex-wrap:wrap;border-radius:16px;padding:24px 24px 20px;margin-bottom:14px;overflow:hidden}
+  .faction-kicker{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+  .faction-head h2{font-family:Archivo,sans-serif;font-size:42px;line-height:.95;letter-spacing:-.01em;margin:6px 0 0;font-weight:900}
+  .faction-desc{margin:0;font-size:15px;line-height:1.65;color:#e4e7f0;font-weight:500;max-width:560px;flex:1;min-width:240px}
+  .faction-count{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:800;padding:9px 12px;border-radius:999px;white-space:nowrap}
+  .faction.attack .faction-head{background:linear-gradient(100deg,rgba(255,70,60,.24),rgba(255,90,40,.07) 55%,rgba(255,70,60,.02)),#180d10;border:1px solid #6e272b}
+  .faction.attack .faction-head::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(45deg,#ff5a3c 0 14px,#1a0d0d 14px 28px)}
+  .faction.attack .faction-kicker{color:#ff8a7a}
+  .faction.attack .faction-count{background:#ff5a3c;color:#1c0a06}
+  .faction.defense .faction-head{background:linear-gradient(100deg,rgba(70,140,255,.22),rgba(70,140,255,.05) 55%,rgba(70,140,255,.02)),#0d1420;border:1px solid #2b4a73}
+  .faction.defense .faction-kicker{color:#7cc0ff}
+  .faction.defense .faction-count{background:#3d7bd6;color:#eaf4ff}
+  @media(max-width:600px){.faction-head h2{font-size:34px}.faction-head{padding:20px 18px 16px}}
+  /* GRID */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .card:hover{border-color:var(--line2)}
+  .card.coordinate{--side:var(--coordinate)} .card.make{--side:var(--make)} .card.break{--side:var(--break)} .card.approve{--side:var(--approve)} .card.advise{--side:var(--advise)} .card.record{--side:var(--record)}
+  .art{position:relative;display:flex;justify-content:center;padding:18px 18px 0}
+  .art::before{content:"";position:absolute;inset:0 0 28px;background:color-mix(in srgb, var(--side) 13%, transparent);border-bottom:1px solid var(--line)}
+  .avatar{position:relative;width:148px;height:148px;border-radius:16px;overflow:hidden;border:2px solid color-mix(in srgb, var(--side) 65%, #fff 0%);box-shadow:0 10px 28px rgba(0,0,0,.45);flex:none;background:#222}
+  .avatar svg{width:100%;height:100%;display:block}
+  .count{position:absolute;top:12px;right:12px;z-index:2;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:800;background:#0b0c10;border:1px solid var(--line2);color:#fff;border-radius:999px;padding:7px 9px}
+  .count em{font-style:normal;color:var(--side)}
+  .body{padding:16px 17px 17px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .name-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .mono{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.05;word-break:break-word}
+  .job{font-size:14px;color:#d8dce9;font-weight:600;margin-top:4px;line-height:1.5}
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:6px 8px;border-radius:999px;border:1px solid var(--line2);background:#10121a;color:#dfe2ee;white-space:nowrap}
+  .badge.side{color:#0b0c10;background:var(--side);border-color:transparent}
+  .badge.opus{background:#2b2110;color:#ffd479;border-color:#6b5316}
+  .badge.haiku{background:#1e2a24;color:#9be8c3;border-color:#2f5a44}
+  .section{border-top:1px solid var(--line);padding-top:10px}
+  .section h3{margin:0 0 5px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--side)}
+  .section.weak h3{color:#ff9a9a}
+  .section p{margin:0;font-size:14px;line-height:1.7;color:#eceef5}
+  .section.weak p{color:#ccd1e0}
+  .steps{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+  .steps h3{margin:0 0 7px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .steps ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .steps li{font-size:12px;font-weight:600;background:#10121a;border:1px solid var(--line);border-radius:999px;padding:6px 8px;color:#dde1ee}
+  .steps li b{color:var(--side);font-family:"JetBrains Mono",monospace;margin-right:4px}
+  footer{margin-top:18px;border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:15px 17px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  footer p{margin:0;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  footer p b{color:#fff}
+  footer code{font-family:"JetBrains Mono",monospace;font-size:12px;color:#ffd479;background:#1c1a12;border:1px solid #3a331c;padding:2px 5px;border-radius:6px}
+  @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:44px}}
+  @media(max-width:600px){.wrap{padding:16px 12px 28px}.top{padding:22px 18px 18px}h1{font-size:40px}.sub{font-size:15.5px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.avatar{width:132px;height:132px}.stat strong{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">felix-harness · character roster</div>
+    <h1>The <span>Team</span></h1>
+    <p class="sub"><b>11 roles. 1 orchestrator + 10 agents. 3 gates: G1 design · G2 twist · G3 submit.</b><br>Two factions over one app: <b>Attack</b> tries to break it — <b>Defense</b> builds it and keeps it standing. Spec in, working app + evidence out.</p>
+    <div class="gates"><span class="gate"><i>G1</i> DESIGN</span><span class="gate"><i>G2</i> TWIST</span><span class="gate"><i>G3</i> SUBMIT</span><span class="gate">PRACTICE RUN · v1.1.0</span></div>
+  </header>
+
+  <section class="stats" aria-label="Practice run numbers">
+    <div class="stat amber"><label>Practice run</label><strong>22 jobs · 4h54m</strong><p>Whole app built &amp; broken in one run.</p></div>
+    <div class="stat red"><label>Test-breaker · G3</label><strong>460 / 0 / 0</strong><p>Checks run / failures let through / 5xx.</p></div>
+    <div class="stat red"><label>Security-breaker · G3</label><strong>191 / 0 / 0</strong><p>Attacks run / breaches let through / —</p></div>
+    <div class="stat blue"><label>Load · measured at G3</label><strong>p95 &lt; 300 ms</strong><p>Sustained. Spike &lt; 1 s. Load 0×5xx.</p></div>
+  </section>
+
+  <div class="legend"><span>Sides</span>
+    <span class="pill"><i class="dot" style="background:var(--coordinate)"></i>COORDINATE</span>
+    <span class="pill"><i class="dot" style="background:var(--make)"></i>MAKE</span>
+    <span class="pill"><i class="dot" style="background:var(--break)"></i>BREAK</span>
+    <span class="pill"><i class="dot" style="background:var(--approve)"></i>APPROVE</span>
+    <span class="pill"><i class="dot" style="background:var(--advise)"></i>ADVISE</span>
+    <span class="pill"><i class="dot" style="background:var(--record)"></i>RECORD</span>
+  </div>
+
+  <main>
+
+  <section class="faction attack">
+    <div class="faction-head">
+      <div>
+        <div class="faction-kicker">Attack · The breakers</div>
+        <h2>ATTACK</h2>
+      </div>
+      <p class="faction-desc">They try to break the app before anyone else can — smashing contracts, attacking security, and reading the docs like a stranger judge.</p>
+      <span class="faction-count">3 AGENTS</span>
+    </div>
+    <div class="grid">
+      <!-- 7 TEST-BREAKER -->
+      <article class="card break">
+        <div class="art"><span class="count">COUNT <em>×1 / JOB</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Test Breaker, a fierce bandit general with spiky bright red hair, a cheek scar and an angry toothy grin in dark spiked armour, on a fiery red flame background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#450a0a"/><path d="M20 200c-8-28 4-44 0-66 14 12 18 24 16 38 8-20 4-36 14-50 2 18 10 26 20 32-6 14-4 30 2 46zM150 200c-4-16-2-32 4-46 10-6 18-14 20-32 10 14 6 30 14 50 2-14 8-26 16-38-4 22 8 38 0 66z" fill="#dc2626" opacity=".55"/><path d="M52 200c-4-18 2-30 0-44 8 8 10 16 10 26 6-12 4-22 10-30 2 12 6 18 12 22-4 8-2 16 2 26zM118 200c-4-10-2-18 2-26 6-4 10-10 12-22 6 8 4 18 10 30 0-10 2-18 10-26-2 14 4 26 0 44z" fill="#f97316" opacity=".7"/><path d="M16 200c6-40 40-54 84-54s78 14 84 54z" fill="#1f1215"/><path d="M16 200c6-40 40-54 84-54s78 14 84 54l-18-8c-40-10-92-10-132 0z" fill="#374151"/><path d="M44 162l14 10-6 14-16-8zM156 162l-14 10 6 14 16-8zM92 152h16l-8 16z" fill="#9ca3af"/><rect x="86" y="118" width="28" height="30" rx="7" fill="#8a4f26"/><path d="M54 54h92l-4 56-20 32H78L58 110z" fill="#b0622f"/><path d="M44 84l6-38 14 18 10-32 13 24 13-30 12 26 15-22 9 26 16-16 6 36-20-20c-24 8-46 8-70-2z" fill="#dc2626"/><path d="M48 80l-4 22 12-10M152 80l4 22-12-10" fill="#b91c1c"/><ellipse cx="80" cy="94" rx="9" ry="7" fill="#fff"/><ellipse cx="120" cy="94" rx="9" ry="7" fill="#fff"/><circle cx="80" cy="95" r="4" fill="#450a0a"/><circle cx="120" cy="95" r="4" fill="#450a0a"/><circle cx="80" cy="95" r="1.6" fill="#ff5a5a"/><circle cx="120" cy="95" r="1.6" fill="#ff5a5a"/><path d="M62 78l28 8M138 78l-28 8" stroke="#450a0a" stroke-width="6" stroke-linecap="round"/><path d="M126 104l12 16M138 104l-12 16" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/><path d="M80 126c12-8 28-8 40 0l-6 12H86z" fill="#fff" stroke="#450a0a" stroke-width="2"/><path d="M94 126v10M106 126v10" stroke="#d6d3d1" stroke-width="2"/><path d="M24 152l30-8 7 20-30 8z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><path d="M32 156l16-4M34 165l16-4" stroke="#dc2626" stroke-width="2.5"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">test-breaker</div><div class="job">Contract Breaker</div></div>
+          <div class="badges"><span class="badge side">◆ BREAK</span><span class="badge">SONNET</span><span class="badge">×1 PER JOB · + G3 RERUN</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Attacks every job: contract, edge cases, concurrency, load. Practice run: <b>460 / 0 / 0</b>.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Breaks only. Every find goes back to a maker — it never patches.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Contract</li><li><b>2</b>Edge + race</li><li><b>3</b>Load</li><li><b>4</b>Report</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 8 SECURITY-BREAKER -->
+      <article class="card break">
+        <div class="art"><span class="count">COUNT <em>×1 / JOB</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Security Breaker, a mysterious hooded hacker with glowing green eyes, face half in shadow and a black mask, on a dark green matrix code background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#03170b"/><g font-family="monospace" font-weight="700" fill="#22c55e"><text x="12" y="30" font-size="13" opacity=".8">01</text><text x="34" y="62" font-size="11" opacity=".5">10</text><text x="8" y="102" font-size="12" opacity=".6">&lt;/&gt;</text><text x="158" y="34" font-size="12" opacity=".7">{;}</text><text x="168" y="76" font-size="11" opacity=".5">01</text><text x="160" y="118" font-size="13" opacity=".8">##</text><text x="20" y="150" font-size="11" opacity=".45">101</text><text x="166" y="162" font-size="11" opacity=".5">011</text><text x="44" y="20" font-size="10" opacity=".4">0101</text><text x="130" y="16" font-size="10" opacity=".4">110</text></g><path d="M24 200c6-34 36-48 76-48s70 14 76 48z" fill="#0a2013"/><path d="M40 108C34 52 62 18 100 18s66 34 60 90l-12 52H52z" fill="#10291a" stroke="#1d4d2e" stroke-width="2"/><path d="M52 104C50 62 72 38 100 38s50 24 48 66l-8 36H60z" fill="#050d08"/><ellipse cx="100" cy="98" rx="36" ry="40" fill="#c98a5a"/><path d="M64 98a36 40 0 0 1 72 0v42H64z" fill="#000" opacity=".42"/><path d="M100 58a36 40 0 0 1 36 40v42h-36z" fill="#000" opacity=".55"/><path d="M62 84c6-20 20-28 38-28s32 8 38 28c-10-12-14-16-18-22-12 6-28 6-40 0-6 6-12 14-18 22z" fill="#050807"/><ellipse cx="83" cy="100" rx="10" ry="6" fill="#22c55e"/><ellipse cx="117" cy="100" rx="10" ry="6" fill="#22c55e"/><circle cx="83" cy="100" r="2.5" fill="#052e12"/><circle cx="117" cy="100" r="2.5" fill="#052e12"/><ellipse cx="83" cy="100" rx="13" ry="9" fill="none" stroke="#22c55e" stroke-width="1" opacity=".5"/><ellipse cx="117" cy="100" rx="13" ry="9" fill="none" stroke="#22c55e" stroke-width="1" opacity=".5"/><path d="M66 86l26-5M108 81l26 5" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M74 120h52v16c0 8-10 12-26 12s-26-4-26-12z" fill="#050807" stroke="#22c55e" stroke-width="1.5"/><path d="M84 128h32" stroke="#22c55e" stroke-width="2.5"/><circle cx="100" cy="128" r="3" fill="#22c55e"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">security-breaker</div><div class="job">Security Attacker</div></div>
+          <div class="badges"><span class="badge side">◆ BREAK</span><span class="badge">SONNET</span><span class="badge">×1 PER JOB · + G3 RERUN</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>The attacker that never sleeps: auth, IDOR, injection, dirty input. Practice run: <b>191 / 0 / 0</b>.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Attacks only. Finds the hole — a maker has to close it.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Auth</li><li><b>2</b>IDOR</li><li><b>3</b>Injection</li><li><b>4</b>Report</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 9 DOC-REVIEWER -->
+      <article class="card break">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Doc Reviewer, a strict examiner with a tight dark bun and narrow rectangular glasses, pursed lips, holding a checklist and red pen, on a burgundy ruled-paper background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#38101f"/><path d="M0 36h200M0 64h200M0 92h200M0 120h200M0 148h200M0 176h200" stroke="#f472b6" stroke-width="1.5" opacity=".22"/><path d="M22 14l8 8M30 14l-8 8M170 42l8 8M178 42l-8 8" stroke="#ff5a5a" stroke-width="2.5" opacity=".6" stroke-linecap="round"/><path d="M24 200c6-34 36-48 76-48s70 14 76 48z" fill="#292524"/><path d="M78 152l22 14 22-14-2 48H80z" fill="#f5f5f4"/><path d="M96 164h8v36h-8z" fill="#7f1d1d"/><rect x="89" y="120" width="22" height="28" rx="7" fill="#d99a68"/><path d="M63 52h74l-3 56-16 32H82L66 108z" fill="#f5c396"/><circle cx="100" cy="30" r="15" fill="#1c1410"/><path d="M57 68c-5-30 16-48 43-48s48 18 43 48l-9-28c-16 7-36 9-54 3z" fill="#1c1410"/><ellipse cx="82" cy="93" rx="7" ry="10" fill="#fff"/><ellipse cx="118" cy="93" rx="7" ry="10" fill="#fff"/><circle cx="82" cy="96" r="3.8" fill="#331525"/><circle cx="118" cy="96" r="3.8" fill="#331525"/><rect x="66" y="82" width="32" height="22" rx="3" fill="none" stroke="#111827" stroke-width="3"/><rect x="102" y="82" width="32" height="22" rx="3" fill="none" stroke="#111827" stroke-width="3"/><path d="M98 90h4M66 88l-10-4M134 88l10-4" stroke="#111827" stroke-width="3"/><path d="M69 76l19-2M113 76l17 2" stroke="#1c1410" stroke-width="4" stroke-linecap="round"/><path d="M92 126h16" stroke="#991b1b" stroke-width="4" stroke-linecap="round"/><g transform="rotate(6 158 162)"><rect x="140" y="134" width="38" height="52" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><rect x="150" y="128" width="18" height="10" rx="3" fill="#9ca3af"/><path d="M147 152l5 5 9-10M147 168l5 5 9-10" stroke="#16a34a" stroke-width="2.5" fill="none"/><path d="M166 150l7 7M173 150l-7 7" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/></g><path d="M22 138l20 8-4 8-18-4z" fill="#dc2626" transform="rotate(-18 32 146)"/><circle cx="20" cy="132" r="4" fill="#fca5a5"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">doc-reviewer</div><div class="job">Docs Reviewer</div></div>
+          <div class="badges"><span class="badge side">◆ BREAK</span><span class="badge">SONNET</span><span class="badge">×1 · MAX 2 ROUNDS</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Reads the repo like a stranger judge and scores the docs checklist — if it can't follow it, it fails.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Docs only. Never touches app code, never softens a fail.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Read cold</li><li><b>2</b>Score checklist</li><li><b>3</b>Send fixes</li></ol></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="faction defense">
+    <div class="faction-head">
+      <div>
+        <div class="faction-kicker">Defense · The builders &amp; the shield</div>
+        <h2>DEFENSE</h2>
+      </div>
+      <p class="faction-desc">They build the app and protect it — reading the spec, planning, coding, reviewing and judging, so nothing weak gets past the gates.</p>
+      <span class="faction-count">8 AGENTS</span>
+    </div>
+    <div class="grid">
+      <!-- 1 ORCHESTRATOR -->
+      <article class="card coordinate">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Flow Orchestrator, a sharp-jawed commander in a blue uniform with gold epaulettes and a headset, on a navy radar background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#16294d"/><circle cx="100" cy="88" r="70" fill="none" stroke="#3d6db5" stroke-width="1.5" opacity=".5"/><circle cx="100" cy="88" r="48" fill="none" stroke="#3d6db5" stroke-width="1.5" opacity=".5"/><circle cx="100" cy="88" r="26" fill="none" stroke="#3d6db5" stroke-width="1.5" opacity=".5"/><path d="M100 88 L148 40" stroke="#5b93e0" stroke-width="2" opacity=".7"/><circle cx="148" cy="40" r="3" fill="#f5b83d"/><path d="M14 200c4-34 30-48 60-52l26-4 26 4c30 4 56 18 60 52z" fill="#1d3a6b" stroke="#0d1c38" stroke-width="2"/><path d="M74 148l26 22 26-22-6-6-20 14-20-14z" fill="#f8fafc"/><path d="M96 156h8l4 20-8 12-8-12z" fill="#b91c1c"/><path d="M28 168l34-12 8 12-36 12zM172 168l-34-12-8 12 36 12z" fill="#f5b83d" stroke="#92600a" stroke-width="1.5"/><path d="M86 118h28l4 32H82z" fill="#d99a68"/><path d="M62 52h76l-3 58-17 28H82L65 110z" fill="#e8a878"/><path d="M60 56c-2-26 16-40 40-40s42 14 40 40l-8-24c-20 6-44 6-62-2z" fill="#111827"/><path d="M60 56l-4 30 8-6M140 56l4 30-8-6" fill="#111827"/><ellipse cx="82" cy="88" rx="8" ry="6" fill="#fff"/><ellipse cx="118" cy="88" rx="8" ry="6" fill="#fff"/><circle cx="82" cy="89" r="3.5" fill="#1e3a5f"/><circle cx="118" cy="89" r="3.5" fill="#1e3a5f"/><path d="M70 76l22-3M108 73l22 3" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M90 122h20" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round"/><path d="M48 84a54 54 0 0 1 104 0" fill="none" stroke="#0b0f18" stroke-width="8"/><rect x="40" y="78" width="16" height="28" rx="7" fill="#0b0f18" stroke="#f5b83d" stroke-width="1.5"/><rect x="144" y="78" width="16" height="28" rx="7" fill="#0b0f18" stroke="#f5b83d" stroke-width="1.5"/><path d="M152 106c0 16-12 22-28 24" fill="none" stroke="#0b0f18" stroke-width="4"/><circle cx="122" cy="131" r="5" fill="#f5b83d"/><text x="100" y="196" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#f5b83d">★ ★ ★</text></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="name-row"><div class="mono">orchestrator</div></div><div class="job">Flow Orchestrator — Main session</div></div>
+          <div class="badges"><span class="badge side">◆ COORDINATE</span><span class="badge">MAIN SESSION</span><span class="badge">×1 · WHOLE RUN</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Coordinates everything: intake, dispatch, gate order, commits. The only one who sees the whole run.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Never writes code. If it codes, the separation of roles breaks.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Intake spec</li><li><b>2</b>Dispatch jobs</li><li><b>3</b>Move gates</li><li><b>4</b>Commit</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 4 MAKER -->
+      <article class="card make">
+        <div class="art"><span class="count">COUNT <em>×1 / JOB</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Maker, a cheerful builder with messy brown hair, freckles and a big grin, wearing a yellow hard hat and blue overalls, on a hazard-stripe construction background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#5a3405"/><path d="M-20 30l40-40M20 50l40-40M60 70l40-40M100 90l40-40M140 110l40-40M180 130l40-40" stroke="#facc15" stroke-width="10" opacity=".22"/><circle cx="100" cy="90" r="64" fill="#fb923c" opacity=".18"/><path d="M20 200c6-36 38-50 80-50s74 14 80 50z" fill="#9a3412"/><path d="M62 152h76l10 48H52z" fill="#2563eb"/><path d="M62 152l14 48M138 152l-14 48" stroke="#1e40af" stroke-width="10"/><circle cx="76" cy="168" r="4" fill="#facc15"/><circle cx="124" cy="168" r="4" fill="#facc15"/><path d="M78 156h44v16H78z" fill="#f97316"/><rect x="88" y="120" width="24" height="30" rx="8" fill="#a85f30"/><ellipse cx="100" cy="94" rx="48" ry="45" fill="#d98a52"/><path d="M56 72l10-16 8 12 10-18 10 14 12-16 8 14 12-10 6 18-16-8c-12 4-24 4-36 0z" fill="#5b3410"/><path d="M48 70a52 40 0 0 1 104 0z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><rect x="38" y="66" width="124" height="11" rx="5" fill="#eab308"/><ellipse cx="80" cy="98" rx="9" ry="7" fill="#fff"/><ellipse cx="120" cy="98" rx="9" ry="7" fill="#fff"/><circle cx="80" cy="99" r="4" fill="#2b1608"/><circle cx="120" cy="99" r="4" fill="#2b1608"/><path d="M68 86l20-3M112 83l20 3" stroke="#5b3410" stroke-width="4" stroke-linecap="round"/><path d="M64 110l4 2M72 114l4 2M128 110l4 2M120 114l4 2M68 106l3 2M132 106l3 2" stroke="#8a4a1f" stroke-width="2.5" stroke-linecap="round"/><path d="M82 122c8 10 28 10 36 0l-4 10H86z" fill="#fff" stroke="#7c2d12" stroke-width="2"/><circle cx="62" cy="112" r="7" fill="#ff9d7a" opacity=".8"/><circle cx="138" cy="112" r="7" fill="#ff9d7a" opacity=".8"/><path d="M156 148l20 20M168 140l14 14-8 8-14-14z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">maker</div><div class="job">Job Builder</div></div>
+          <div class="badges"><span class="badge side">◆ MAKE</span><span class="badge">SONNET</span><span class="badge">×1 PER JOB · 22 IN PRACTICE</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Codes + tests exactly one job, end to end. Parallel copies build the whole app job by job.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>One job only. No scope creep, no touching another job's files.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Take 1 job</li><li><b>2</b>Code</li><li><b>3</b>Test</li><li><b>4</b>Hand to breakers</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 2 READER -->
+      <article class="card make">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Reader, a scholar with neat black bob hair and large round gold glasses holding an open book, on a deep teal library background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#0d3830"/><path d="M14 18h44M14 34h44M142 18h44M142 34h44M14 158h30M156 158h30" stroke="#2dd4a8" stroke-width="2" opacity=".3" stroke-linecap="round"/><rect x="10" y="52" width="10" height="66" rx="2" fill="#7c3f16" opacity=".7"/><rect x="24" y="46" width="10" height="72" rx="2" fill="#1e4d7a" opacity=".7"/><rect x="166" y="46" width="10" height="72" rx="2" fill="#7f1d1d" opacity=".7"/><path d="M24 200c6-32 34-46 76-46s70 14 76 46z" fill="#5b3a5e"/><path d="M76 152l24 14 24-14v48H76z" fill="#f3e9c8"/><rect x="88" y="120" width="24" height="28" rx="8" fill="#f0c8a0"/><ellipse cx="100" cy="90" rx="44" ry="48" fill="#ffe3c2"/><path d="M54 92c-6-38 16-60 46-60s52 22 46 60l-6 28h-10l-2-42c-8 4-18 6-28 6s-20-2-28-6l-2 42H60z" fill="#14161c"/><ellipse cx="82" cy="94" rx="9" ry="11" fill="#fff"/><ellipse cx="118" cy="94" rx="9" ry="11" fill="#fff"/><circle cx="82" cy="97" r="5" fill="#134e4a"/><circle cx="118" cy="97" r="5" fill="#134e4a"/><circle cx="84" cy="94" r="1.8" fill="#fff"/><circle cx="120" cy="94" r="1.8" fill="#fff"/><circle cx="82" cy="94" r="17" fill="none" stroke="#c9a227" stroke-width="3"/><circle cx="118" cy="94" r="17" fill="none" stroke="#c9a227" stroke-width="3"/><path d="M99 94h2M65 92l-9-3M135 92l9-3" stroke="#c9a227" stroke-width="3"/><path d="M72 78c6-3 14-3 20 0M108 78c6-3 14-3 20 0" stroke="#14161c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M91 122c6 5 12 5 18 0" stroke="#b45a3c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M46 172l54-12 54 12v28l-54-11-54 11z" fill="#fff7d6" stroke="#92600a" stroke-width="2.5"/><path d="M100 160v29M58 176l30-6M58 186l30-6M112 170l30 6M112 180l30 6" stroke="#b8a888" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">reader</div><div class="job">Spec Reader</div></div>
+          <div class="badges"><span class="badge side">◆ MAKE</span><span class="badge">SONNET</span><span class="badge">×1 · WHOLE RUN</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Turns the spec into requirements — every line becomes R / A items nothing can quietly skip.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Reads only. Does not design, does not code, does not judge.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Read spec</li><li><b>2</b>Extract R/A</li><li><b>3</b>Flag traps</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 3 PLANNER -->
+      <article class="card make">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Planner, a cool strategist with slicked-back silver hair and a half-lidded smirk holding a chess knight, on a chessboard background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#23232f"/><g opacity=".16" fill="#e5e7eb"><rect x="0" y="0" width="25" height="25"/><rect x="50" y="0" width="25" height="25"/><rect x="100" y="0" width="25" height="25"/><rect x="150" y="0" width="25" height="25"/><rect x="25" y="25" width="25" height="25"/><rect x="75" y="25" width="25" height="25"/><rect x="125" y="25" width="25" height="25"/><rect x="175" y="25" width="25" height="25"/><rect x="0" y="150" width="25" height="25"/><rect x="50" y="150" width="25" height="25"/><rect x="100" y="150" width="25" height="25"/><rect x="150" y="150" width="25" height="25"/></g><path d="M26 200c6-34 34-48 74-48s68 14 74 48z" fill="#191924"/><path d="M78 150l22 18 22-18-4 50H82z" fill="#e5e7eb"/><path d="M97 166h6l5 34h-16z" fill="#374151"/><rect x="89" y="118" width="22" height="30" rx="7" fill="#d99a68"/><path d="M66 46h68l-4 62-16 34H86L70 108z" fill="#f0b98a"/><path d="M62 62c-2-30 16-46 40-46 26 0 40 18 36 48l-10-26c-16 4-40 2-56-6z" fill="#d7dce6"/><path d="M64 60l-3 26 10-14M136 60l4 24-11-12" fill="#c3cad8"/><path d="M72 86h22M106 86h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M74 86h18M108 86h18" stroke="#26324a" stroke-width="3.5" stroke-linecap="round"/><circle cx="86" cy="87" r="2.5" fill="#d7dce6"/><circle cx="114" cy="87" r="2.5" fill="#d7dce6"/><path d="M70 74l20-2M110 72l20 2" stroke="#6b7280" stroke-width="3.5" stroke-linecap="round"/><path d="M90 124c8-4 16-4 22 2" stroke="#8a3d22" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M136 138c14-4 24 4 22 16l-6 10h-20l-4-14z" fill="#f0b98a"/><path d="M128 176l6-30 12-10 4 12-8 6 10 4-2 18z" fill="#f8fafc" stroke="#111" stroke-width="2"/><rect x="124" y="174" width="34" height="8" rx="3" fill="#111"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">planner</div><div class="job">Solution Planner</div></div>
+          <div class="badges"><span class="badge side">◆ MAKE</span><span class="badge">SONNET</span><span class="badge">×1 · WHOLE RUN</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Chooses cards C1–C4, domain pack and the job list. Capacity arithmetic up front — numbers, not guesses.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Plans only. Never writes the code it planned.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Pick cards</li><li><b>2</b>Size capacity</li><li><b>3</b>List jobs</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 5 ARCHITECT -->
+      <article class="card advise">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Architect, a precise architect with a blonde bun and glasses on a gold chain holding a blueprint roll, on a blue blueprint grid background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#173d66"/><path d="M0 25h200M0 50h200M0 75h200M0 125h200M0 150h200M0 175h200M25 0v200M50 0v200M75 0v200M125 0v200M150 0v200M175 0v200" stroke="#7cc0ff" stroke-width="1" opacity=".3"/><path d="M12 162h56v30H12z" fill="none" stroke="#bfdbfe" stroke-width="1.5" opacity=".6"/><path d="M24 200c6-34 34-48 76-48s70 14 76 48z" fill="#334155"/><path d="M78 152l22 16 22-16-3 48H81z" fill="#f8fafc"/><rect x="89" y="120" width="22" height="28" rx="7" fill="#e8b08a"/><path d="M64 50h72l-3 58-15 32H82L67 108z" fill="#ffd9b3"/><circle cx="100" cy="36" r="16" fill="#f2c94c"/><path d="M58 66c-4-28 16-44 42-44s46 16 42 44l-10-24c-18 8-40 8-58 0z" fill="#f2c94c"/><path d="M60 64l-4 30 10-16M140 64l4 30-10-16" fill="#eab308"/><ellipse cx="82" cy="92" rx="8" ry="10" fill="#fff"/><ellipse cx="118" cy="92" rx="8" ry="10" fill="#fff"/><circle cx="82" cy="95" r="4" fill="#1e40af"/><circle cx="118" cy="95" r="4" fill="#1e40af"/><rect x="68" y="82" width="28" height="20" rx="4" fill="none" stroke="#dbeafe" stroke-width="2"/><rect x="104" y="82" width="28" height="20" rx="4" fill="none" stroke="#dbeafe" stroke-width="2"/><path d="M96 90h8M68 88l-8-4M132 88l8-4" stroke="#dbeafe" stroke-width="2"/><path d="M60 104c6 10 4 20-2 28M140 104c-6 10-4 20 2 28" stroke="#facc15" stroke-width="1.8" fill="none" stroke-dasharray="3 3"/><circle cx="57" cy="136" r="4" fill="none" stroke="#facc15" stroke-width="1.8"/><circle cx="143" cy="136" r="4" fill="none" stroke="#facc15" stroke-width="1.8"/><path d="M70 76l20-3M110 73l18 3" stroke="#92600a" stroke-width="3.5" stroke-linecap="round"/><path d="M90 122c6 4 14 4 20-1" stroke="#b45a3c" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(16 158 158)"><rect x="146" y="118" width="24" height="72" rx="10" fill="#dbeafe" stroke="#5ab0ff" stroke-width="2.5"/><path d="M152 134h12M152 146h12M152 158h12" stroke="#5ab0ff" stroke-width="2"/></g></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">architect</div><div class="job">Design Reviewer</div></div>
+          <div class="badges"><span class="badge side">◆ ADVISE</span><span class="badge opus">OPUS · HIGH · G1 ONLY</span><span class="badge">×1 · AT G1</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Deepest design review in the harness — hunts structural flaws before the judge ever sees the plan.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Advises only, never approves. The judge can ignore every word.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Read design</li><li><b>2</b>Find flaws</li><li><b>3</b>Advise judge</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 6 JUDGE -->
+      <article class="card approve">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Judge, a stern older magistrate with grey hair and a full grey beard in deep purple robes, holding a gavel and a law book, on a purple column background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#2a1545"/><path d="M18 0v200M46 0v200M154 0v200M182 0v200" stroke="#a78bfa" stroke-width="10" opacity=".14"/><path d="M8 22h184" stroke="#c4b5fd" stroke-width="3" opacity=".4"/><path d="M16 200c4-38 36-52 84-52s80 14 84 52z" fill="#3b1470"/><path d="M70 150h60l-10 22H80z" fill="#f8fafc"/><path d="M84 168l16-12 16 12-6 32H90z" fill="#e5e7eb"/><rect x="87" y="112" width="26" height="26" rx="6" fill="#b97a4a"/><path d="M58 44h84l4 58-14 30H68L54 102z" fill="#d99a68"/><path d="M54 58c0-26 20-42 46-42s46 16 46 42l-12-22c-20 7-48 7-68-1z" fill="#d1d5db"/><path d="M56 56l-3 34 10-18M144 56l3 34-10-18" fill="#d1d5db"/><path d="M68 106c4 22 16 36 32 36s28-14 32-36l-10 8c-14 5-30 5-44 0z" fill="#e5e7eb"/><path d="M82 118c10 6 26 6 36 0l-4 14c-8 4-20 4-28 0z" fill="#d1d5db"/><ellipse cx="81" cy="84" rx="7" ry="6" fill="#fff"/><ellipse cx="119" cy="84" rx="7" ry="6" fill="#fff"/><circle cx="81" cy="85" r="3" fill="#1f1633"/><circle cx="119" cy="85" r="3" fill="#1f1633"/><path d="M66 70l24 4M110 74l24-4" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M88 108h24" stroke="#5b21b6" stroke-width="2" opacity=".5"/><path d="M90 102h20" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round"/><g transform="rotate(24 164 138)"><rect x="156" y="112" width="17" height="17" rx="3" fill="#92400e" stroke="#451a03" stroke-width="1.5"/><rect x="162" y="128" width="5" height="28" fill="#b45309"/></g><rect x="8" y="148" width="36" height="46" rx="3" fill="#581c87" stroke="#e9d5ff" stroke-width="2"/><path d="M16 160h20M16 170h20M16 180h14" stroke="#e9d5ff" stroke-width="2"/><text x="26" y="156" text-anchor="middle" font-size="8" font-weight="700" fill="#e9d5ff" font-family="monospace">LAW</text></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">judge</div><div class="job">Gate Judge</div></div>
+          <div class="badges"><span class="badge side">◆ APPROVE</span><span class="badge">SONNET</span><span class="badge">×1 · G1 · G2 · G3</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Approves or rejects, line by line, at every gate. Nothing merges without its verdict.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Judges evidence only — never writes, never fixes what it rejects.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>G1</b>Design</li><li><b>G2</b>Twist</li><li><b>G3</b>Submit</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 10 TWIST-HANDLER -->
+      <article class="card make">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Twist Handler, a quick improviser with wild two-tone black and cyan hair, winking with an excited grin and a lightning bolt, on a cyan speed-line background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#082f42"/><path d="M0 44l62-18M0 92l80-14M138 30l62-12M120 168l80-16M0 160l54-10" stroke="#38bdf8" stroke-width="3" opacity=".35" stroke-linecap="round"/><path d="M168 12l-16 28h11l-8 24 26-34h-13l10-18z" fill="#facc15" opacity=".85"/><path d="M24 200c6-34 36-48 76-48s70 14 76 48z" fill="#0e7490"/><path d="M74 154l26 18 26-18 6 46H68z" fill="#facc15"/><rect x="88" y="120" width="24" height="28" rx="8" fill="#e8a878"/><ellipse cx="100" cy="92" rx="44" ry="47" fill="#ffc79a"/><path d="M48 86l10-40 12 20 12-34 11 24 15-28 9 24 17-16 7 30-14 14-8-18c-14 5-28 5-42 0l-9 20-13-8z" fill="#111827"/><path d="M48 86l10-40 12 20 8-20 6 14-14 22zM128 46l13-10 7 30-14 14-6-18z" fill="#22d3ee"/><path d="M66 94h30" stroke="#082f3a" stroke-width="5" stroke-linecap="round"/><path d="M70 82l22-4" stroke="#111" stroke-width="4" stroke-linecap="round"/><ellipse cx="118" cy="95" rx="9" ry="11" fill="#fff"/><circle cx="118" cy="98" r="5" fill="#082f3a"/><circle cx="120" cy="95" r="1.8" fill="#fff"/><path d="M106 82l22 3" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M84 120c6 8 22 10 30 2l-3 12c-8 4-18 3-24-2z" fill="#7c2d12"/><path d="M92 132c4 3 10 3 14 0" fill="#f472b6"/><path d="M108 14l-13 24h9l-5 20 19-27h-10l7-17z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><circle cx="146" cy="112" r="7" fill="#facc15"/><path d="M148 108l-5 7h4l-3 6 8-8h-4l3-5z" fill="#082f42"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">twist-handler</div><div class="job">Twist Handler</div></div>
+          <div class="badges"><span class="badge side">◆ MAKE</span><span class="badge">SONNET</span><span class="badge">×1 · AT G2</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Turns the mid-day twist into a clean delta file — new jobs, changed jobs, killed jobs — fast.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Writes the delta only. Never codes the twist itself.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Read twist</li><li><b>2</b>Diff vs plan</li><li><b>3</b>Write delta</li></ol></div>
+        </div>
+      </article>
+
+      <!-- 11 SCRIBE -->
+      <article class="card record">
+        <div class="art"><span class="count">COUNT <em>×1</em></span>
+          <div class="avatar" role="img" aria-label="Manga avatar of Scribe, a careful secretary with a dark low bun and a gentle smile holding a notebook and ink pen, on a light blue paper background">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#9dbfdd"/><rect x="12" y="16" width="42" height="54" rx="3" fill="#fff" opacity=".55" transform="rotate(-8 33 43)"/><rect x="150" y="10" width="38" height="50" rx="3" fill="#fff" opacity=".45" transform="rotate(9 169 35)"/><path d="M20 26h22M20 36h22M158 22h22M158 32h16" stroke="#5b7fa6" stroke-width="2" opacity=".6" stroke-linecap="round"/><rect x="140" y="140" width="48" height="52" rx="3" fill="#fff" opacity=".5" transform="rotate(6 164 166)"/><path d="M24 200c6-34 36-48 76-48s70 14 76 48z" fill="#57534e"/><path d="M78 154l22 14 22-14-2 46H80z" fill="#fef9e8"/><rect x="89" y="120" width="22" height="28" rx="7" fill="#e8b08a"/><ellipse cx="100" cy="92" rx="43" ry="48" fill="#ffdcbc"/><circle cx="100" cy="32" r="14" fill="#292524"/><path d="M57 70c-4-30 16-50 43-50s47 20 43 50l-9-27c-16 8-36 9-54 3z" fill="#292524"/><path d="M58 68l-3 26 9-14M142 68l3 26-9-14" fill="#292524"/><ellipse cx="83" cy="96" rx="7" ry="10" fill="#fff"/><ellipse cx="117" cy="96" rx="7" ry="10" fill="#fff"/><circle cx="83" cy="99" r="4" fill="#33270f"/><circle cx="117" cy="99" r="4" fill="#33270f"/><path d="M73 84l17-3M111 81l16 3" stroke="#292524" stroke-width="3.5" stroke-linecap="round"/><path d="M90 123c6 5 14 5 20 0" stroke="#b45a3c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="70" cy="112" r="6" fill="#fda4af" opacity=".7"/><circle cx="130" cy="112" r="6" fill="#fda4af" opacity=".7"/><path d="M136 44l18-24 7 5-18 24z" fill="#1c1917"/><path d="M136 44l4 9 7-4z" fill="#facc15"/><rect x="26" y="148" width="50" height="40" rx="4" fill="#fffbeb" stroke="#92600a" stroke-width="2"/><path d="M36 148v40M44 160h24M44 170h24M44 180h16" stroke="#a8a29e" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="body">
+          <div><div class="mono">scribe</div><div class="job">Record Keeper · Token Proxy</div></div>
+          <div class="badges"><span class="badge side">◆ RECORD</span><span class="badge haiku">HAIKU</span><span class="badge">×1 · WHOLE RUN</span></div>
+          <div class="section"><h3>⚡ Power</h3><p>Keeps the record: decisions, lessons, token counts. Every run's lessons go back into the rules.</p></div>
+          <div class="section weak"><h3>◇ Weakness</h3><p>Never blocks a job. Records and reports — it cannot stop the line.</p></div>
+          <div class="steps"><h3>Steps</h3><ol><li><b>1</b>Log decisions</li><li><b>2</b>Count tokens</li><li><b>3</b>Write lessons</li></ol></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  </main>
+
+  <footer>
+    <p><b>How to read a card:</b> side = its job in the fight · model = its brain · count = how many copies run. <b>×1 per job</b> means a fresh copy for every job — 22 jobs, 22 makers.</p>
+    <p>Source of truth: <code>harness-files/02-agents.md §1 and §2</code></p>
+  </footer>
+</div>
+</body>
+</html>
