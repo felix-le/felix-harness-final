@@ -1,7 +1,7 @@
-// Seam owned by J11 (webhook registry): J11 replaces the body with the real outbox insert.
-// The exported signature stays. J5/J6/J7 call it from the start.
+// Seam owned by J11: the real outbox insert. J5/J6/J7 call it inside their transaction.
 import type { Tx } from './db.js';
+import { insertEvent } from './webhooks/outbox.js';
 
-export async function emit(_tx: Tx, _orgId: string, _type: string, _data: unknown): Promise<void> {
-  /* no-op until J11 */
+export async function emit(tx: Tx, orgId: string, type: string, data: unknown): Promise<void> {
+  await insertEvent(tx, orgId, type, data);
 }
