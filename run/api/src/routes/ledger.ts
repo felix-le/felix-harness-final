@@ -1,0 +1,49 @@
+import type { FastifyInstance } from 'fastify';
+import { pool } from '../db.js';
+import { forbidden, notFound } from '../errors.js';
+import { buildPage, parsePage } from '../cursor.js';
+import { getOrgFor, isOrgId } from '../orgs/repo.js';
+
+const auth = { config: { auth: true } };
+
+export default async function ledger(app: FastifyInstance) {
+  app.get('/api/orgs/:orgId/ledger', auth, async (req) => {
+    const { orgId } = req.params as { orgId: string };
+    const me = isOrgId(orgId) ? await getOrgFor(pool, orgId, req.user!.id) : null;
+    if (!me) throw notFound();
+    if (me.role !== 'owner') throw forbidden();
+    const scope = `ledger:${orgId}`;
+    const { limit, afterSeq } = await parsePage(req.query as any, scope);
+    // One snapshot so the page and the summary agree.
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const { rows } = await c.query(
+        `SELECT id, order_id, type, amount_cents, created_at, seq FROM ledger_entries
+          WHERE org_id = $1 AND ($2::bigint IS NULL OR seq > $2) ORDER BY seq LIMIT $3`,
+        [orgId, afterSeq, limit + 1],
+      );
+      const s = (
+        await c.query(
+          `SELECT COALESCE(sum(amount_cents) FILTER (WHERE type = 'payment'), 0)::bigint AS gross,
+                  COALESCE(sum(amount_cents) FILTER (WHERE type = 'refund'), 0)::bigint AS refunded
+             FROM ledger_entries WHERE org_id = $1`,
+          [orgId],
+        )
+      ).rows[0];
+      await c.query('COMMIT');
+      const page = await buildPage(
+        rows.map((r: any) => ({ seq: r.seq as number, entry: { id: r.id, order_id: r.order_id, type: r.type, amount_cents: r.amount_cents as number, created_at: r.created_at.toISOString() } })),
+        limit,
+        scope,
+        (r) => r.entry,
+      );
+      return { ...page, summary: { gross_cents: s.gross as number, refunded_cents: s.refunded as number, net_cents: (s.gross - s.refunded) as number } };
+    } catch (e) {
+      await c.query('ROLLBACK').catch(() => {});
+      throw e;
+    } finally {
+      c.release();
+    }
+  });
+}
