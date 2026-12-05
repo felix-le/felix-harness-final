@@ -72,3 +72,9 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J8 GREEN full suite (27 files, 320 tests incl. waitlist 12, expiry, refunds, payments) | docker compose -p j8 run --build --rm test | 0 | Pass (320 passed / 0 failed / 0 skipped) | maker J8 | 12:37 | ran |
 | J8 smoke | API_PORT=8081 docker compose -p j8 up --build -d; GET :8081/health | 0 | Pass (200) | maker J8 | 12:37 | ran |
 | J8 security: waitlist attacks (join targets, double join, authz, mass assignment, SQLi, promotion, races, email leaks) | API_URL=http://localhost:8081 npm --prefix breaker-tests test -- security/waitlist | 0 | Pass (10 passed / 0 failed / 0 skipped; cancelled-event parts NOT RUN, J13) | security-breaker | 12:38 | ran |
+| J13 RED: tests/event-cancel.test.ts, 5 failed on `expected 404 to be 200` (cancel route missing) / 401,403 status assertions | docker compose -p j13 run --build --rm test npx vitest run tests/event-cancel.test.ts | 1 | Fail (expected RED, assertion on status) | maker J13 | 12:55 | ran |
+| J13 GREEN full suite (29 files, 335 tests incl. event-cancel 5: 2,000-order cancel < 2 s, 111-request race) | docker compose -p j13 run --build --rm test | 0 | Pass (335 passed / 0 failed / 0 skipped) | maker J13 | 12:55 | ran |
+| J13 smoke | API_PORT=8081 docker compose -p j13 up --build -d; GET :8081/health | 0 | Pass (200) | maker J13 | 12:55 | ran |
+| J13 security event-cancel (8 tests: authz, SQLi, mass assignment, parallel cancel, refund-after-cancel, webhook payload SQL) | API_URL=http://localhost:8081 npx vitest run security/event-cancel.test.ts | 0 | Pass (8 passed / 0 failed / 0 skipped) | security-breaker | 12:56 | ran |
+| J13 F1 RED event.cancelled last | docker compose run --build --rm test npx vitest run tests/event-cancel.test.ts | 1 | Fail (expected event.cancelled got order.refunded) | maker | 13:05 | T1 |
+| J13 F1 GREEN full suite 336 tests | docker compose run --rm test | 0 | Pass | maker | 13:05 | T1 |
