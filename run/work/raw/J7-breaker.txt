@@ -1,0 +1,221 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J7/run/breaker-tests
+
+ ❯ security/webhook-delivery.test.ts (6 tests | 6 skipped) 128ms
+   ↓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail
+   ↓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested
+   ↓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive
+   ↓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive
+   ↓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null
+   ↓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request
+ ✓ security/pay.test.ts (16 tests) 767ms
+ ✓ security/refunds.test.ts (16 tests) 1098ms
+ ✓ security/orders.test.ts (14 tests) 903ms
+ ✓ security/events.test.ts (27 tests) 1397ms
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/scaffold.test.ts (12 tests) 319ms
+ ✓ security/orgs.test.ts (21 tests) 850ms
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 642ms
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 2173ms
+ ✓ events.test.ts (38 tests) 2304ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ ledger.test.ts (10 tests) 3511ms
+   ✓ ledger access > 401, 403 staff, 404 stranger/unknown/malformed org, no cross-org data  309ms
+   ✓ ledger content > cursor tampered, from another org, or from another list is 400  361ms
+   ✓ ledger content > balance holds after racing refunds on many orders; ledger refunded equals refunds table  453ms
+   ✓ invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent  985ms
+   ✓ invariant queries (R103), whole database > I5 ledger append-only at DB level  317ms
+ ✓ auth.test.ts (34 tests) 3633ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  636ms
+   ✓ login limit (spec :145) > 429 replies are not counted: further attempts stay 429 and 400-validation not limited  418ms
+ ✓ orgs.test.ts (14 tests) 4675ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  1131ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  2395ms
+ ❯ expiry.test.ts (6 tests | 5 failed) 5035ms
+   × hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold 2ms
+     → run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+   × hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer 1401ms
+     → expected 409 to be 201 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored 1267ms
+     → expected +0 to be 3 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx 1269ms
+     → expected +0 to be 5 // Object.is equality
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  1095ms
+   × J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx 0ms
+     → expected 0 to be greater than 0
+ ✓ orders.test.ts (27 tests) 5117ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1392ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  796ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  332ms
+ ✓ refunds.test.ts (16 tests) 5702ms
+   ✓ refund access and validation > 401, 404 stranger/missing/malformed/other org, 403 staff  475ms
+   ✓ refund access and validation > 400 for bad key, bad ticket_ids; nothing changes  455ms
+   ✓ refund behaviour > partial then full refund, amounts, statuses, ledger  462ms
+   ✓ refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing  584ms
+   ✓ refund behaviour > buyer who is the owner can refund own order; ticket of a comp (no order) is 400  344ms
+   ✓ refund idempotency > same key different body 409 idempotency_conflict, also across orders; other user may reuse key  737ms
+   ✓ refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx  424ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ pay.test.ts (18 tests) 6320ms
+   ✓ pay success > 200 shape, tickets, ledger, card not stored  400ms
+   ✓ pay success > parallel double-pay: exactly one 200, one ledger row, tickets once  1769ms
+   ✓ pay success > pay vs cancel race: consistent end state  2002ms
+   ✓ invariants (SQL) > I3/I4/I2/I1 hold across whole DB after the run  397ms
+ ✓ framework.test.ts (17 tests) 36024ms
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  464ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5022ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30017ms
+ ✓ security/auth.test.ts (63 tests) 66242ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  383ms
+   ✓ limiter (X63-X66) > X66 unknown email x11  737ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62629ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  security/webhook-delivery.test.ts [ security/webhook-delivery.test.ts ]
+TypeError: fetch failed
+{
+  stack: 'AggregateError: \n' +
+    '    at internalConnectMultiple (node:net:1430:18)\n' +
+    '    at afterConnectMultiple (node:net:2099:7)',
+  errors: [
+    {
+      stack: 'Error: connect ECONNREFUSED ::1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED ::1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    },
+    {
+      stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n' +
+        '    at createConnectionError (node:net:2062:14)\n' +
+        '    at afterConnectMultiple (node:net:2092:16)',
+      message: 'connect ECONNREFUSED 127.0.0.1:9100',
+      errno: -61,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 9100,
+      constructor: 'Function<Error>',
+      name: 'Error',
+      toString: 'Function<toString>'
+    }
+  ],
+  code: 'ECONNREFUSED',
+  message: '',
+  constructor: 'Function<AggregateError>',
+  name: 'Caused by: AggregateError',
+  toString: 'Function<toString>',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errors: [ { stack: 'Error: connect ECONNREFUSED ::1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED ::1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '::1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' }, { stack: 'Error: connect ECONNREFUSED 127.0.0.1:9100\n    at createConnectionError (node:net:2062:14)\n    at afterConnectMultiple (node:net:2092:16)', message: 'connect ECONNREFUSED 127.0.0.1:9100', errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 9100, constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } ], code: 'ECONNREFUSED' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold
+AssertionError: run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+ ❯ expiry.test.ts:22:83
+     20| describe("hold expiry (ORDER_HOLD_SECONDS small)", () => {
+     21|   it("stack has small hold", async () => {
+     22|     expect(HOLD, "run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the targ…
+       |                                                                                   ^
+     23|     const s = await setup({ name: "A", price_cents: 10, quantity: 1 });
+     24|     const r = await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer
+AssertionError: expected 409 to be 201 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 409[39m
+
+ ❯ expiry.test.ts:36:23
+     34|     await sleep(HOLD * 1000 + 1200);
+     35|     const r2 = await order(s.e.id, u2.token, [{ ticket_type_id: s.t.id…
+     36|     expect(r2.status).toBe(201);
+       |                       ^
+     37|   });
+     38|   it("after expiry public remaining restored", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored
+AssertionError: expected +0 to be 3 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:45:34
+     43|     const r = await api("GET", `/api/events/${s.e.id}`);
+     44|     const tt = (r.body.ticket_types ?? []).find((t: any) => t.id === s…
+     45|     if (tt) expect(tt.remaining).toBe(3);
+       |                                  ^
+     46|     void get;
+     47|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  expiry.test.ts > hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx
+AssertionError: expected +0 to be 5 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 0[39m
+
+ ❯ expiry.test.ts:57:55
+     55|     const w2 = await wave();
+     56|     expect(w2.filter((r) => r.status >= 500).length).toBe(0);
+     57|     expect(w2.filter((r) => r.status === 201).length).toBe(5);
+       |                                                       ^
+     58|   });
+     59|   it("replay of an expired order returns original body (contract: repl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  expiry.test.ts > J6 pay/cancel/sweeper at expiry (small hold) > pay and cancel after expires_at: 409 even before sweeper; reads show expired; no ledger; inventory freed; never 5xx
+AssertionError: expected 0 to be greater than 0
+ ❯ expiry.test.ts:72:18
+     70|   const pay = (id: string, tok: string) => api("POST", `/api/orders/${…
+     71|   it("pay and cancel after expires_at: 409 even before sweeper; reads …
+     72|     expect(HOLD).toBeGreaterThan(0);
+       |                  ^
+     73|     const s = await setup({ name: "A", price_cents: 10, quantity: 2, m…
+     74|     const o = (await order(s.e.id, s.u.token, [{ ticket_type_id: s.t.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed | 17 passed | 1 skipped (20)
+      Tests  5 failed | 426 passed | 19 skipped (450)
+   Start at  12:28:19
+   Duration  66.49s (transform 500ms, setup 0ms, collect 1.06s, tests 146.84s, environment 2ms, prepare 804ms)
+

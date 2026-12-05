@@ -1,0 +1,20 @@
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J7/run/breaker-tests
+
+ ✓ security/refunds.test.ts (16 tests) 385ms
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ERROR:  ledger_entries is append-only
+CONTEXT:  PL/pgSQL function ledger_append_only() line 3 at RAISE
+ ✓ ledger.test.ts (10 tests) 1834ms
+   ✓ invariant queries (R103), whole database > I2 sold_qty = live tickets; I3 one payment per paid order; I4 balances; refunds consistent  764ms
+ ✓ refunds.test.ts (17 tests) 3351ms
+   ✓ refund behaviour > per-ticket order: request order decides already_refunded vs ticket_checked_in; all-or-nothing  372ms
+   ✓ refund races > parallel overlapping ticket sets (distinct keys): never refund twice, never exceed paid, no 5xx  387ms
+   ✓ refund races > repeated bursts: 10 rounds x 30 parallel on one ticket, each round exactly one 201, losers already_refunded, sold_qty exact  495ms
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  12:30:55
+   Duration  3.51s (transform 45ms, setup 0ms, collect 83ms, tests 5.57s, environment 0ms, prepare 74ms)
+
