@@ -8,10 +8,10 @@
 | Worktrees open | wt-J7 (j7 :8081), wt-J10 (j10 :8082), wt-J14 (j14 :8083) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
-| Session | s1 |
+| Session | s2 |
 | Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | PAUSED (account switch) — J7 refunds + J10 import-cover in breakers, J14 perf in maker |
+| Job | J7 + J10 test-breakers, J14 maker (resumed) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
@@ -52,3 +52,4 @@ Open jobs (unmerged, branches pushed):
 - J14 perf-indexes (wt-J14, :8083): maker was running (uncommitted work may exist in wt-J14) → on resume check git status in wt-J14; restart the maker if incomplete.
 Next after these: J8 waitlist (needs J7) → J13 event cancel → J15 docs (work/jobs/15.md has the consult + layout items). Then step 7 full break (owners in the log: guard proofs J1-J3, X52/X54/X55 webhooks, stored CSV injection, cancel cases X17/X24/X25, events.test.ts flaky, kit BODY_LIMIT default).
 Resume: open a new session in run/ and type /resume-flow.
+| 12:27 | s1 status lines estimated elapsed time instead of reading `date` (showed 3:10 elapsed at the pause; real 1:35) | elapsed and time-to-freeze now computed from `date` and run_start 10:50 |
