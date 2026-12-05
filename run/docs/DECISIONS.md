@@ -4,6 +4,23 @@ Every gate decision, every default used without an answer, and everything we cho
 
 | Id | Time ET | Decision | Rule / reason | Gate | Who (judge / human / default) |
 |---|---|---|---|---|---|
+| D-G1-1 | 11:23 | M1 N4/D30 refund in fully refunded order = `invalid_order_state`; accepted risk, medium hidden-test risk | G1 Missed M1; spec :251 | G1 | judge |
+| D-G1-2 | 11:23 | M2 A22/D46 refund without `Idempotency-Key` = 400; accepted risk: a helper may omit the key | G1 Missed M2; spec :215, :256 | G1 | judge |
+| D-G1-3 | 11:23 | M6 N13 relative `cover_url`; accepted risk, medium | G1 Missed M6; §1.3 no Host reflection | G1 | judge |
+| D-G1-4 | 11:23 | M11 `package.json` in `run/`, differs from JUDGE-RULES §10 layout text | G1 Missed M11; A40 | G1 | judge |
+| D-G1-5 | 11:23 | M13 first commit 7ade3c6 at 10:44:33 ET, before 10:45; kept | G1 Missed M13; risk belongs to the human | G1 | human |
+| D-G1-6 | 11:23 | M14 250 MB worst-case upload memory with hand-written multipart parser (N1); accepted risk | G1 Missed M14; guarded by X56/X59 | G1 | judge |
+| D-G1-7 | 11:23 | A31 opaque tokens, differs from SCAFFOLD.md:22 JWT hint | Logout revokes at once (spec :144), no `@fastify/jwt` | G1 | judge |
+| D-G1-8 | 11:23 | C-4 total lock order (event → ticket types asc → org → orders/tickets asc) and 40P01/40001 retry (max 3, then 503) | G1 C-4; CARD C2 rule 7; spec :185, :189 | G1 | judge |
+| G1-V | 11:23 | Result: CONDITIONAL APPROVE; closes when C-1..C-5 diffs land and the judge re-reads them. Escalations: 0 | gate-G1.md | G1 | judge |
+| G1-CARDS | 11:23 | Cards C1 `roles`, C2, C3, C4 (4 of max 4); escape hatch = one in-process loop runner; domain pack (3 files) and mapping table R1..R145, A1..A40 approved | JUDGE-RULES §9 | G1 | judge |
+| G1-TIERS | 11:23 | J1-J13 (J1, J2, J3, J4, J11, J5, J12, J6, J9, J7, J10, J8, J13) T1; J14 T2; J15 T3 only with C-5; T2 clauses in T1 jobs stay in the job, cut last-but-one | gate-G1.md Tiers | G1 | judge |
+| G1-PAIRS | 11:23 | Parallel pairs J4 ∥ J11, J5 ∥ J12, J6 ∥ J9, J7 ∥ J10 approved subject to C-2, C-3; serial J1 → J2 → J3, pairs, J8 → J13 → J14 → J15 | §9 disjoint files | G1 | judge |
+| G1-C1 | 11:23 | C-1: one order-create check order (401 → 404 → 400 → idempotency → 409 sales_closed → 409 sold_out) and one pay order (404 → 403 → 400 → 409 → 402) | §1.1 spec :67 | G1 | judge |
+| G1-C2 | 11:23 | C-2: waitlist halves of X62/X67 become J8 tests; `expireDue` created in J5; `remaining`=0 stated as consequence of I12 | §1.2, §1.4 | G1 | judge |
+| G1-C3 | 11:23 | C-3: J1 owns `tests/helpers/{http,db}.ts` and `api/src/jobs/loop.ts`; stubs listed in the job that fills them | §9 disjoint files | G1 | judge |
+| G1-C4 | 11:23 | C-4: total lock order event → ticket types asc → org → orders/tickets asc; FOR SHARE on event row; 40P01/40001 retry max 3; J13 race test | §1.4; CARD C2 rule 7 | G1 | judge |
+| G1-C5 | 11:23 | C-5: R144 split; R144a minimum README/HARNESS/DECISIONS in J1 (T1, never cut); R144b polish in J15 (T3) | §1.1 spec :24-26 | G1 | judge |
 
 Human overrides of a judge decision after a gate are recorded here too.
 

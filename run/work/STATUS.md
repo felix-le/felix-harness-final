@@ -4,16 +4,16 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | main (the running job's `job/J<n>-<slug>`, shown as `br` in the status line) |
+| Branch | job/J1-scaffold |
 | Worktrees open | none (parked / running job worktrees) |
 | run_start | 10:50 ET (2026-12-05) |
-| Cards | C1 roles, C2, C3, C4 (draft, G1 pending) |
+| Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s1 |
-| Step | 3 G1 conditions (planner) |
-| Gate | G1 CONDITIONAL APPROVE (5 conditions) |
-| Job | — / — (tier T1 / T2 / T3) |
-| Timebox | —' / —' |
-| Next fixed time | 10:45 G1 deadline |
+| Step | 4 scaffold (J1) |
+| Gate | G1 APPROVED (conditions applied) |
+| Job | J1 scaffold / 15 (T1) |
+| Timebox | 0' / 25' |
+| Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
 | Last green commit | ad43d1c |
 | External AI | allowed (organizer gate D1, human at /preflight) |

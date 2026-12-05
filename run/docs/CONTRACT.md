@@ -9,8 +9,8 @@ Approved at G1 (and G2 for twist changes). Source of truth for maker and breaker
 **Statuses and codes (exactly the spec list, :54-81).** Reachable codes only. Three safety-net codes exist outside the spec list and must be unreachable in tests: `500 internal`, `503 service_unavailable` (pool exhausted / lock timeout / DB down), and no other. Unknown route or wrong method -> `404 not_found`.
 
 **Check order (spec :67), final:** `401` -> `413` (body over limit, framework level) -> `404` -> `403` -> `400` -> `409` (-> `402` last, pay only).
-**Order create check order (N15 decided):** `401` -> idempotency lookup (replay original / `409 idempotency_conflict`) -> `404` event -> `400` -> `409 sales_closed` -> `409 sold_out`.
-**Expiry first:** order create, waitlist join and import call `expireDue(tx, ticketTypeIds)` under the ticket-type lock first; public `remaining` returns 0 while the waitlist is non-empty.
+**Order create check order (N15 decided, single source; same as :106):** `401` -> `404` event -> `400` (header, items, tt of another event, max_per_order) -> idempotency lookup (replay original 201 / `409 idempotency_conflict`) -> `409 sales_closed` -> `409 sold_out`. **Pay check order (D21, X20):** `401` -> `404` -> `403` -> `400 invalid_card` -> `409 invalid_order_state` -> `402 payment_declined`.
+**Expiry first:** order create, waitlist join and import call `expireDue(tx, ticketTypeIds)` under the ticket-type lock first; after J8, public `remaining` is 0 while the waitlist is non-empty as a consequence of I12 (release and promotion run in one transaction); the public query never joins `waitlist_entries`.
 - 401: auth runs in a global `onRequest` hook for every route marked `auth` (before body read). Public routes ignore any `Authorization` header (A11).
 - 404: path resource missing, **or** not visible to caller (non-member of org, cross-tenant, draft/cancelled on public routes).
 - 403: member lacks the role (owner-only action as staff); buyer-only order action by an owner/staff of the order's org who is not the buyer.
@@ -18,7 +18,7 @@ Approved at G1 (and G2 for twist changes). Source of truth for maker and breaker
 - 409: state conflicts (incl. `idempotency_conflict`, `sold_out`, `sales_closed`).
 - Oversize body: `413 payload_too_large`, but a missing token on an authed route is `401` first (auth hook is registered before the oversize hook).
 
-**IDs (R6, A1).** Opaque strings `<prefix>_<22 chars base64url>` from `crypto.randomBytes(16)`, prefixes `usr org evt tt ord tkt ref led whk dlv wl`. **Malformed id and missing id are the same status: `404 not_found`**, for any string up to 65,536 chars (spec :67 puts 404 before 400, and ids are opaque so no format can be "invalid"). Malformed ids never reach SQL. Path > Node header limit (~16 KB) -> Node answers 431 before the app (information, not a failure).
+**IDs (R6, A1).** Opaque strings `<prefix>_<22 chars base64url>` from `crypto.randomBytes(16)`, prefixes `usr org evt tt ord tkt ref led whk dlv wl`. **Malformed id and missing id are the same status: `404 not_found`**, for any string up to 65,536 chars (spec :67 puts 404 before 400, and ids are opaque so no format can be "invalid"). Malformed ids never reach SQL. Headers up to 70,000 B are accepted (`http.maxHeaderSize`); X18 uses 65,000 chars.
 
 **Pagination (R11-R13).** Every list: `?limit=` (integer string `1..`; default 50; `>100` -> 100; `<1`, non-integer, empty, repeated -> `400 validation_error`), `?cursor=` (opaque; HMAC-signed `{seq, scope}`; not issued by this server, tampered, or issued for another list/filter -> `400 validation_error`). Body `{"items":[...],"next_cursor":"..."|null}`, oldest first by `seq` (insert order). `next_cursor` is null when fewer than `limit+1` rows exist.
 
@@ -96,7 +96,7 @@ DST rules: gap -> 400 `invalid_local_time`; fold -> earlier occurrence. Sales cl
 | Method path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
 | POST /api/events/{eventId}/orders | U | header `Idempotency-Key` (1..255, 0x20-0x7E), `items:[{ticket_type_id, quantity (int>=1)}]` (1..100 lines) | 201 `{order, tickets}`; pending has `tickets: []`; free order is `paid` with tickets, `expires_at` set, no ledger | 404 event (draft/cancelled/unknown); 400 validation_error (bad key, bad items, tt not of this event), max_per_order_exceeded; 409 idempotency_conflict, sales_closed, sold_out |
-| POST /api/orders/{orderId}/pay | U (buyer) | `card_number` (string) | 200 `{order, tickets}` | 404 (not buyer and not org member); 403 (org owner/staff, not buyer); 400 invalid_card (anything but the 2 test cards); 409 invalid_order_state (not pending or past `expires_at`); 402 payment_declined (`4000000000000002`, order stays pending) |
+| POST /api/orders/{orderId}/pay | U (buyer) | `card_number` (string) | 200 `{order, tickets}` | 404 (not buyer and not org member); 403 (org owner/staff, not buyer); 400 invalid_card (anything but the 2 test cards); 409 invalid_order_state (not pending or past `expires_at`); 402 payment_declined (`4000000000000002`, order stays pending) Order of checks: 404 -> 403 -> 400 -> 409 -> 402 (see :12). |
 | POST /api/orders/{orderId}/cancel | U (buyer) | - | 200 `{order}` | 404; 403 as above; 409 invalid_order_state |
 | GET /api/orders/{orderId} | U | - | 200 `{order, tickets}` buyer or owner/staff of event's org | 404 |
 | GET /api/me/orders | U | - | 200 list of orders | 400 |

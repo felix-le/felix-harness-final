@@ -13,6 +13,8 @@ What real users would need if this were a seed-stage product.
 | B2 | Daily active users (DAU) | 500 `hypothesis` | 10% of B1 |
 | B3 | Actions per user per day (writes) | 4 `hypothesis` | login, create order, pay, one cancel/check-in/waitlist action |
 
+Source: B1-B3 are hypotheses derived from the spec's 400 RPS peak and a 2,000-orders/day guess; no measured source exists.
+
 ```
 Requests/day = B2 × B3                  = 500 × 4          = 2,000 writes/day
 Average QPS  = Requests/day / 100,000 s = 2,000 / 100,000  = 0.02
@@ -67,7 +69,7 @@ Business peak vs grader peak = 400 / 0.04 = 10,000 ×
 | DB query / transaction | reads 4 ms; order create 6 round trips ≈ 4 ms + commit 1.5 ms | list queries use `(owner key, seq)` indexes, limit ≤ 100 |
 | Lock wait on a hot row | 0–95 ms | ≤ (pool 20 − 1) × h 5 ms |
 | Serialise response | 0.5 ms | 30 KB JSON |
-| **Total (typical)** | reads ≈ 7 ms; order create ≈ 12 ms (≤ 110 ms worst on a hot row) | well below the 500 ms p95 target (§4) |
+| **Total (typical)** | reads ≈ 6.0 ms (0.2+0.3+1+4+0.5); order create ≈ 7.5 ms (0.2+0.3+1+5.5+0.5); the earlier 7 and 12 ms were rounded up and kept as conservative (≤ 110 ms worst on a hot row) | well below the 500 ms p95 target (§4) |
 
 ## 2d. Topology and load balancing
 - Today: one `api` container + one `postgres:16-alpine` container in one compose stack (root `docker-compose.yml` includes `run/docker-compose.yml`). No load balancer: 400 RPS peak needs ≈ 3 connections and ≈ 0.5 of the argon2 capacity (§2b); one node-process has room.
@@ -82,12 +84,12 @@ Business peak vs grader peak = 400 / 0.04 = 10,000 ×
 | Concurrency control | Pessimistic (`FOR UPDATE`) | Optimistic (version + retry) | A, lock ticket-type rows in ascending id order | 200 parallel orders on 50 units: optimistic would retry ≈ 150 losers × several rounds; pessimistic drains in 200 × 5 ms = 1.0 s with 0 retries | Waiters hold pool connections: ≤ 20 × 5 ms = 95 ms | Race drain time measured > 3 s, or deadlock retries > 0 |
 | Under failure | Fail closed (error, never wrong) | Stay available (maybe stale) | A, fail closed | Money and inventory must be right (§2 race profile); one Postgres node, so no partition to trade against (no CAP choice yet) | 503 while DB is down; never serve stale `remaining` | A read replica exists and a stale public list is acceptable |
 | Cache | None | Redis / in-memory | A, none | Reads cost ≈ 7 ms (§2c) against a 500 ms target: 70× margin; opaque tokens must be revoked at once on logout, a cache would break R26 | Every authed request does one session query (+1 ms, 1.6 of 2.9 connections) | Measured read p95 > 250 ms, or auth query > 20% of DB time |
-| Processing | Synchronous | Queue + worker | Mixed: API synchronous; webhooks and order expiry via DB outbox + in-process worker | Spec :331 demands async webhooks; deliveries ≤ 37/s (2,600 / 70 s) and each may take 5 s | Webhook latency ≤ 0.5 s poll + backoff; at-least-once transport (a crash mid-attempt may resend; the logical delivery is one row) | Deliveries > 100/s sustained (worker batch 50 × 2 polls/s) |
+| Processing | Synchronous | Queue + worker | Mixed: API synchronous; webhooks and order expiry via DB outbox + in-process worker | Spec :331 demands async webhooks; deliveries ≤ 37/s (2,600 / 70 s) and each may take 5 s | Webhook latency ≤ 0.5 s poll + backoff; at-least-once transport (a crash mid-attempt may resend; the logical delivery is one row) | deliveries/s sustained > 37 with receiver p50 > 0.5 s, or > 100/s |
 | Isolation level | READ COMMITTED + row locks | SERIALIZABLE | A | Every contended write locks the ticket-type row first (§2 hot row); SERIALIZABLE would abort ≈ 150 of 200 racers with 40001 | Correctness depends on lock order discipline (ticket types asc, then orders), enforced by code review + race tests | A write path is found that needs a predicate no row lock covers |
 | Read scaling | Single DB | Read replicas | A, single DB | 320 read RPS × 5 ms = 1.6 connections; 100-event/10,000-ticket profile is 10 MB (§2) | Reads share the writer | Reads > 60% of DB CPU at the spike |
 | List endpoints | Spec shape (no pagination) | Pagination | B, keyset pagination (spec mandates it) | Largest response is 100 items × 700 B = 70 KB (§2b); unbounded export would be 1.5 MB, so CSV streams in pages | Cursor signing code + an `(owner, seq)` index per list | n/a (spec requires it) |
 | Idempotency | None | `Idempotency-Key` | B (spec :213, :256) | 100 parallel same-key requests must create 1 order (§2 I5) | One row per key (≈ 2,600 per run, 0.8 MB); inserted in the same transaction as the order so a failed request keeps no key | n/a (spec requires it) |
-| Durability | One volume | Backups / WAL archive / standby | A, one named volume | Spec only needs `docker compose restart` persistence (:34); business tier grows 1.5 GB/year (§2b) | RPO = everything since the last volume snapshot; RTO = manual restore | Real paying users: add nightly `pg_dump` + WAL archive |
+| Durability | One volume | Backups / WAL archive / standby | A, one named volume | Spec only needs `docker compose restart` persistence (:34); business tier grows 1.5 GB/year (§2b) | RPO = everything since the last volume snapshot; RTO = manual restore | Real paying users, or volume > 1 GB (§2b: 1.5 GB/year): add nightly pg_dump + WAL archive |
 | Password hashing cost | Strong (slow) | Fast | A, argon2id m=19,456 KiB t=2 p=1 | 40 ms/hash gives 100 hashes/s on 4 threads; burst of 50 registers uses ρ 0.5 (§2b) | A 2-core grader saturates at ρ 1.0 during a 50-register burst | Measured < 60 hashes/s: drop to m=12,288 KiB, t=2 |
 | Login rate limiter store | In-process memory | Database table | A, in-memory map keyed by lowercased email | Two steps, no reservation: (a) before hashing, if failures(email_lc, last 60 s) >= 10 -> 429; (b) after a failed verify, atomically push timestamp, newCount > 10 -> 429 else 401. 429 adds no timestamp. Correct logins never touch the counter. No DB round trip on the login path (§2c: login holds no connection while hashing); 10 attempts/60 s | State lost on restart; not shared between replicas | N replicas > 1 (§2d) |
 | Order hold expiry | Cron sweeper only | Sweeper + lazy check at read/write | B | Spec :230 demands 409 "even if still pending": every path compares `expires_at` with `clock_timestamp()`; the sweeper (500 ms) only materialises state and promotes the waitlist | Up to 0.5 s between expiry and waitlist promotion | Waitlist promotion lag measured > 2 s |
@@ -99,8 +101,8 @@ This section is the **one source** for the body limit and every server timeout; 
 |---|---|---|
 | DB pool | 20 | §2: 2.9 average connections, 20 covers the race burst (the lock queue is bounded by pool size) |
 | Pool wait → 503 | 5 s | §2: worst lock wait 95 ms + queue of 180 racers × 5 ms = 0.9 s ≪ 5 s |
-| `statement_timeout` | 5 s | §2c: transactions ≈ 12 ms; event-cancel cascade of 10,000 tickets ≈ 1–2 s (hypothesis) |
-| Locking | `FOR UPDATE` on ticket-type rows, ascending id, then conditional `UPDATE` on orders | §2: h = 5 ms, race drain 1.0 s < pool wait 5 s |
+| `statement_timeout` | 5 s | §2c: transactions ≈ 7.5 ms; event-cancel cascade of 10,000 tickets ≈ 1–2 s (hypothesis) |
+| Locking | `FOR UPDATE` on ticket-type rows, ascending id, then conditional `UPDATE` on orders; event row first (FOR SHARE, FOR UPDATE for cancel), deadlock retry max 3 | §2: h = 5 ms, race drain 1.0 s < pool wait 5 s |
 | Body limit (`bodyLimit`, above → 413) | 131,072 B (128 KiB) JSON; cover route 5,242,880 + 16,384 B; import route 1,048,576 + 16,384 B | Largest JSON is a refund of 1,000 ids x ~29 B = 29 KB; 128 KiB = 4.5x headroom; the 16 KiB covers multipart framing; exact file size checked after parse (413) |
 | `requestTimeout` / `connectionTimeout` | 30 s | > pool wait 5 s + statement 5 s; covers a 5 MB upload on a slow client |
 | `headersTimeout` | 15 s | fallback |
@@ -110,7 +112,7 @@ This section is the **one source** for the body limit and every server timeout; 
 | Login limiter | 10 failures / 60 s per lowercased email; map capped at 100,000 keys, swept every 60 s | spec :145; memory 100,000 × ~100 B = 10 MB |
 | Session TTL | 24 h; expired rows purged hourly | spec :144 |
 | Order-expiry sweeper | every 500 ms, batch 100 | §2e (0.5 s lag) |
-| Webhook worker | poll 500 ms (immediately again if batch full), batch 50, max 20 in flight, claim lease 30 s, per-attempt timeout 5 s, attempts 5, delay `WEBHOOK_RETRY_BASE_SECONDS × 2^(attempt−1)`; claim = one `UPDATE ... WHERE (event_id,webhook_id) IN (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 50) RETURNING`, `next_attempt_at=now()+30s` is the lease, attempts incremented at claim; no pool connection during HTTP | §2e: 37 deliveries/s needed; capacity worst case 20 in flight / 5 s = 4 deliveries/s (`hypothesis`; 100/s only for fast receivers) |
+| Webhook worker | poll 500 ms (immediately again if batch full), batch 50, max 20 in flight, claim lease 30 s, per-attempt timeout 5 s, attempts 5, delay `WEBHOOK_RETRY_BASE_SECONDS × 2^(attempt−1)`; claim = one `UPDATE ... WHERE (event_id,webhook_id) IN (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 50) RETURNING`, `next_attempt_at=now()+30s` is the lease, attempts incremented at claim; no pool connection during HTTP | §2e: 37 deliveries/s needed; capacity worst case 20 in flight / 5 s = 4 deliveries/s (`hypothesis`; 100/s only for fast receivers). The 4/s figure is the worst case (receiver always takes 5 s). The 37/s need is met when the receiver answers in <= 0.5 s (20 in flight / 0.5 s = 40/s, hypothesis); the hidden receiver is local, so G3 measures the real drain of 2,600 events |
 | Idempotency key retention | 24 h guaranteed, purge at 48 h | spec :215 "at least 24 hours" |
 | Cursor signing | HMAC-SHA256 with `CURSOR_SECRET`: generated once, stored in a one-row table at migration 000 (survives restart) unless env set | spec :84 "cursor the server didn't issue → 400" |
 | Env (compose) | `ORDER_HOLD_SECONDS: ${ORDER_HOLD_SECONDS:-600}`, `WEBHOOK_RETRY_BASE_SECONDS: ${WEBHOOK_RETRY_BASE_SECONDS:-2}`, `WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS:-}` | spec :40, :339 |
