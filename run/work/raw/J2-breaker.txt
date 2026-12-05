@@ -1,0 +1,85 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J2/run/breaker-tests
+
+stdout | framework.test.ts > framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503)
+[NOT RUN] contention probe: J1 scaffold has no contended write; CONTRACT contended writes (orders, waitlist) arrive in later jobs
+
+ ❯ security/scaffold.test.ts (12 tests | 1 failed) 160ms
+   ✓ scaffold attacks > 2MB body -> 413 shape, fast 36ms
+   ✓ scaffold attacks > malformed JSON / bad content-type never 500 or leak 13ms
+   × scaffold attacks > deep JSON 6ms
+     → expected 500 to be less than 500
+   ✓ scaffold attacks > __proto__ / constructor keys 6ms
+   ✓ scaffold attacks > path tricks -> 404 json, no leak, no 500 21ms
+   ✓ scaffold attacks > wrong method / TRACE / OPTIONS -> contract 404 shape 8ms
+   ✓ scaffold attacks > giant header (80KB) and 65KB header ok 4ms
+   ✓ scaffold attacks > malformed HTTP / smuggling-ish requests do not kill server 5ms
+   ✓ scaffold attacks > headers: nosniff, no x-powered-by, no server version, no-store on JSON, errors too 3ms
+   ✓ scaffold attacks > hostile Authorization on public route ignored 4ms
+   ✓ scaffold attacks > burst 300 requests no crash 51ms
+   ✓ scaffold attacks > CORS: no wildcard credentialed reflection 2ms
+ ✓ auth.test.ts (34 tests) 2005ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  421ms
+ ❯ framework.test.ts (17 tests | 3 failed) 35529ms
+   ✓ framework: routing, ids and enumeration (every spec) > unknown route without token → 404 in the CONTRACT error shape (no global auth) 18ms
+   × framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 3ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   × framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 1ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   × framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 1ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   ✓ framework: routing, ids and enumeration (every spec) > id above Node's header limit (~16 KB): 431 is information only; never 414 or 5xx 1ms
+   ✓ framework: routing, ids and enumeration (every spec) > enumeration: missing id → missingIdStatus, wrong-format id → malformedIdStatus (two separate CONTRACT values) 15ms
+   ✓ framework: routing, ids and enumeration (every spec) > id route, other CONTRACT methods (idRouteMethods): missing and wrong-format id → CONTRACT statuses, never 5xx 15ms
+   ✓ framework: input > NUL byte (\u0000) in a string field → 400, never 500 1ms
+   ✓ framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503) 0ms
+   ✓ framework: tokens (C1 token / roles) > token signed with a wrong secret → 401 2ms
+   ✓ framework: tokens (C1 token / roles) > alg:none token → 401 1ms
+   ✓ framework: non-JSON success routes > each nonJson route: right status, header present, body is not the JSON error shape 0ms
+   ✓ framework: body limit and stalled bodies > oversize body with Content-Length (> 131072 B) → 413, readable 20ms
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  396ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5014ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30029ms
+   ✓ framework: body limit and stalled bodies > /health is 200 after the bad requests above 6ms
+ ✓ security/auth.test.ts (63 tests) 64342ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62219ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  framework.test.ts > framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus
+ FAIL  framework.test.ts > framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus
+ FAIL  framework.test.ts > framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus
+Error: expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ framework.test.ts:73:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  security/scaffold.test.ts > scaffold attacks > deep JSON
+AssertionError: expected 500 to be less than 500
+ ❯ security/scaffold.test.ts:30:22
+     28|   it("deep JSON", async () => {
+     29|     const r = await api("POST", "/api/auth/login", undefined, { raw: "…
+     30|     expect(r.status).toBeLessThan(500); expect(r.text).not.toMatch(LEA…
+       |                      ^
+     31|   });
+     32|   it("__proto__ / constructor keys", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  4 failed | 122 passed (126)
+   Start at  11:43:03
+   Duration  64.50s (transform 78ms, setup 0ms, collect 127ms, tests 102.04s, environment 0ms, prepare 101ms)
+
