@@ -4,18 +4,18 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J4-events, job/J11-webhook-registry |
-| Worktrees open | wt-J4, wt-J11 |
+| Branch | job/J11-webhook-registry |
+| Worktrees open | wt-J11 |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s1 |
 | Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J4 events ∥ J11 webhook-registry / 15 (T1) |
+| Job | J11 fix BRK-1, then J5 ∥ J12 / 15 (T1) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
-| Last green commit | 65e5964 |
+| Last green commit | 30ee155 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |

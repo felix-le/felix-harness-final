@@ -1,0 +1,75 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J4/run/breaker-tests
+
+ ✓ security/scaffold.test.ts (12 tests) 277ms
+ ✓ security/orgs.test.ts (21 tests) 523ms
+ ✓ security/events.test.ts (27 tests) 744ms
+ ✓ events.test.ts (38 tests) 1322ms
+ ✓ orgs.test.ts (14 tests) 2172ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  653ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  794ms
+ ✓ auth.test.ts (34 tests) 2194ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  456ms
+ ❯ framework.test.ts (17 tests | 1 failed) 43763ms
+   ✓ framework: routing, ids and enumeration (every spec) > unknown route without token → 404 in the CONTRACT error shape (no global auth) 23ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 41ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 24ms
+   ✓ framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 22ms
+   ✓ framework: routing, ids and enumeration (every spec) > id above Node's header limit (~16 KB): 431 is information only; never 414 or 5xx 2ms
+   ✓ framework: routing, ids and enumeration (every spec) > enumeration: missing id → missingIdStatus, wrong-format id → malformedIdStatus (two separate CONTRACT values) 39ms
+   ✓ framework: routing, ids and enumeration (every spec) > id route, other CONTRACT methods (idRouteMethods): missing and wrong-format id → CONTRACT statuses, never 5xx 16ms
+   ✓ framework: input > NUL byte (\u0000) in a string field → 400, never 500 1ms
+   ✓ framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503) 28ms
+   ✓ framework: tokens (C1 token / roles) > token signed with a wrong secret → 401 2ms
+   ✓ framework: tokens (C1 token / roles) > alg:none token → 401 1ms
+   ✓ framework: non-JSON success routes > each nonJson route: right status, header present, body is not the JSON error shape 0ms
+   × framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable 8027ms
+     → expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  391ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5019ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30040ms
+   ✓ framework: body limit and stalled bodies > /health is 200 after the bad requests above 5ms
+ ✓ security/auth.test.ts (63 tests) 64583ms
+   ✓ enumeration > login lockout bodies identical known/unknown (X66 body)  302ms
+   ✓ limiter (X63-X66) > X65 429 replies do not extend block; window passes after 60s  62162ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  framework.test.ts > framework: body limit and stalled bodies > oversize body with Content-Length (> 10240 B) → 413, readable
+AssertionError: expected 'HTTP/1.1 400 Bad Request\r\ncontent-t…' to match /^HTTP\/1\.1 413/1\.1 413
+
+[32m- Expected:[39m 
+/^HTTP\/1\.1 413/
+
+[31m+ Received:[39m 
+"HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+x-content-type-options: nosniff
+cache-control: no-store
+content-length: 65
+Date: Sat, 05 Dec 2026 17:01:07 GMT
+Connection: keep-alive
+Keep-Alive: timeout=72
+
+{\"error\":{\"code\":\"validation_error\",\"message\":\"Invalid request\"}}"
+
+ ❯ framework.test.ts:221:20
+    219|     const body = Buffer.alloc(BODY_LIMIT * 4, 65);
+    220|     const r = await raw(head(R.postRoute, `Content-Length: ${body.leng…
+    221|     expect(r.data).toMatch(/^HTTP\/1\.1 413/);
+       |                    ^
+    222|     expect(r.data.length).toBeGreaterThan(0); // readable response (er…
+    223|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 225 passed (226)
+   Start at  12:01:06
+   Duration  64.78s (transform 236ms, setup 0ms, collect 389ms, tests 115.58s, environment 1ms, prepare 221ms)
+
