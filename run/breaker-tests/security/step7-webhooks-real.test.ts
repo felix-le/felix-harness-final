@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { api, uniqueEmail } from "../helpers.ts";
 
 const RECV = process.env.SEC_RECEIVER_ADMIN ?? "http://localhost:9177";
-const DB = process.env.SEC_DB_CONTAINER ?? "s7sec-db-1";
+const DB = process.env.SEC_DB_CONTAINER ?? `${process.env.DC_PROJECT ?? "s7b"}-db-1`;
 const sql = (q: string) => execFileSync("docker", ["exec", DB, "psql", "-U", "postgres", "app", "-At", "-c", q], { encoding: "utf8" }).trim();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const rnd = () => Math.random().toString(36).slice(2, 10);

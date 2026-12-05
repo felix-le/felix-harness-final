@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { api, uniqueEmail } from "../helpers.ts";
 
-const DB = process.env.SEC_DB_CONTAINER ?? "j12sec-db-1";
+const DB = process.env.SEC_DB_CONTAINER ?? `${process.env.DC_PROJECT ?? "s7b"}-db-1`;
 const RECV = process.env.SEC_RECEIVER_ADMIN ?? "http://localhost:9100";
 const RECV_NAME = process.env.SEC_RECEIVER_CONTAINER ?? "j12recv";
 const NET = process.env.SEC_NETWORK ?? "j12sec_default";

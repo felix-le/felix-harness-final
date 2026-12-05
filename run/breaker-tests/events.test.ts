@@ -112,7 +112,7 @@ describe("ticket types", () => {
     const { u, o, e } = await setup();
     const r = await mkTt(o, e.id, u); expect(r.status).toBe(201);
     const t = r.body.ticket_type;
-    expect(Object.keys(t).sort()).toEqual(["created_at","event_id","fee_cents","id","max_per_order","name","price_cents","quantity","remaining","sales_end","sales_start"]);
+    expect(Object.keys(t).sort()).toEqual(["created_at","event_id","fee_cents","id","max_per_order","name","price_cents","quantity","remaining","sales_end","sales_start","seated"]);
     expect(t.id).toMatch(/^tt_[A-Za-z0-9_-]{22}$/);
     expect(t.max_per_order).toBe(10); expect(t.remaining).toBe(10); expect(t.sales_start).toBeNull(); expect(t.sales_end).toBeNull();
     const r2 = await mkTt(o, e.id, u, { sales_start: "2030-01-01T10:00:00+02:00", sales_end: "2030-01-02T00:00:00Z" });
