@@ -1,0 +1,16 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' import-cover
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J10/run/breaker-tests
+
+ ✓ import-cover.test.ts (17 tests) 3309ms
+   ✓ J10 CSV import > X58 BOM+CRLF+quoted; partial errors rows from 1; comp tickets  525ms
+   ✓ J10 cover > auth: 401, cross-tenant/non-member 404, staff ok  310ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  12:27:24
+   Duration  3.55s (transform 43ms, setup 0ms, collect 55ms, tests 3.31s, environment 0ms, prepare 39ms)
+

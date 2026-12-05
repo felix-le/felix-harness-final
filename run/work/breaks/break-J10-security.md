@@ -1,0 +1,6 @@
+# break-J10-security
+Tests: breaker-tests/security/upload.test.ts (21 tests, all pass). Run: `API_URL=http://localhost:8082 npm --prefix breaker-tests test -- security/upload`
+Findings: no failures, no 5xx, no leaks, /health 200 after each batch, `git diff --exit-code run/api/` = 0.
+Covered: no/empty/quoted/5000-char boundary, wrong multipart subtype, duplicate/missing file part, no closing boundary, LF-only, nested, boundary text in content, 900 KB header line, 20,000 parts, 50,000 headers, filename traversal/NUL, 1 MiB+1 and 1,001 rows -> 413, chunked 3 MB and 6 MB no Content-Length, lying Content-Length (bigger and smaller), slow-drip, BOM/UTF-16/invalid and overlong UTF-8/NUL, quote bombs, 200k columns, SQL/__proto__ cells, cross-org 404 and no token 401, cover spoofing (HTML/SVG/GIF/WebP/PDF/empty/truncated/whitespace-prefixed -> 400), polyglot served image/png + nosniff + CSP, exact 5 MiB 200 / +1 413.
+Observation (low, not a spec break): lying Content-Length larger than the real body leaves the socket open ~15 s (client timeout); server stayed responsive.
+NOT RUN: stored CSV-injection check on attendees.csv and attendees list. Those routes are absent on this branch (J9 commit 00b409e not in its base). Import accepted all 8 formula-prefixed names (`imported:8`), so re-run after merging J9.

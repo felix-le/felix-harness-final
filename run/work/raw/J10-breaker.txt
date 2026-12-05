@@ -1,0 +1,95 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J10/run/breaker-tests
+
+ ❯ security/webhook-delivery.test.ts (6 tests | 6 skipped) 231ms
+   ↓ X51 signature and secret handling > signature = HMAC(secret, ts.raw_body); secret never on the wire; wrong secret / tamper fail
+   ↓ X50 redirects are not followed > 302 to another allow-listed port and 307 to metadata: recorded as failure, Location never requested
+   ↓ X53 deadline and body handling > receiver that never answers: attempt ends ~5 s with null status; API stays responsive
+   ↓ X53 deadline and body handling > endless slow-drip body and 2 GB streaming body: attempt closes, no memory blowup, API alive
+   ↓ X49 IP literals bypassing the allow-list (rows inserted by SQL) > private/loopback/metadata/encoded/mapped literals and userinfo: no TCP connect, status_code null
+   ↓ X47/X48 DNS rebinding at delivery time > name that did not resolve at registration later resolves to a private IP: blocked, no request
+ ✓ security/scaffold.test.ts (12 tests) 850ms
+ ↓ webhook-delivery.test.ts (10 tests | 10 skipped)
+ ✓ security/webhooks.test.ts (69 tests | 1 skipped) 1884ms
+ ✓ security/orgs.test.ts (21 tests) 2233ms
+   ✓ IDOR across orgs > B (non-member) gets 404 on all org-A member routes, same shape as missing org  336ms
+   ✓ owner self-role / last owner > two owners demoting each other in parallel never leaves 0 owners  302ms
+   ✓ mass assignment, injection, types > SQLi in name/slug/email/role/path never 5xx or leaks  394ms
+ ✓ security/orders.test.ts (14 tests) 2331ms
+   ✓ order create attacks > bad Idempotency-Key -> 400; injection/long/odd keys safe  342ms
+ ✓ security/events.test.ts (27 tests) 2799ms
+   ✓ injection in filters/params > list params (limit, cursor, sort, q, status, org)  698ms
+ ✓ webhooks.test.ts (16 tests | 2 skipped) 3639ms
+   ✓ webhook registry > create 201 with secret, list/delete/deliveries, fields exact  559ms
+   ✓ webhook registry > all 5 event types accepted; 0, 6, unknown, non-string, non-array rejected  393ms
+   ✓ webhook registry > url validation: scheme, length, type, userinfo  342ms
+   ✓ SSRF guard at registration > blocked addresses and encodings are all 400 validation_error  476ms
+ ✓ import-cover.test.ts (17 tests) 3898ms
+   ✓ J10 CSV import > X56 exact 1,048,576-byte file passes; +1 -> 413  541ms
+   ✓ J10 CSV import > X57 1,000 rows ok vs 1,001 -> 413 (small bytes)  343ms
+   ✓ J10 CSV import > X58 BOM+CRLF+quoted; partial errors rows from 1; comp tickets  515ms
+   ✓ J10 CSV import > sold_out -> 409 and nothing created  303ms
+ ✓ events.test.ts (38 tests) 3918ms
+   ✓ events create + shape > validation 400  569ms
+   ✓ ticket types > invalid values 400 (integers only, overflow, floats, strings)  369ms
+ ✓ auth.test.ts (34 tests) 4089ms
+   ✓ login limit (spec :145) > other email unaffected by the block  309ms
+   ✓ login limit (spec :145) > correct logins do not count toward the limit (9 failures + 20 successes + 1 failure still 401)  810ms
+   ✓ login limit (spec :145) > 429 replies are not counted: further attempts stay 429 and 400-validation not limited  375ms
+ ❯ expiry.test.ts (5 tests | 4 failed) 5394ms
+   × hold expiry (ORDER_HOLD_SECONDS small) > stack has small hold 4ms
+     → run with EXPIRY_HOLD=<ORDER_HOLD_SECONDS of the target stack>: expected 0 to be greater than 0
+   × hold expiry (ORDER_HOLD_SECONDS small) > hold blocks, then expired hold frees units for next buyer 1789ms
+     → expected 409 to be 201 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > after expiry public remaining restored 1323ms
+     → expected +0 to be 3 // Object.is equality
+   × hold expiry (ORDER_HOLD_SECONDS small) > race on expiry boundary: 50 parallel on 5 units across holds expiring never oversell, no 5xx 1234ms
+     → expected +0 to be 5 // Object.is equality
+   ✓ hold expiry (ORDER_HOLD_SECONDS small) > replay of an expired order returns original body (contract: replay original)  1043ms
+ ✓ orgs.test.ts (14 tests) 5777ms
+   ✓ members and roles > RACE: two owners demote each other in parallel -> never 0 owners, no 5xx  1579ms
+   ✓ members and roles > RACE: owners remove each other / self in parallel -> never 0 owners  2003ms
+ ❯ orders.test.ts (27 tests | 2 failed) 6180ms
+   ✓ order create contract > 201 shape, pending, hold expires_at  443ms
+   ✓ order create contract > free order is paid with tickets, email default, random codes, unit_price 0 223ms
+   ✓ order create contract > auth 401, unknown/draft event 404, bad key 400  506ms
+   ✓ order create contract > bad items 400  341ms
+   ✓ order create contract > 100 lines allowed (merged), quantity MAX_SAFE_INTEGER -> 400 max_per_order / 409 never 5xx 157ms
+   ✓ order create contract > tt of another event 400, ghost tt 400 (also with valid line) 211ms
+   ✓ order create contract > max_per_order summed over split lines; exactly max ok 140ms
+   ✓ order create contract > max_per_order 400 beats sold_out; 400 beats idempotency replay 68ms
+   ✓ order create contract > sold_out all-or-nothing across types; nothing held 172ms
+   ✓ order create contract > public remaining reflects hold 94ms
+   ✓ order create contract > sales window: before start / after end / event started -> 409 sales_closed 245ms
+   × order create contract > cancelled event 404 40ms
+     → spawnSync /bin/sh ENOENT
+   ✓ order create contract > big price total no overflow (1e8 cents x 1000) 85ms
+   ✓ order create contract > sold_out when tt quantity exhausted by many buyers; 3rd party buyer isolation 161ms
+   ✓ idempotency > replay identical (status+body), no new hold; split/reorder same identity 127ms
+   ✓ idempotency > same key different body 409; different event 409; key per user 177ms
+   ✓ idempotency > failed request does not consume key (sold_out then success after capacity; 400 then ok) 132ms
+   ✓ idempotency > replay of 201 after sold out still returns original 201 101ms
+   × idempotency > replay after event cancelled / sales closed: contract says 404 event first 45ms
+     → spawnSync /bin/sh ENOENT
+   ✓ idempotency > same key 30 parallel same body -> exactly one order 195ms
+   ✓ idempotency > same key 20 parallel DIFFERENT bodies -> one 201, rest 409 idempotency_conflict 118ms
+   ✓ idempotency > different users same key parallel -> each gets own order 152ms
+   ✓ oversell race > 200 parallel x1 on 50 units -> exactly 50 x 201, 150 x 409 sold_out, 0 x 5xx  1130ms
+   ✓ oversell race > mixed quantities 1..5 and 2 types, 150 parallel, never oversell  688ms
+   ✓ oversell race > deadlock check: opposite-order multi-type lines, 60 parallel on 5 types, 0 x 5xx  346ms
+   ✓ oversell race > one user, same type, 40 parallel distinct keys on 10 units -> exactly 10 sold 79ms
+   ✓ invariants (db) > no tt oversold; every order item sum <= quantity 1ms
+stderr | security/upload.test.ts > import: CSV content > SQL / proto strings in cells are data, not code
+NOT RUN: attendees list route absent on this branch (J9 not merged)
+
+stderr | security/upload.test.ts > import: CSV content > CSV injection stored by import is neutralised in attendees.csv
+NOT RUN: attendees.csv absent on this branch (J9 not merged); import accepted payload: {"imported":8,"errors":[]}
+
+ ✓ security/upload.test.ts (21 tests) 17576ms
+   ✓ import: multipart framing > huge header line / many parts / many headers -> 4xx fast, no 5xx  302ms
+   ✓ import: body size / lying length / slow > lying Content-Length: 1000 but bigger body / smaller body  15012ms
+   ✓ import: body size / lying length / slow > slow-drip body does not block other requests  616ms
