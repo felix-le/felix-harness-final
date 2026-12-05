@@ -1,0 +1,73 @@
+// Order reads. Every query is scoped to the caller (hard rule 6): buyer, or member of the order's org.
+import { pool, type Tx } from '../db.js';
+import { ORDER_COLS, toOrder, toTicket } from './tickets.js';
+
+type Db = Tx | typeof pool;
+
+export const ORD_ID_RE = /^ord_[A-Za-z0-9_-]{22}$/;
+
+export async function itemsOf(db: Db, orderIds: string[]): Promise<Map<string, any[]>> {
+  const out = new Map<string, any[]>();
+  if (!orderIds.length) return out;
+  const { rows } = await db.query(
+    `SELECT order_id, ticket_type_id, quantity, unit_price_cents FROM order_items WHERE order_id = ANY($1::text[]) ORDER BY order_id, ticket_type_id`,
+    [orderIds],
+  );
+  for (const r of rows) (out.get(r.order_id) ?? out.set(r.order_id, []).get(r.order_id)!).push(r);
+  return out;
+}
+
+export async function ticketsOf(db: Db, orderId: string) {
+  const { rows } = await db.query(
+    `SELECT t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name, t.code,
+            t.status, t.price_cents, t.checked_in_at, t.created_at
+       FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id WHERE t.order_id = $1 ORDER BY t.seq`,
+    [orderId],
+  );
+  return rows.map(toTicket);
+}
+
+/** The order visible to `userId` with the relationship: buyer, member (owner/staff of the order's org), or null. */
+export async function visibleOrder(db: Db, orderId: string, userId: string) {
+  if (!ORD_ID_RE.test(orderId)) return null;
+  const { rows } = await db.query(
+    `SELECT ${ORDER_COLS}, (o.user_id = $2) AS is_buyer,
+            (SELECT m.role FROM memberships m WHERE m.org_id = o.org_id AND m.user_id = $2) AS role
+       FROM orders o WHERE o.id = $1`,
+    [orderId, userId],
+  );
+  const r = rows[0];
+  if (!r || (!r.is_buyer && !r.role)) return null;
+  return r;
+}
+
+export async function orderWithItems(db: Db, row: any) {
+  const items = (await itemsOf(db, [row.id])).get(row.id) ?? [];
+  return toOrder(row, items);
+}
+
+export async function getOrderBody(db: Db, row: any) {
+  return { order: await orderWithItems(db, row), tickets: await ticketsOf(db, row.id) };
+}
+
+export async function listOrders(db: Db, where: 'user_id' | 'org_id', ownerId: string, afterSeq: number | null, limitPlus1: number) {
+  const col = where === 'user_id' ? 'o.user_id' : 'o.org_id';
+  const { rows } = await db.query(
+    `SELECT ${ORDER_COLS}, o.seq FROM orders o WHERE ${col} = $1 AND ($2::bigint IS NULL OR o.seq > $2) ORDER BY o.seq LIMIT $3`,
+    [ownerId, afterSeq, limitPlus1],
+  );
+  const items = await itemsOf(db, rows.map((r: any) => r.id));
+  return rows.map((r: any) => ({ seq: r.seq as number, order: toOrder(r, items.get(r.id) ?? []) }));
+}
+
+export async function listMyTickets(db: Db, userId: string, afterSeq: number | null, limitPlus1: number) {
+  const { rows } = await db.query(
+    `SELECT t.seq, t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name, t.code,
+            t.status, t.price_cents, t.checked_in_at, t.created_at
+       FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id
+      WHERE t.holder_email_lc = (SELECT lower(email) FROM users WHERE id = $1) AND ($2::bigint IS NULL OR t.seq > $2)
+      ORDER BY t.seq LIMIT $3`,
+    [userId, afterSeq, limitPlus1],
+  );
+  return rows.map((r: any) => ({ seq: r.seq as number, ticket: toTicket(r) }));
+}

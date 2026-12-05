@@ -4,18 +4,18 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J6-pay-cancel-expiry, job/J9-checkin-attendees-export |
-| Worktrees open | wt-J6, wt-J9 |
+| Branch | job/J7-refunds-ledger, job/J10-import-cover, job/J9-checkin-attendees-export |
+| Worktrees open | wt-J7, wt-J9, wt-J10 |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s1 |
 | Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J6 pay ∥ J9 check-in (breakers) / 15 (T1) |
+| Job | J7 refunds ∥ J10 import-cover; J9 fix F1 / 15 (T1) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
-| Last green commit | 1265234 |
+| Last green commit | 01c3d72 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |
