@@ -15,7 +15,7 @@
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
-| Last green commit | a0666b7 (417/417 integrated) |
+| Last green commit | 3a82b34 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |

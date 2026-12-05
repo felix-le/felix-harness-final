@@ -52,7 +52,7 @@ Approved at G1 (and G2 for twist changes). Source of truth for maker and breaker
 
 ## 2. Endpoints
 
-Legend: auth `-` public, `U` any user, `M` member, `O` owner, `S` owner or staff (a non-member is always 404). "404" lists the lookup that fails; 403 only where stated.
+Legend: auth `-` public, `U` any user, `M` member, `O` owner, `S` owner or staff (a non-member is always 404), `V` an `S` caller who must also cover the event (see Event visibility), `OL` owner or a lead of the event (see Leads). "404" lists the lookup that fails; 403 only where stated.
 
 ### Auth, me
 
@@ -90,21 +90,21 @@ Auth: `M` any org member; `O` owner; `L` owner or lead (see rules). Depth: root 
 | POST .../teams/{teamId}/members | O, or lead of the team or an ancestor | `user_id`, `role` (`lead`\|`member`) | 201 `{team_id, user, role}` | 404 org / team / user not an org member; 403; 400; 409 already_member (any role) |
 | DELETE .../teams/{teamId}/members/{userId} | same as add | - | 204 | 404 org / team / user not in the team; 403 |
 
-Check order (one rule): 401 -> org 404 -> team 404 -> manage-right 403 -> body 400 -> body `user_id` / `parent_team_id` 404 -> first-team / subtree 403 -> cycle 400 -> depth 400 -> 409. A caller with no manage right gets 403 even for an unknown `user_id`; POST with no manage right anywhere gets 403 for an unknown `parent_team_id`, a manager gets 404 (M4). A lead adds a user only if the user is in a team inside the union of the subtrees of all teams the lead leads (D53); only an owner adds a user to their first team or removes one from their last team (lead: 403, self-removal included). Deleting an org member deletes that user's team rows. Events carry `team_id`; this job only returns it (null until J17a makes it settable). Errors: 400 `team_too_deep`, `team_cycle`; 409 `team_not_empty`, `already_member`.
+Check order (one rule): 401 -> org 404 -> team 404 -> manage-right 403 -> body 400 -> body `user_id` / `parent_team_id` 404 -> first-team / subtree 403 -> cycle 400 -> depth 400 -> 409. A caller with no manage right gets 403 even for an unknown `user_id`; POST with no manage right anywhere gets 403 for an unknown `parent_team_id`, a manager gets 404 (M4). A lead adds a user only if the user is in a team inside the union of the subtrees of all teams the lead leads (D53); only an owner adds a user to their first team or removes one from their last team (lead: 403, self-removal included). Deleting an org member deletes that user's team rows. Events carry `team_id` (see Event visibility). POST teams with `parent_team_id` explicitly `null` is a root team and owner-only. Errors: 400 `team_too_deep`, `team_cycle`; 409 `team_not_empty`, `already_member`.
 
 ### Events, ticket types
 
 | Method path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
-| POST /api/orgs/{orgId}/events | S | `title` (1..200), `description` (0..5000, default ""), `timezone` (IANA), `starts_at_local`, `ends_at_local` (`YYYY-MM-DDTHH:mm[:ss]`, no offset) | 201 `{event}` status draft | 404; 403 n/a (staff allowed); 400 validation_error / invalid_local_time (DST gap) / ends<=starts |
-| GET /api/orgs/{orgId}/events | M | - | 200 list, all statuses | 404; 400 |
-| GET /api/orgs/{orgId}/events/{eventId} | M | - | 200 `{event, ticket_types}` | 404 |
-| PATCH /api/orgs/{orgId}/events/{eventId} | S | any create field | 200 `{event}` | 404; 400 (re-validated against stored other value and tz); 409 event_cancelled |
-| POST .../events/{eventId}/publish | S | - | 200 `{event}` (already published: 200, no change) | 404; 409 event_cancelled, no_ticket_types |
-| POST .../events/{eventId}/cancel | O | - | 200 `{event}` (cascade, see Event cancel) | 404; 403 staff; 409 event_cancelled |
-| POST .../events/{eventId}/ticket-types | S | `name` (1..200), `price_cents` 0..100000000, `quantity` 1..1000000, `max_per_order` 1..1000 (default 10), `sales_start?`, `sales_end?` (UTC ISO with Z or offset; stored UTC; start<end) | 201 `{ticket_type}` | 404; 400; 409 event_cancelled |
-| PATCH .../ticket-types/{ttId} | S | any create field | 200 `{ticket_type}` | 404; 400; 409 event_cancelled, quantity_below_sold |
-| GET /api/events | - | `?org=<slug>` | 200 list of published events (unknown slug -> empty list) | 400 (limit/cursor) |
+| POST /api/orgs/{orgId}/events | S | `team_id?` (null = no team), `title` (1..200), `description` (0..5000, default ""), `timezone` (IANA), `starts_at_local`, `ends_at_local` (`YYYY-MM-DDTHH:mm[:ss]`, no offset) | 201 `{event}` status draft | 404 org / `team_id` of another org or unknown team; 403 `team_id` the caller does not cover; 400 validation_error / invalid_local_time (DST gap) / ends<=starts |
+| GET /api/orgs/{orgId}/events | M | - | 200 list, all statuses, only events the caller covers | 404; 400 |
+| GET /api/orgs/{orgId}/events/{eventId} | M | - | 200 `{event, ticket_types}` | 404 (incl. uncovered event for restricted staff) |
+| PATCH /api/orgs/{orgId}/events/{eventId} | V | any create field, incl. `team_id` (rules in Event visibility; same value = no-op 200) | 200 `{event}` | 404 (incl. invisible, `team_id` of another org or unknown); 403 team change not allowed; 400 (re-validated against stored other value and tz); 409 event_cancelled |
+| POST .../events/{eventId}/publish | V | - | 200 `{event}` (already published: 200, no change) | 404; 409 event_cancelled, no_ticket_types |
+| POST .../events/{eventId}/cancel | O | - | 200 `{event}` (cascade, see Event cancel); owner-only, a lead gets 403 | 404 (invisible first); 403 staff or lead; 409 event_cancelled |
+| POST .../events/{eventId}/ticket-types | V | `name` (1..200), `price_cents` 0..100000000, `quantity` 1..1000000, `max_per_order` 1..1000 (default 10), `sales_start?`, `sales_end?` (UTC ISO with Z or offset; stored UTC; start<end) | 201 `{ticket_type}` | 404; 400; 409 event_cancelled |
+| PATCH .../ticket-types/{ttId} | V | any create field | 200 `{ticket_type}` | 404; 400; 409 event_cancelled, quantity_below_sold |
+| GET /api/events | - | `?org=<slug>` | 200 list of published events (with `team_id`) (unknown slug -> empty list) | 400 (limit/cursor) |
 | GET /api/events/{eventId} | - | - | 200 `{event, ticket_types}` | 404 (draft, cancelled, unknown) |
 
 DST rules: gap -> 400 `invalid_local_time`; fold -> earlier occurrence. Sales close at `min(sales_end, starts_at)`; `starts_at` check is inclusive (`now >= starts_at` is closed).
@@ -116,10 +116,10 @@ DST rules: gap -> 400 `invalid_local_time`; fold -> earlier occurrence. Sales cl
 | POST /api/events/{eventId}/orders | U | header `Idempotency-Key` (1..255, 0x20-0x7E), `items:[{ticket_type_id, quantity (int>=1)}]` (1..100 lines) | 201 `{order, tickets}`; pending has `tickets: []`; free order is `paid` with tickets, `expires_at` set, no ledger | 404 event (draft/cancelled/unknown); 400 validation_error (bad key, bad items, tt not of this event), max_per_order_exceeded; 409 idempotency_conflict, sales_closed, sold_out |
 | POST /api/orders/{orderId}/pay | U (buyer) | `card_number` (string) | 200 `{order, tickets}` | 404 (not buyer and not org member); 403 (org owner/staff, not buyer); 400 invalid_card (anything but the 2 test cards); 409 invalid_order_state (not pending or past `expires_at`); 402 payment_declined (`4000000000000002`, order stays pending) Order of checks: 404 -> 403 -> 400 -> 409 -> 402 (see :12). |
 | POST /api/orders/{orderId}/cancel | U (buyer) | - | 200 `{order}` | 404; 403 as above; 409 invalid_order_state |
-| GET /api/orders/{orderId} | U | - | 200 `{order, tickets}` buyer or owner/staff of event's org | 404 |
+| GET /api/orders/{orderId} | U | - | 200 `{order, tickets}` buyer, or owner/staff of event's org who covers the event | 404 (not buyer and event not covered: same body as unknown id) |
 | GET /api/me/orders | U | - | 200 list of orders | 400 |
 | GET /api/me/tickets | U | - | 200 list of tickets with `lower(holder_email)=lower(caller email)`, all statuses | 400 |
-| GET /api/orgs/{orgId}/orders | S | - | 200 list of orders for org's events | 404; 400 |
+| GET /api/orgs/{orgId}/orders | S | - | 200 list of orders for org's events the caller covers | 404; 400 |
 
 Check-order for create: 401 -> 404 event -> 400 (header, items, tt of other event, max_per_order) -> idempotency lookup (replay 201 original / 409 conflict) -> 409 sales_closed -> 409 sold_out. Idempotency: key unique per `(user, scope)`; body identity = event id + lines merged by ticket_type_id and sorted; a failed request (any non-201) stores nothing; replay returns the stored status+body; keys kept 24 h (cleanup at 48 h).
 
@@ -127,8 +127,8 @@ Check-order for create: 401 -> 404 event -> 400 (header, items, tt of other even
 
 | Method path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
-| POST /api/orgs/{orgId}/orders/{orderId}/refunds | O | header `Idempotency-Key`; `ticket_ids` (1..1000 distinct after dedupe) | 201 `{refund, order}` | 404 org / order not in org; 403 staff; 400 validation_error (bad key, empty), ticket not of this order (or unknown id); 409 idempotency_conflict, invalid_order_state, already_refunded, ticket_checked_in |
-| GET /api/orgs/{orgId}/ledger | O | - | 200 `{items, next_cursor, summary:{gross_cents, refunded_cents, net_cents}}` | 404; 403; 400 |
+| POST /api/orgs/{orgId}/orders/{orderId}/refunds | OL (lead of the order's event) | header `Idempotency-Key`; `ticket_ids` (1..1000 distinct after dedupe) | 201 `{refund, order}` | 404 org / order not in org / event not visible to caller; 403 staff or lead of another event; 400 validation_error (bad key, empty), ticket not of this order (or unknown id); 409 idempotency_conflict, invalid_order_state, already_refunded, ticket_checked_in |
+| GET /api/orgs/{orgId}/ledger | O, or lead (entries of led events only) | - | 200 `{items, next_cursor, summary:{gross_cents, refunded_cents, net_cents}}`; `summary` covers the same entries in the same snapshot; lead of no events: 200 empty, zeros | 404; 403 non-lead staff; 400 |
 | POST /api/events/{eventId}/ticket-types/{ttId}/waitlist | U | - | 201 `{position}` | 404 (event not published/unknown, tt not of event); 409 sales_closed (event started), not_sold_out, already_on_waitlist |
 | DELETE /api/events/{eventId}/ticket-types/{ttId}/waitlist | U | - | 204 | 404 (event/tt unknown or not on list) |
 | GET /api/events/{eventId}/ticket-types/{ttId}/waitlist/me | U | - | 200 `{position}` | 404 |
@@ -139,23 +139,32 @@ Refund order of checks: ticket ids belong to the order (400) -> order status pai
 
 | Method path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
-| POST /api/orgs/{orgId}/events/{eventId}/check-in | S | `code` (string 1..128) | 200 `{ticket}` | 404 org/event/unknown code/code of another event; 400; 409 already_checked_in, ticket_void |
-| GET .../events/{eventId}/attendees | S | `?q=` (<=200 chars) | 200 list of tickets (all statuses) | 404; 400 |
-| POST .../events/{eventId}/attendees/import | S | multipart `file` (<=1,048,576 bytes, <=1,000 data rows, UTF-8, header `email,name,ticket_type`) | 200 `{imported, errors:[{row, reason}]}` | 404; 400 (not multipart, no file, bad UTF-8, bad header); 413 payload_too_large; 409 sold_out (nothing created), event_cancelled |
-| GET .../events/{eventId}/attendees.csv | S | - | 200 `text/csv; charset=utf-8`, header `ticket_id,email,name,ticket_type,status,checked_in_at`, every cell whose first non-whitespace char is one of `= + - @ TAB CR` prefixed with `'`, RFC 4180 quoting, `Content-Disposition: attachment` | 404 |
-| PUT .../events/{eventId}/cover | S | multipart `file` (PNG/JPEG by magic bytes, <=5,242,880 bytes) | 200 `{cover_url}` | 404; 400 unsupported_media_type, validation_error (no file); 413 payload_too_large |
+| POST /api/orgs/{orgId}/events/{eventId}/check-in | V | `code` (string 1..128) | 200 `{ticket}` | 404 org/event/unknown code/code of another event; 400; 409 already_checked_in, ticket_void |
+| GET .../events/{eventId}/attendees | V | `?q=` (<=200 chars) | 200 list of tickets (all statuses) | 404; 400 |
+| POST .../events/{eventId}/attendees/import | V | multipart `file` (<=1,048,576 bytes, <=1,000 data rows, UTF-8, header `email,name,ticket_type`) | 200 `{imported, errors:[{row, reason}]}` | 404; 400 (not multipart, no file, bad UTF-8, bad header); 413 payload_too_large; 409 sold_out (nothing created), event_cancelled |
+| GET .../events/{eventId}/attendees.csv | V | - | 200 `text/csv; charset=utf-8`, header `ticket_id,email,name,ticket_type,status,checked_in_at`, every cell whose first non-whitespace char is one of `= + - @ TAB CR` prefixed with `'`, RFC 4180 quoting, `Content-Disposition: attachment` | 404 |
+| PUT .../events/{eventId}/cover | V | multipart `file` (PNG/JPEG by magic bytes, <=5,242,880 bytes) | 200 `{cover_url}` | 404; 400 unsupported_media_type, validation_error (no file); 413 payload_too_large |
 | GET /api/events/{eventId}/cover | - | - | 200 image bytes, sniffed `Content-Type` (`image/png`\|`image/jpeg`), `nosniff`, `Content-Security-Policy: default-src 'none'` | 404 (unknown, draft, cancelled, no cover) |
 
 ### Webhooks
 
 | Method path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
-| POST /api/orgs/{orgId}/webhooks | O | `url` (<=2048, http/https, no userinfo), `events` (1..5 of the 5 types, deduped) | 201 `{webhook, secret}` | 404; 403; 400 (scheme, blocked address unless host in `WEBHOOK_ALLOWED_HOSTS`, bad events) |
-| GET /api/orgs/{orgId}/webhooks | O | - | 200 list, no secrets | 404; 403; 400 |
-| DELETE /api/orgs/{orgId}/webhooks/{webhookId} | O | - | 204 (hard delete; pending deliveries dropped) | 404; 403 |
-| GET .../webhooks/{webhookId}/deliveries | O | - | 200 list of attempts, oldest first | 404; 403; 400 |
+| POST /api/orgs/{orgId}/webhooks | O or any lead | `url` (<=2048, http/https, no userinfo), `events` (1..5 of the 5 types, deduped) | 201 `{webhook, secret}` | 404; 403; 400 (scheme, blocked address unless host in `WEBHOOK_ALLOWED_HOSTS`, bad events) |
+| GET /api/orgs/{orgId}/webhooks | O (all), lead (own only) | - | 200 list, no secrets | 404; 403; 400 |
+| DELETE /api/orgs/{orgId}/webhooks/{webhookId} | O (any), lead (own only) | - | 204 (hard delete; pending deliveries dropped) | 404 (incl. another lead's id); 403 non-lead staff |
+| GET .../webhooks/{webhookId}/deliveries | O (any), lead (own only; others' 404) | - | 200 list of attempts, oldest first | 404; 403; 400 |
 
 Delivery: `POST` JSON `{"id","type","created_at","data"}`; headers `X-Gatehouse-Timestamp` (Unix s), `X-Gatehouse-Signature: sha256=<hex HMAC-SHA256(secret, ts + "." + raw_body)>`; `data` shapes: `order.paid` `{order, tickets}`; `order.refunded` `{order, refund}`; `ticket.checked_in` `{ticket}`; `waitlist.promoted` `{order}`; `event.cancelled` `{event}`; tickets in webhooks have `code` removed. 5 s timeout, no redirects followed, non-2xx/redirect/timeout = failure, 5 attempts, wait `BASE * 2^(attempt-1)` s after each failed attempt.
+
+Webhook ownership: a webhook created by an owner has scope `org` and receives every event as before. One created by a lead has scope `lead`: at fire time it gets a delivery job only if its creator is still an org member and leads the event (applied on every path that writes delivery jobs, incl. the cancel cascade; a NULL creator receives nothing; queued jobs are not re-filtered). A lead removed from his team keeps his webhooks, which receive nothing until he leads events again. Webhook object shape is unchanged.
+
+### Event visibility and leads (twist 1, Addendum A)
+A team's subtree is the team plus its descendants. A user **covers** an event if it has no team or its team is in the subtree of a team the user belongs to; a user **leads** an event if its team is in the subtree of a team where he is lead (never for an event without a team). Restricted = org staff in at least one team; owners and staff in no team see everything; access never flows up or sideways. Buyers, public routes, `/me/*`, waitlist and a buyer's own orders and tickets are unaffected.
+
+**404-first rule:** on every route that takes an event or something inside it (the 15 event-scoped routes: event get, patch, publish, cancel, ticket-types create and patch, attendees, attendees.csv, import, cover PUT, check-in, staff order read, order cancel / pay as non-buyer, refunds, and the filtered lists), a restricted caller on an uncovered event gets `404 not_found` with the same body as an unknown id, after the org-membership 404 and before any 403, 400 or 409. Events, orders, attendees, ledger and CSV are filtered by the same rule; list cursors are scoped to the caller kind, so a replayed owner cursor is `400` for a restricted caller.
+
+`team_id`: on create a team of another org or unknown is 404; owner and unrestricted staff may set any team or null; restricted staff only null or a team they cover, otherwise 403 (an uncovered team of their own org is 403). Changing to a different value needs the owner role, or leading both the current and the new team (leading via an ancestor lead role counts); a lead can never set null, and only an owner changes an event that has no team. Other visible staff get 403, invisible 404. The same value is a no-op 200. Refunds: owner, or lead of the order's event. Event cancel stays owner-only.
 
 ### Event cancel cascade (one transaction)
 Event -> `cancelled`; every non-void ticket -> `void` (checked-in too, comp too); each order with `total_cents>0` and voided tickets: one `refund` row (reason `event_cancelled`) + one ledger `refund` entry = sum of voided ticket prices + order -> `refunded` + `order.refunded` outbox row; free paid orders: tickets void, order -> `refunded`, no ledger, no webhook; pending orders -> `cancelled`; waitlist entries of the event deleted; `sold_qty` recomputed; `event.cancelled` outbox row last. The cascade inserts `refund_tickets` for every voided ticket of an order with `total_cents>0` under the `event_cancelled` refund row; set-based statements, constant statement count.
