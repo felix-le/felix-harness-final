@@ -1,6 +1,6 @@
 # Plan (G1 draft) — Gatehouse
 
-Inputs: `work/spec.md`, `work/requirements.md` (R1..R145, A1..A40), cards. Full contract: `docs/CONTRACT.md` (44 endpoints). Capacity: `docs/CAPACITY.md` §1–3. Domain pack: `work/domain/` (invariants I1..I26, attack cases X1..X46, decisions D1..D50). Clock: started 10:50, feature freeze 16:30.
+Inputs: `work/spec.md`, `work/requirements.md` (R1..R145, A1..A40), cards. Full contract: `docs/CONTRACT.md` (44 endpoints). Capacity: `docs/CAPACITY.md` §1–3. Domain pack: `work/domain/` (invariants I1..I26, attack cases X1..X46, decisions D1..D50). Clock: started 10:50, feature freeze 17:30 (moved from 16:30 at 14:55 by the human for twist 2).
 
 ## 0. Card table
 | Card | On? | Mode (C1) | Reason | Spec line |
@@ -316,3 +316,6 @@ refund check order, 400-vs-429 order (400 first), multipart memory 250 MB -> acc
 
 ## Missed owners (G1 gate)
 C-1..C-5 and M1..M15 are owned as listed in `work/plan-g1-conditions.md`; the planner copies the edits into plan.md, CONTRACT.md, invariants.md and CAPACITY.md in the same run that the orchestrator applies this file.
+
+## Schedule change 14:55 ET (human, twist 2)
+Feature freeze moved 16:30 → 17:30 for the twist 2 delta jobs. After 17:30: shortened step 7 (changed areas + invariants), docs (J15 + twist records), G3 before 19:00 (fixed; commits after 19:00 are ignored). Cut order if short: T3, then T2 of the twist plan; never the deadline.

@@ -13,7 +13,7 @@
 | Gate | G2 (twist 2) pending |
 | Job | none running; J15 docs parked (job/J15-docs, wt-J15) |
 | Timebox | 0' / 25' |
-| Next fixed time | 16:30 feature freeze (fixes only) |
+| Next fixed time | 17:30 feature freeze (moved from 16:30 by the human at 14:55 for twist 2; 19:00 submit deadline unchanged) |
 | Open escalations | none |
 | Last green commit | da3ba98 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
@@ -61,3 +61,9 @@ Resume: open a new session in run/ and type /resume-flow.
 3. Next: step 7 full break on main (both breakers, all suites, load), with the logged step-7 items: guard proofs J1-J3; refund lock proof; webhook X52/X54/X55 with real emits; stored CSV injection import→export; flaky events.test "lists published only" + waitlist (a) +700 ms; test isolation (running api worker vs test DB); kit BODY_LIMIT default; FK 23503→404 mapping on team delete paths; X78 guard proof 2/3; breaker env vars (DC_PROJECT/DB_CONTAINER); ledger p95 now that J7 is merged; I2 test fixtures.
 4. Waiting on: nothing from the human (spec + addendum hold all requirements). Before 19:00 the human emails the repo link.
 5. Last commit: da3ba98 on main (pushed).
+
+## Schedule change 14:55 ET (human)
+- Feature freeze 16:30 → 17:30. Twist 2 delta jobs run until 17:30.
+- Then step 7 full break, shortened: changed areas + invariants only.
+- Then docs (J15 + twist records), then G3 submit before 19:00. The 19:00 deadline does not move; commits after 19:00 are ignored.
+- If anything must give: cut T3, then T2, as the twist plan sets them. Never the deadline.
