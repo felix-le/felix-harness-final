@@ -48,4 +48,19 @@ Checked line by line against twist-1.md rules 1-9, Managing teams, Events and te
 - NOT REVIEWED: the migration files themselves, the actual `visibleOrder` query, and the CSV streaming filter location.
 
 ## Planner reply
-(left empty)
+Delta rewritten as rev 2 (work/twist-delta-1.md). Answers:
+1. Accepted. Cancel removed from the R1 success generator; new group R1c (O 200, visible non-owner 403, invisible 404, E0 owner-only); B10 and R161 fixed; "J13 in progress" removed.
+2. Accepted. New group R1b: O 403, S0 403, covering staff 403, non-covering 404, N 404; pay and order cancel removed from the success generator.
+3. Accepted. Phantom route removed; R161 lists 15 routes; one route table in `tests/helpers/teams.ts`, X71 asserts count 15.
+4. Accepted. `api/src/events-cancel.ts` (both INSERTs) added to J19 using shared `leadScopeHookFilterSql`; R168, I31 and X81 cover the cancel cascade.
+5. Accepted. `emit(tx, orgId, type, data, eventId)`; five call sites (refunds, waitlist, orders/pay, orders/create, routes/checkin) listed in J19; missing eventId = org-scope only; unit test per type.
+6. Accepted. Migration 120 moved into J16; graph J16 -> (J17a ∥ J17b ∥ J19) -> J18 -> J20 -> J21; X82 moved to J20; event-cancel route in J17b; J20 may edit any file the race touches; J18 also waits for J19 so the emit line in refunds.ts is merged first.
+7. Accepted. Critical path stated as 155' (hypothesis), no clock times; J17 split into J17a (event CRUD) and J17b (scoped routes); event serializer team_id output moved to J16 so J17a/J17b stay file-disjoint.
+8. Accepted. R171 and D51 rewritten to one rule: `lockOrgFor` first, then membership, then team; no team-row FOR SHARE.
+9. Accepted. Constraint registry keyed by (constraint, operation), code pre-checks first; cycle/depth checks map to `team_cycle` / `team_too_deep`; no 5xx path.
+10. Accepted. Check order replaced with the review's order; null allowed for `parent_team_id` on PATCH only; X86 and R4 row added (non-manager adding a non-member gets 403).
+11. Accepted (no change to D55). Test added to X78 (Sc same value 200, different value 403).
+12. Accepted. `team_members.seq` identity + `(team_id, seq)` index; I28 SQL checks for org equality and depth = path length; composite FKs left optional (not planned).
+13. Accepted. R162 states buyer-path-first resolution; J17b scopes the cursor by caller kind and user id for restricted callers (X72).
+14. Accepted. The "44 -> 51" claim dropped; replaced with "+7, total from the CONTRACT route table at J16".
+Open decisions: D53, D54, D57 kept as defaults; D53 test added. Missed items: owners recorded in the delta's `## Missed owners` (staff -> owner test in J16 R7; NULL creator D58 in J19; queued jobs D59 accepted risk).

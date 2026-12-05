@@ -9,7 +9,7 @@
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s2 |
-| Step | 6 twist 1 — G2 architect (Muse + Gemini) |
+| Step | 6 twist 1 — G2 judge |
 | Gate | G1 APPROVED (conditions applied) |
 | Job | twist 1 G2 (architect); J15 docs parked |
 | Timebox | 0' / 25' |
