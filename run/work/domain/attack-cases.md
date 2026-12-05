@@ -71,3 +71,19 @@
 | X65 | After the block, window passes (injectable clock in maker tests, 61 s wait in breaker); keep sending during the block | 200 after 60 s from counted failures; 429 replies do not extend the block (:145) | 429 pushes timestamps | C1 |
 | X66 | Unknown email ×11 | 10 × 401 identical to wrong password, then 429 with same body as known email (:143, :145) | count known emails only | C1 |
 | X67 | (blocking #3) Hold 2 s, sweeper disabled, waitlist of 1, hold expires, new buyer orders | 409 `sold_out`; waiter has a pending order; public `remaining` = 0 while waitlist non-empty (:270-272) | skip `expireDue` under the lock | C2, C3 |
+| X70-X86 | Twist 1 team cases (coverage flow-down, 15-route 404 table, restricted lists, last-team removal, parallel removals, lead add union, cycle/depth, team delete, event move, create with team_id, lead refund/ledger, lead webhooks, event moved before pay, member removal, buyer unaffected, owner unchanged, bodies) | see work/twist-delta-1.md Domain pack changes | per case | C1, C2 |
+| X87 | 50 parallel orders, same promo, max 5 | 5 x 201, rest 409 `promo_code_exhausted` | drop the conditional UPDATE | C2 |
+| X88 | 20 parallel same-user same-code orders (different keys); cap 1 and same user twice | 1 x 201, rest 409 `promo_code_already_used` | drop partial unique index | C2 |
+| X89 | Release: expire/cancel releases (sweeper off, cross-type), reuse OK; refund and paid order keep; event cancel releases pending only | counts as stated | skip `releaseDead` | C2, C3 |
+| X90 | Replay with promo; different code or code-vs-none; seats order- and case-insensitive in hash | same body, +1 redemption only, even after deactivation, exhaustion or seat sold; else 409 `idempotency_conflict` | lookup after state checks | C2 |
+| X91 | Promo boundaries (code 3/4/32/33, underscore, mixed-case duplicate, percent 0/1/100/101, amount 0/1/2^53-1/2^53, ends = starts, foreign ticket types, PATCH non-editable and empty, below used, DELETE, one-sided window) | 201 / 400 / 409 as in CONTRACT | n/a | T1 |
+| X92 | Pricing math (percent floor, amount > price, mixed lines, bps 0/2500/2501, fee 0/1e8/1e8+1, price 0 + fee not free, 100% + fee) | integer results, free only at total 0 | n/a | T1 |
+| X93 | Tax half-up .5 cases | (x*bps+5000)/10000 | float math | T1 |
+| X94 | Total identity; later price/fee/tax change leaves old orders; refund excludes fee, cancel includes fee; sum refunded = amount; summary fees/tax after partial refund | identities hold | drop `refunded_cents` write | T1 |
+| X95 | 30 overlapping seat orders in parallel | each seat in <= 1 order; only 201/409; 0 x 5xx | drop conditional seat UPDATE | C2 |
+| X96 | Seat validation (dup in line and across merged lines, unknown, case, quantity on seated, seats on unseated, both/neither, 0/5001 labels, 11-char, dup labels, PATCH, max_per_order counts seats, 5,000-label create, seat map pagination) | 400 / 201 as in CONTRACT | n/a | C4 |
+| X97 | Seat lifecycle: expiry/cancel/refund free seats; waitlist seat promotion; import seated rows in `errors`; seat map 404 on draft; seat in check-in, attendees, CSV | as in CONTRACT | n/a | C4 |
+| X98 | Transfer access and states (buyer after transfer 404, other 404, staff 404, anonymous 401, long id, bad or same-holder email 400, void / checked-in / started / draft, old code 404, new code works, check order) | 404 -> 400 -> 409 | n/a | C1 |
+| X99 | Transfer races (vs old-code check-in, vs refund, 10 parallel = 1 x 200 rest 404, 4th = 409) | exactly one winner; 0 x 5xx | drop code or holder predicate | C2 |
+| X100 | Code leakage (transfer 200 and webhook have no code, buyer no code on transferred tickets, old holder /me/tickets empty, owner/staff see new code and seat) | no leak | serializer returns code to all | C1 |
+| X101 | Promo role matrix (anonymous 401, non-member 404, uncovered staff 404, owner and covered staff 2xx; no 403 cell) | as stated | n/a | C1 |

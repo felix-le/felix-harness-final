@@ -54,3 +54,29 @@ Values below are the planner's proposal; the judge picks per the plan's decision
 | D48 | Safety-net codes outside spec list | `internal` (500), `service_unavailable` (503) only if infrastructure fails; unmapped constraint = bug caught by the constraints test | T1 | low |
 | D49 | Root layout | repo root holds `docker-compose.yml` (`include: run/docker-compose.yml`), README.md, HARNESS.md, DECISIONS.md; app and harness in `run/` | T1 | medium (clean-clone check mandatory) |
 | D50 | Logging | pino default request log (method, url, status, time); redact `authorization`, `card_number`, `password`, `secret` | C1 | low |
+| D51 | Team lock rule | org -> target user's membership row -> team (`lockOrgFor` first) | C2 | low |
+| D52 | Last-team counting | membership row `FOR UPDATE` makes it race-free | C2 | low |
+| D53 | Lead adds a user | only if the user is in the union of subtrees of all teams he leads and the target team is in it | C1 | medium |
+| D54 | Webhook visibility | owner lists and deletes all; a lead only his own | C1 | low |
+| D55 | PATCH event with the current `team_id` | no-op 200 | C1 | low |
+| D56 | Lead filter timing | at emit and cancel-cascade time only | C1 | low |
+| D57 | Public event objects | carry `team_id` | C1 | low |
+| D58 | Lead webhook with NULL creator | receives nothing | C1 | low |
+| D59 | Jobs queued before a lead is removed | stay and are delivered | C1 | medium |
+| D60 | Webhook edge cases after role changes | org hook survives owner demotion; lead hook of promoted creator gets nothing; hooks of a removed member persist | C1 | medium |
+| D61 | Promo code uniqueness | UNIQUE(event_id, code_lc), case-insensitive | [SPEC] | low |
+| D62 | Paid-then-refunded order and already_used / cap | still counts; refunds never release | [SPEC] | medium |
+| D63 | One-sided window, PATCH ends_at null, raise max | open side; null and raise allowed | [NGAM] | low |
+| D64 | Promo on cancelled event | POST/PATCH 409 `event_cancelled`, GET ok; event cancel releases pending orders' redemption, paid keep it | [NGAM] | medium |
+| D65 | Duplicate seat labels at create (case-insensitive) | 400 validation_error | [NGAM] | low |
+| D66 | Seat map of non-published; imported tickets | 404; imported tickets transferable | [NGAM] | low |
+| D67 | Partly eligible order | discount on eligible tickets only; fee and tax on all; one redemption | [SPEC] | low |
+| D68 | Summary fees / tax | fees = fees of ever-paid orders' tickets minus fees actually refunded (event cancel); tax = tax of non-void tickets of ever-paid orders | [SPEC] | medium |
+| D69 | Amount discount upper bound | up to 2^53-1; per ticket min(value, price) | [NGAM] | low |
+| D70 | to_email compare and store | compare ignoring case, trimmed, stored lower-cased | [SPEC] | low |
+| D71 | Transfer idempotency | none; repeat by old holder = 404 | [SPEC] | low |
+| D72 | Order-create check order | 401, 404 event, 400 static, idempotency, invalid_promo_code, sales_closed, already_used, exhausted, sold_out / seat_unavailable | [SPEC] | medium |
+| D73 | Same user at cap | `promo_code_already_used` before `promo_code_exhausted` | [SPEC] | medium |
+| D74 | promo_code input forms | null = absent; trimmed, upper-cased; non-string 400 validation_error; malformed 400 invalid_promo_code | [NGAM] | low |
+| D75 | Promo PATCH | known non-editable fields, empty body, ends_at <= starts_at: 400 validation_error; unknown names ignored | [NGAM] | low |
+| D76 | Expired-unswept pending order vs seat and promo | counts as released by `expires_at > clock_timestamp()`; release materialised under promo/seat locks | [NGAM] | low |
