@@ -20,15 +20,15 @@ describe('csv export', () => {
     expect(r.headers['content-type']).toBe('text/csv; charset=utf-8');
     expect(r.headers['content-disposition']).toMatch(/^attachment/);
     const rows = parseCsv(r.text);
-    expect(rows[0]).toEqual(['ticket_id', 'email', 'name', 'ticket_type', 'status', 'checked_in_at']);
+    expect(rows[0]).toEqual(['ticket_id', 'email', 'name', 'ticket_type', 'seat', 'status', 'checked_in_at']);
     expect(rows.length).toBe(3);
     expect(rows[1][0]).toBe(t1.id);
     expect(rows[1][2]).toBe('Ann, "The" Great\nLine2');
     expect(rows[1][3]).toBe('Gen, "Admission"');
-    expect(rows[1][4]).toBe('checked_in');
-    expect(rows[1][5]).toMatch(/Z$/);
-    expect(rows[2][4]).toBe('valid');
-    expect(rows[2][5]).toBe('');
+    expect(rows[1][5]).toBe('checked_in');
+    expect(rows[1][6]).toMatch(/Z$/);
+    expect(rows[2][5]).toBe('valid');
+    expect(rows[2][6]).toBe('');
   });
 
   it('404 outsider/unknown event; 401', async () => {
@@ -56,7 +56,7 @@ describe('csv export', () => {
     expect(rows[0][3]).toBe(`'@SUM(A1)`);
     expect(rows[evil.length][3]).toBe(`'-tt`);
     // emails of the "+..." style are not used here; checked_in_at is empty, not neutralised
-    expect(rows[0][5]).toBe('');
+    expect(rows[0][6]).toBe('');
   });
 
   it('neutralises emails starting with + - = @', async () => {

@@ -11,7 +11,7 @@
 | Session | s5 |
 | Step | twist 2 received during step 7 (break stops at next boundary, full break restarts after delta) |
 | Gate | G2 twist 2 APPROVED WITH CONDITIONS (C1-C5, 0 escalations) |
-| Job | J22, J23, J24a, J25, J25b merged; J24b1 integrate next; J15 parked |
+| Job | twist 2 jobs J22-J25b all merged; shortened step 7 next; J15 parked, J27 docs after |
 | Timebox | 0' / 25' |
 | Next fixed time | 17:30 feature freeze (moved from 16:30 by the human at 14:55 for twist 2; 19:00 submit deadline unchanged) |
 | Open escalations | none |

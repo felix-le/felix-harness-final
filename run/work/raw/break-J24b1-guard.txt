@@ -1,0 +1,40 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' seat-output
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J24b1/run/breaker-tests
+
+ ❯ seat-output.test.ts (4 tests | 1 failed) 390ms
+   ✓ J24b1 seat in check-in / attendees / CSV > check-in response shows seat string for seated, null for unseated 132ms
+   ✓ J24b1 seat in check-in / attendees / CSV > attendee list shows seat or null; staff ok; non-member 404; 401 83ms
+   × J24b1 seat in check-in / attendees / CSV > CSV: header seat after ticket_type; seat cell; empty for unseated; injection neutralised in seat column 92ms
+     → expected '' to be 'A1' // Object.is equality
+   ✓ J24b1 seat in check-in / attendees / CSV > seat in output is a label string, never 'null'/'undefined' 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  seat-output.test.ts > J24b1 seat in check-in / attendees / CSV > CSV: header seat after ticket_type; seat cell; empty for unseated; injection neutralised in seat column
+AssertionError: expected '' to be 'A1' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- A1[39m
+
+ ❯ seat-output.test.ts:62:81
+     60|     for (const t of ts) {
+     61|       const cell = byId.get(t.id)![4];
+     62|       if (/^-/.test(t.seat)) expect(cell).toBe("'" + t.seat); else exp…
+       |                                                                                 ^
+     63|       expect(byId.get(t.id)![3]).toBe("VIP");
+     64|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  15:37:50
+   Duration  558ms (transform 20ms, setup 0ms, collect 20ms, tests 390ms, environment 0ms, prepare 26ms)
+

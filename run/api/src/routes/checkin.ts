@@ -11,7 +11,7 @@ import { assertEventVisible } from '../orders/read.js';
 
 const Body = Type.Object({ code: Type.String({ minLength: 1, maxLength: 128 }) });
 const COLS = `t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name,
-  t.code, t.status, t.price_cents, t.transfer_count, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at`;
+  t.code, t.seat, t.status, t.price_cents, t.transfer_count, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at`;
 
 export default async function checkin(app: FastifyInstance) {
   app.post('/api/orgs/:orgId/events/:eventId/check-in', { config: { auth: true } }, async (req) => {

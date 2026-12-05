@@ -1,0 +1,21 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' attendees checkin seat-output security/checkin
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J24b1/run/breaker-tests
+
+ ✓ seat-output.test.ts (4 tests) 380ms
+ ✓ security/checkin.test.ts (15 tests) 798ms
+ ✓ checkin.test.ts (13 tests) 2035ms
+   ✓ check-in contract > void ticket -> 409 ticket_void (set via SQL; no pay/refund route in J9)  424ms
+   ✓ check-in contract > event cancelled (SQL): void tickets -> 409 ticket_void; valid ticket on cancelled event is not checked in  472ms
+   ✓ check-in contract > cancelled event but ticket still valid (inconsistent SQL state): must not be checked in  314ms
+ ✓ attendees.test.ts (16 tests) 2585ms
+   ✓ CSV export > X61: neutralised after leading whitespace in every column  726ms
+
+ Test Files  4 passed (4)
+      Tests  48 passed (48)
+   Start at  15:37:34
+   Duration  2.75s (transform 83ms, setup 0ms, collect 127ms, tests 5.80s, environment 0ms, prepare 97ms)
+

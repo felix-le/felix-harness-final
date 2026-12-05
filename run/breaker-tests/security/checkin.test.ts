@@ -153,12 +153,12 @@ describe("CSV export injection (X61)", () => {
     expect(cd).toMatch(/^attachment/i);
     expect(cd).not.toMatch(/[\r\n]/);
     expect(cd).not.toMatch(/\.\.|\/|\\/);
-    const lines = r.text.split(/\r?\n/); expect(lines[0]).toBe("ticket_id,email,name,ticket_type,status,checked_in_at");
+    const lines = r.text.split(/\r?\n/); expect(lines[0]).toBe("ticket_id,email,name,ticket_type,seat,status,checked_in_at");
   });
   it("every dangerous cell is neutralised and file parses as RFC 4180 with constant column count", async () => {
     const r = await api("GET", `/api/orgs/${orgA.id}/events/${XA.e.id}/attendees.csv`, undefined, { token: A });
     rows = parseCsv(r.text).filter((x) => !(x.length === 1 && x[0] === ""));
-    for (const row of rows) expect(row.length).toBe(6);
+    for (const row of rows) expect(row.length).toBe(7);
     for (const row of rows.slice(1)) for (const cell of row) {
       const m = cell.match(/^[ \t\r\n ]*(.)/s);
       if (m && /[=+\-@\t\r]/.test(m[1])) {

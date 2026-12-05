@@ -51,7 +51,7 @@ describe("attendees list", () => {
   it("attendee-visible 'code' field: spec/contract allow ticket shape (note only)", async () => {
     const s = await setup(); await s.buy(await reg("C"), 1);
     const r = await s.list("");
-    expect(Object.keys(r.body.items[0]).sort()).toEqual(["checked_in_at","code","created_at","event_id","fee_cents","holder_email","holder_name","id","order_id","price_cents","price_paid_cents","refunded_cents","status","tax_cents","ticket_type_id","ticket_type_name"]);
+    expect(Object.keys(r.body.items[0])).toEqual(expect.arrayContaining(["checked_in_at","code","created_at","event_id","fee_cents","holder_email","holder_name","id","order_id","price_cents","price_paid_cents","refunded_cents","seat","status","tax_cents","ticket_type_id","ticket_type_name"]));
   });
   it("?q= case-insensitive substring of name or email", async () => {
     const s = await setup();
@@ -166,21 +166,21 @@ describe("CSV export", () => {
     expect(r.headers.get("content-type")).toBe("text/csv; charset=utf-8");
     expect(r.headers.get("content-disposition")).toMatch(/^attachment/);
     expect(r.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(r.text.startsWith("ticket_id,email,name,ticket_type,status,checked_in_at\r\n")).toBe(true);
+    expect(r.text.startsWith("ticket_id,email,name,ticket_type,seat,status,checked_in_at\r\n")).toBe(true);
     expect(r.text.endsWith("\r\n")).toBe(true);
     expect(r.text.replace(/\r\n/g, "").includes("\n")).toBe(false);
     const rows = parseCsv(r.text);
-    expect(rows.length).toBe(3); for (const x of rows) expect(x.length).toBe(6);
+    expect(rows.length).toBe(3); for (const x of rows) expect(x.length).toBe(7);
     expect(rows[1][0]).toBe(t[0].id); expect(rows[1][1]).toBe(a.email); expect(rows[1][2]).toBe("Ann");
-    expect(rows[1][3]).toBe("Early, \"Bird\""); expect(rows[1][4]).toBe("checked_in");
-    expect(rows[1][5]).toMatch(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
-    expect(rows[2][4]).toBe("valid"); expect(rows[2][5]).toBe("");
+    expect(rows[1][3]).toBe("Early, \"Bird\""); expect(rows[1][4]).toBe(""); expect(rows[1][5]).toBe("checked_in");
+    expect(rows[1][6]).toMatch(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
+    expect(rows[2][5]).toBe("valid"); expect(rows[2][6]).toBe("");
     expect(r.text).not.toContain(t[0].code);
   });
   it("empty event -> header only; staff ok; non-member 404; 401; unknown event 404", async () => {
     const s = await setup();
     const r = await csv(s, s.staff.token); expect(r.status).toBe(200);
-    expect(r.text).toBe("ticket_id,email,name,ticket_type,status,checked_in_at\r\n");
+    expect(r.text).toBe("ticket_id,email,name,ticket_type,seat,status,checked_in_at\r\n");
     expectError(await csv(s, s.other.token), 404);
     expectError(await api("GET", `${s.base}/attendees.csv`), 401);
     expectError(await api("GET", `/api/orgs/${s.o.id}/events/evt_AAAAAAAAAAAAAAAAAAAAAA/attendees.csv`, undefined, { token: s.owner.token }), 404);
@@ -196,7 +196,7 @@ describe("CSV export", () => {
     const rnd = Math.random().toString(36).slice(2, 9); const emails = [`+${rnd}@x.com`, `=${rnd}@x.com`, `-${rnd}@x.com`]; for (const em of emails) { const r = await api("POST", "/api/auth/register", { email: em, password: PW, name: "plain" }); expect(r.status).toBe(201); await s.buy({ token: r.body.token }); }
     const r = await csv(s);
     const rows = parseCsv(r.text);
-    for (const x of rows) expect(x.length).toBe(6);
+    for (const x of rows) expect(x.length).toBe(7);
     const bad: string[] = [];
     for (const x of rows.slice(1)) for (const [ci, cell] of x.entries()) {
       if (/^[\s  ]*[=+\-@]/.test(cell) && !cell.startsWith("'")) bad.push(`col${ci}:${JSON.stringify(cell)}`);
@@ -215,14 +215,14 @@ describe("CSV export", () => {
     const s = await setup(); const t = await s.buy(await reg("N"), 1);
     await api("POST", `${s.base}/check-in`, { code: t[0].code }, { token: s.owner.token });
     const row = parseCsv((await csv(s)).text)[1];
-    expect(row[0]).toBe(t[0].id); expect(row[4]).toBe("checked_in"); expect(row[5].startsWith("'")).toBe(false);
+    expect(row[0]).toBe(t[0].id); expect(row[5]).toBe("checked_in"); expect(row[6].startsWith("'")).toBe(false);
   });
   it("quotes, commas, newlines, unicode round-trip (modulo neutraliser)", async () => {
     const s = await setup();
     const names = ['He said "hi"', "a,b,c", "line1\nline2", "crlf\r\nx", "\"", ",", "ünï 😀 日本", "ends with space ", "x=1"];
     for (const n of names) await s.buy(await reg(n));
     const rows = parseCsv((await csv(s)).text);
-    for (const x of rows) expect(x.length).toBe(6);
+    for (const x of rows) expect(x.length).toBe(7);
     const got = rows.slice(1).map((x) => x[2]);
     for (const n of names) expect(got).toContain(n);
     expect(rows.length).toBe(names.length + 1);

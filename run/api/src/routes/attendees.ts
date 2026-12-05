@@ -11,7 +11,7 @@ import { assertEventVisible } from '../orders/read.js';
 const auth = { config: { auth: true } };
 type P = { orgId: string; eventId: string };
 const COLS = `t.seq, t.id, t.order_id, t.event_id, t.ticket_type_id, tt.name AS ticket_type_name, t.holder_email, t.holder_name,
-  t.code, t.status, t.price_cents, t.transfer_count, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at`;
+  t.code, t.seat, t.status, t.price_cents, t.transfer_count, t.price_paid_cents, t.fee_cents, t.tax_cents, t.refunded_cents, t.checked_in_at, t.created_at`;
 const FROM = `FROM tickets t JOIN ticket_types tt ON tt.id = t.ticket_type_id`;
 
 // Member of the org (404) and the event belongs to it (404); owner and staff are both allowed.
@@ -49,9 +49,9 @@ export default async function attendees(app: FastifyInstance) {
   app.get('/api/orgs/:orgId/events/:eventId/attendees.csv', auth, async (req, reply) => {
     const { eventId } = await guard(req);
     const { rows } = await pool.query(`SELECT ${COLS} ${FROM} WHERE t.event_id = $1 ORDER BY t.seq`, [eventId]);
-    let out = csvRow(['ticket_id', 'email', 'name', 'ticket_type', 'status', 'checked_in_at']);
+    let out = csvRow(['ticket_id', 'email', 'name', 'ticket_type', 'seat', 'status', 'checked_in_at']);
     for (const r of rows)
-      out += csvRow([r.id, r.holder_email, r.holder_name, r.ticket_type_name, r.status, r.checked_in_at ? r.checked_in_at.toISOString() : '']);
+      out += csvRow([r.id, r.holder_email, r.holder_name, r.ticket_type_name, r.seat ?? '', r.status, r.checked_in_at ? r.checked_in_at.toISOString() : '']);
     return reply
       .header('content-type', 'text/csv; charset=utf-8')
       .header('content-disposition', `attachment; filename="attendees-${eventId}.csv"`)
