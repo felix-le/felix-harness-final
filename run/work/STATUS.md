@@ -38,6 +38,7 @@ Update **Job, Gate, Branch, Last green commit, Next fixed time** on the base bra
 | 17:32 | Step said "G3: judge next" and Gate said G2 twist 2 APPROVED; judge G3 verdict is NO-SUBMIT at 17:29 (7b8090b, work/gates/gate-G3.md) with conditions C1–C5 | Step → G3 conditions C1–C5; Gate → G3 NO-SUBMIT 17:29 pending conditions |
 | 17:32 | Job said J1–J30 merged and "X52 breaker filter fix running"; git has J31 (42c612a) and J32 (8f37d7b) merged and the X52 fix done (c1256ce) | Job → J1–J32 merged; J33 docs commit 289f2c9 (17:29) noted |
 | 17:32 | Last green commit had no evidence path; HEAD is now 289f2c9 (J33 docs, 17:29, no suite run), so `git log -1` ≠ Last green | Evidence path added (work/raw/g3-3-maker-main-up.txt). Value kept at 8f37d7b by the suite-green rule (16:09 row); orchestrator to confirm |
+| 17:41 | Last green commit 8f37d7b was open for orchestrator confirmation (17:32 row) | Orchestrator confirms Last green = 8f37d7b by the suite-green rule: docs-only commits after it (api/ unchanged between 8f37d7b and HEAD, `git diff --name-only 8f37d7b HEAD -- api` empty); clean clone at 32c2c40 ran maker 537/0 (work/raw/g3-4-maker-clone.txt; checks.md names the clone source as 7b8090b, api/ identical in both) |
 
 ## Run facts
 - Spec source: Build-spec.md (copied verbatim to work/spec.md), SHA-256 875eae1e51136ddd0a2c3cb395af9089b71d0304ab9d6177900a9a4894957493

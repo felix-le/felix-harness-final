@@ -85,3 +85,24 @@ Filled in step 8 by the docs maker from `work/logs/` and `git log`; the doc-revi
 | 16:05 | J27 docs merged (read tier) | DONE | 9ed079f, fb435cc |
 | 16:07 | J15 docs merged (read tier; 11 layout items open) | DONE | fea4ad1, 5c1884b |
 | 16:08 | Doc review 1 (work/reviews/doc-review-1.md): table shows 6 PASS, 5 FAIL, 4 NOT RUN or PARTIAL (the commit message says 6 pass / 6 fail) | FAIL | 4703a32, work/reviews/doc-review-1.md |
+| 16:12 | Webhook receiver files run on main; X52 attempt count drifts | FAIL (X52 count drift) | c2d3b5b |
+| 16:13 | Doc review round 2: 8 pass / 5 partial / 1 fail | FAIL (1 fail) | accf8ef, work/logs/20261205-1541_2.0.0_s5.md |
+| 16:16 | J29 verdict: X52 9 attempts = test artifact (receiver filter overcounts; DB rows exactly 5); app unchanged; tests 537/537; merged | DONE | cb6d1e6, work/logs/20261205-1541_2.0.0_s5.md |
+| 16:17 | Doc review 2 fixes; X52 closed as test artifact; last green from STATUS (J30) | DONE | 87b4579 |
+| 16:20 | STATUS step and job in line with git | DONE | bef6a2b |
+| 16:24 | X52 breaker filter fixed; real emits 4/5, 5/5, 5/5 (gap drift = D1); delivery 6/6; transfer-webhook 5/5 twice and 4/5 once (3 s sleep timing) | PARTIAL (4/5 once) | c1256ce, work/logs/20261205-1541_2.0.0_s5.md |
+| 16:29 | G3 security pass on c1256ce: 0 product findings | DONE | f5d1260 |
+| 16:46 | G3 clean clone run, curls, capacity section 4 measured; clean-clone maker results later FAIL (see 17:17) | DONE (run) | f4bc6a5, work/gates/gate-G3.md |
+| 16:47 | Events breaker expects seated; DB env defaults unified | DONE | 2dcd1be |
+| 17:03 | J31 webhook worker fix (deliveries independent, retries keep schedule) merged; break PASS: 20 healthy deliveries within 679 ms beside a hanging hook, exactly 5 attempts | DONE | 42c612a, work/logs/20261205-1541_2.0.0_s5.md |
+| 17:05 | Human moved feature freeze 17:30 → 18:15 (fix-sized jobs only); 19:00 unchanged | decision | fb888af, work/logs/20261205-1541_2.0.0_s5.md |
+| 17:17 | G3 rerun: maker 536/1 and 534/3 (webhook-delivery X48/X52); cause (read): test service shares app DB with the running api worker | FAIL | 93527a7, 0460dbe, work/logs/20261205-1541_2.0.0_s5.md |
+| 17:23 | J32 fix: R139 maker tests use their own test database | DONE | 8f37d7b |
+| 17:25 | Maker suite on main 537/537 with :8080 app up (ran) | DONE | 2e06098, work/raw/g3-3-maker-main-up.txt |
+| 17:29 | G3 judge: NO-SUBMIT (no product defect open; 5 blocking conditions C1–C5 on records and coverage; 0 escalations) | NO-SUBMIT | 7b8090b, work/gates/gate-G3.md |
+| 17:29 | J33 docs: G3 C4 beyond-spec rows, D1 update, layout deviations recorded | DONE | 289f2c9 |
+| 17:32 | G3 C3 records: STATUS current, checks rows reshaped, pre-G3 checklist rows | DONE | 6c75064 |
+| 17:35 | G3 C1/C2/C5 at HEAD: clean clone maker 537/0/0 (checks.md names clone source 7b8090b); capacity re-run; packages read; layout check exit 1 (12 unexpected files); webhook security files NOT RUN (receiver not up) | DONE (partial: layout exit 1, webhook NOT RUN) | 32c2c40, work/raw/g3-4-maker-clone.txt, work/raw/g3-4-layout.txt, work/raw/g3-4-sec-webhooks.txt |
+| 17:39 | G3 webhook receiver files at HEAD: webhook-delivery 6/0/0, step7-webhooks-real 5/0/0, j31-concurrency 1/0/0, webhook-transfer 5/0/0 | DONE | f7adc46, work/raw/g3-5-webhooks.txt |
+| 17:40 | Doc review round 3 (commit; result in the review file, not read here) | DONE (commit) | 8aa76ef, work/reviews/doc-review-3.md |
+| 17:40 | R144 final state for G3; README diagram and metrics current (J34) | DONE | 54558be |
