@@ -9,3 +9,6 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J1 smoke: GET /health and /api/health on port 8081 | `API_PORT=8081 docker compose -p j1 up --build -d --wait` + curl | 0 | Pass (200 {status:ok}) | maker J1 | 11:32 | ran |
 | J1 root check: repo-root compose include | `API_PORT=8081 docker compose -p j1root up --build -d --wait`, curl /health, down -v | 0 | Pass (200) | maker J1 | 11:32 | ran |
 | J1 env: ORDER_HOLD_SECONDS=3 shows 3 | `ORDER_HOLD_SECONDS=3 docker compose config` | 0 | Pass (ORDER_HOLD_SECONDS: "3") | maker J1 | 11:32 | ran |
+| J1 | security-breaker | scaffold attacks | ran | 12 pass / 0 fail / 0 skipped | breaker-tests/security/scaffold.test.ts | PASS |
+| J1 breaker kit (test-breaker) | `BODY_LIMIT=131072 API_URL=http://localhost:8081 npm --prefix breaker-tests test` | 1 | 23 pass / 6 fail / 0 skipped; 6 fails = routes of later jobs missing (work/breaks/break-J1-test.md) | test-breaker J1 | 11:35 | ran |
+| J1 clean clone | `git clone` + root `docker compose -p cleanj1 up --build -d` port 8083 | 0 | Pass (/health 200) | test-breaker J1 | 11:35 | ran |

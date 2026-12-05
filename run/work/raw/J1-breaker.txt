@@ -1,0 +1,98 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**'
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J1/run/breaker-tests
+
+stdout | framework.test.ts > framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503)
+[NOT RUN] contention probe: J1 scaffold has no contended write; CONTRACT contended writes (orders, waitlist) arrive in later jobs
+
+ ✓ security/scaffold.test.ts (12 tests) 167ms
+ ❯ framework.test.ts (17 tests | 6 failed) 35445ms
+   ✓ framework: routing, ids and enumeration (every spec) > unknown route without token → 404 in the CONTRACT error shape (no global auth) 29ms
+   × framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 3ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   × framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 1ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   × framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus 1ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   ✓ framework: routing, ids and enumeration (every spec) > id above Node's header limit (~16 KB): 431 is information only; never 414 or 5xx 1ms
+   ✓ framework: routing, ids and enumeration (every spec) > enumeration: missing id → missingIdStatus, wrong-format id → malformedIdStatus (two separate CONTRACT values) 3ms
+   ✓ framework: routing, ids and enumeration (every spec) > id route, other CONTRACT methods (idRouteMethods): missing and wrong-format id → CONTRACT statuses, never 5xx 1ms
+   × framework: input > NUL byte (\u0000) in a string field → 400, never 500 1ms
+     → expected status 400, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   ✓ framework: contention (cards C2 / C3) > n parallel writes on one contended resource → 0 × 5xx (conflicts are 409 or retried, never 500/503) 0ms
+   × framework: tokens (C1 token / roles) > token signed with a wrong secret → 401 1ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   × framework: tokens (C1 token / roles) > alg:none token → 401 1ms
+     → expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+   ✓ framework: non-JSON success routes > each nonJson route: right status, header present, body is not the JSON error shape 0ms
+   ✓ framework: body limit and stalled bodies > oversize body with Content-Length (> 131072 B) → 413, readable 5ms
+   ✓ framework: body limit and stalled bodies > oversize chunked body → 413, readable in ≥ 90% of 20 tries (never 2xx/5xx)  371ms
+   ✓ framework: body limit and stalled bodies > stalled body (declares 50 MB, sends nothing): socket closes, /health stays responsive  5009ms
+   ✓ framework: body limit and stalled bodies > stalled body under the limit (declares 20 KB, sends 100 B): closed within requestTimeout  30009ms
+   ✓ framework: body limit and stalled bodies > /health is 200 after the bad requests above 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  framework.test.ts > framework: routing, ids and enumeration (every spec) > id of 3000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus
+ FAIL  framework.test.ts > framework: routing, ids and enumeration (every spec) > id of 9000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus
+ FAIL  framework.test.ts > framework: routing, ids and enumeration (every spec) > id of 15000 chars: never 414 / framework body; auth → 401 without token, malformedIdStatus with; no auth → malformedIdStatus
+Error: expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ framework.test.ts:73:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  framework.test.ts > framework: input > NUL byte (\u0000) in a string field → 400, never 500
+Error: expected status 400, got 404: {"error":{"code":"not_found","message":"Not found"}}
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ framework.test.ts:127:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  framework.test.ts > framework: tokens (C1 token / roles) > token signed with a wrong secret → 401
+Error: expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ framework.test.ts:187:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  framework.test.ts > framework: tokens (C1 token / roles) > alg:none token → 401
+Error: expected status 401, got 404: {"error":{"code":"not_found","message":"Not found"}}
+ ❯ expectError helpers.ts:56:11
+     54| export function expectError(res: Res, status: number, code?: string): …
+     55|   if (res.status !== status) {
+     56|     throw new Error(`expected status ${status}, got ${res.status}: ${r…
+       |           ^
+     57|   }
+     58|   const c = errorCodeOf(res.body);
+ ❯ framework.test.ts:194:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  6 failed | 23 passed (29)
+   Start at  11:34:35
+   Duration  35.60s (transform 32ms, setup 0ms, collect 44ms, tests 35.61s, environment 0ms, prepare 46ms)
+
