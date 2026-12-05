@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: dev, POSTGRES_DB: app }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    # -h 127.0.0.1: the temporary init server listens on the unix socket only, so this waits for the real one
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"], interval: 2s, retries: 30 }
+    # no host port: the DB is reachable only inside the compose network
+  api:
+    build: .
+    ports: ["${API_PORT:-8080}:8080"]
+    environment:
+      DATABASE_URL: postgres://postgres:dev@db:5432/app
+      CURSOR_SECRET: ${CURSOR_SECRET:-}   # empty: generated once and stored in the database (migration 000)
+      ORDER_HOLD_SECONDS: ${ORDER_HOLD_SECONDS:-600}
+      WEBHOOK_RETRY_BASE_SECONDS: ${WEBHOOK_RETRY_BASE_SECONDS:-2}
+      WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS:-}
+      UV_THREADPOOL_SIZE: "4"
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 3s, retries: 20 }
+  test:
+    build: { context: ., target: build }   # build stage keeps devDependencies (vitest)
+    profiles: ["test"]
+    environment:
+      DATABASE_URL: postgres://postgres:dev@db:5432/app   # same DB: every test uses fresh random users
+      ORDER_HOLD_SECONDS: ${ORDER_HOLD_SECONDS:-600}
+      WEBHOOK_RETRY_BASE_SECONDS: ${WEBHOOK_RETRY_BASE_SECONDS:-2}
+      WEBHOOK_ALLOWED_HOSTS: localhost,127.0.0.1
+      UV_THREADPOOL_SIZE: "4"
+      REPO_ROOT: /repo
+    volumes: ["..:/repo:ro"]   # root README/HARNESS/DECISIONS are read by tests/framework.test.ts
+    depends_on: { db: { condition: service_healthy } }
+    command: npm test
+volumes:
+  pgdata:

@@ -1,0 +1,25 @@
+// Body validation runs INSIDE the handler, after 404/403 (docs/CONTRACT.md §0): Fastify's own
+// validation is a no-op (see app.ts); route schemas exist for OpenAPI only. coerceTypes stays off.
+import type { FastifyRequest } from 'fastify';
+import { Value } from '@sinclair/typebox/value';
+import type { Static, TSchema } from '@sinclair/typebox';
+import { validation } from './errors.js';
+
+/** Handed to the handler by the content-type parsers when the body is malformed, empty or not JSON. */
+export const BAD_BODY = Symbol('bad_body');
+
+/** True when any string (or key) contains a NUL byte. */
+export function hasNul(v: unknown): boolean {
+  if (typeof v === 'string') return v.includes('\u0000');
+  if (Array.isArray(v)) return v.some(hasNul);
+  if (v && typeof v === 'object') return Object.entries(v).some(([k, x]) => k.includes('\u0000') || hasNul(x));
+  return false;
+}
+
+/** Check a value against a TypeBox schema (no coercion). Unknown fields are dropped, never stored. */
+export function check<T extends TSchema>(schema: T, value: unknown): Static<T> {
+  if (value === BAD_BODY || value === undefined || hasNul(value) || !Value.Check(schema, value)) throw validation();
+  return Value.Clean(schema, structuredClone(value)) as Static<T>;
+}
+
+export const parseBody = <T extends TSchema>(req: FastifyRequest, schema: T): Static<T> => check(schema, req.body);
