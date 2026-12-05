@@ -23,7 +23,7 @@ services:
     build: { context: ., target: build }   # build stage keeps devDependencies (vitest)
     profiles: ["test"]
     environment:
-      DATABASE_URL: postgres://postgres:dev@db:5432/app   # same DB: every test uses fresh random users
+      DATABASE_URL: postgres://postgres:dev@db:5432/app_test   # own DB (created by tests/global-setup.ts) so a running api cannot claim test webhook jobs
       ORDER_HOLD_SECONDS: ${ORDER_HOLD_SECONDS:-600}
       WEBHOOK_RETRY_BASE_SECONDS: ${WEBHOOK_RETRY_BASE_SECONDS:-2}
       WEBHOOK_ALLOWED_HOSTS: localhost,127.0.0.1
