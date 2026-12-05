@@ -8,6 +8,7 @@ import { registerMultipart, singleFile } from '../multipart.js';
 import { expireDue } from '../orders/expiry.js';
 import { newCode } from '../orders/tickets.js';
 import * as orgs from '../orgs/repo.js';
+import { assertEventVisible } from '../orders/read.js';
 
 const CSV_MAX = 1048576;
 const MAX_ROWS = 1000;
@@ -26,6 +27,7 @@ export default async function importRoute(app: FastifyInstance) {
       // lock order: event row (FOR SHARE), then ticket types ascending id
       const ev = await tx.query(`SELECT status FROM events WHERE id = $1 AND org_id = $2 FOR SHARE`, [eventId, orgId]);
       if (!ev.rows[0]) throw notFound();
+      await assertEventVisible(tx, orgId, eventId, req.user!.id, org.role);
 
       const file = singleFile(req);
       if (file.data.length > CSV_MAX) throw payloadTooLarge();

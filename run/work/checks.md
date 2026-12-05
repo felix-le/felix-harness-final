@@ -82,3 +82,6 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J16 GREEN full suite (31 files, 375 tests; teams 19, teams-access 19, members B7, events B6 keys) | docker compose -p j16 run --build --rm test | 0 | Pass (375 passed / 0 failed / 0 skipped) | maker J16 | 13:28 | ran |
 | J16 smoke | API_PORT=8081 docker compose -p j16 up --build -d; GET :8081/health | 0 | Pass (200) | maker J16 | 13:28 | ran |
 | J16 security teams | npm --prefix breaker-tests test -- security/teams | security-breaker | ran | 18 pass 0 fail 0 skipped | 2026-12-05 | 18/18 |
+| J17b RED tests/event-scope.test.ts (9 of 12 fail on status assertions, e.g. Sd cancel 403 not 404, attendees 400 not 404, T-event 200 not 404) | docker compose -p j17b run --build --rm test npx vitest run tests/event-scope.test.ts | 1 | Fail (expected RED) | maker J17b | 13:42 | ran |
+| J17b GREEN full suite (32 files, 387 tests; one earlier run had a webhook-delivery X54 flake, passes alone and on rerun) | docker compose -p j17b run --build --rm test | 0 | Pass (387 passed / 0 failed / 0 skipped) | maker J17b | 13:47 | ran |
+| J17b smoke | API_PORT=8082 docker compose -p j17b up --build -d; GET :8082/health | 0 | Pass (200) | maker J17b | 13:47 | ran |

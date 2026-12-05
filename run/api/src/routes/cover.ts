@@ -4,6 +4,7 @@ import { notFound, payloadTooLarge, AppError } from '../errors.js';
 import { EVT_ID_RE } from '../inventory.js';
 import { registerMultipart, singleFile } from '../multipart.js';
 import * as orgs from '../orgs/repo.js';
+import { assertEventVisible } from '../orders/read.js';
 
 export const COVER_MAX = 5242880;
 const FRAMING = 65536; // multipart boundaries and headers around the file
@@ -28,6 +29,7 @@ export default async function cover(app: FastifyInstance) {
       if (!org) throw notFound();
       const ev = await tx.query(`SELECT id FROM events WHERE id = $1 AND org_id = $2 FOR UPDATE`, [eventId, orgId]);
       if (!ev.rowCount) throw notFound();
+      await assertEventVisible(tx, orgId, eventId, req.user!.id, org.role);
       const file = singleFile(req);
       if (file.data.length > COVER_MAX) throw payloadTooLarge();
       const mime = sniff(file.data);
