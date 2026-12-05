@@ -37,7 +37,7 @@ beforeAll(async () => {
 
 describe("X52 retries on a real order.paid emit", () => {
   it("always-500 receiver: exactly 5 attempts, same event id, gaps ~1,2,4,8 s", async () => {
-    const w = await hook("fail-" + rnd(), ["order.paid"]); const path = (await api("GET", `${B}/webhooks`, undefined, { token: O.token })).body;
+    const myPath = "fail-" + rnd(); const w = await hook(myPath, ["order.paid"]); const path = (await api("GET", `${B}/webhooks`, undefined, { token: O.token })).body;
     await buyAndPay();
     await sleep(22000);
     const d = await deliveries(w);
@@ -45,7 +45,7 @@ describe("X52 retries on a real order.paid emit", () => {
     expect(d.map((x) => x.attempt)).toEqual([1, 2, 3, 4, 5]);
     expect(new Set(d.map((x) => x.event_id)).size).toBe(1);
     expect(d.every((x) => x.status_code === 500)).toBe(true);
-    const hits = (await log()).filter((h) => h.url.startsWith("/fail"));
+    const hits = (await log()).filter((h) => h.url.startsWith("/" + myPath));
     expect(hits.length).toBe(5); expect(new Set(hits.map((h) => JSON.parse(h.body).id)).size).toBe(1);
     const gaps = hits.slice(1).map((h, i) => (h.t - hits[i].t) / 1000);
     [1, 2, 4, 8].forEach((g, i) => expect(Math.abs(gaps[i] - g), `gaps ${gaps}`).toBeLessThan(1.2));
