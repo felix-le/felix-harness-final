@@ -9,7 +9,7 @@
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (draft, G1 pending) |
 | Session | s1 |
-| Step | 3 G1 architect (Muse + Gemini) |
+| Step | 3 G1 planner revision |
 | Gate | — |
 | Job | — / — (tier T1 / T2 / T3) |
 | Timebox | —' / —' |
