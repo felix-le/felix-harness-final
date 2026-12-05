@@ -85,3 +85,4 @@ Every row has all 7 columns **in this order** (Exit numeric, Tier ∈ {`ran`, `r
 | J19 RED tests/lead-webhooks.test.ts: lead POST /webhooks: expected 403 to be 201 (11 failed / 1 passed) | docker compose -p j19 run --build --rm test npx vitest run tests/lead-webhooks.test.ts | 1 | Fail (assertion 403 vs 201) | maker J19 | 13:42 | T1 |
 | J19 GREEN full suite (32 files, 387 tests; lead-webhooks 12) | docker compose -p j19 run --build --rm test | 0 | Pass (387 passed / 0 failed / 0 skipped) | maker J19 | 13:46 | ran |
 | J19 smoke | API_PORT=8083 docker compose -p j19 up --build -d; GET :8083/health | 0 | Pass (200) | maker J19 | 13:47 | ran |
+| J19 security lead-webhooks | API_URL=http://localhost:8083 DC_PROJECT=j19 npm --prefix breaker-tests exec vitest run security/webhook-lead.test.ts | 0 | Pass (8 passed / 0 failed / 0 skipped) | security-breaker J19 | 13:51 | ran |

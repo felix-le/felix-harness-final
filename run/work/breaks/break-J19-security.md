@@ -1,0 +1,5 @@
+# break-J19-security
+Verdict: no break found. 8 security tests pass (run/breaker-tests/security/webhook-lead.test.ts, API_URL=http://localhost:8083 DC_PROJECT=j19).
+Covered: lead B vs lead A hook (DELETE/deliveries 404, same body as missing id); list shows only own hooks, no secret; owner sees all; cross-org 404 on all 4 routes; staff/member 403, non-member 404, anon 401; mass assignment (created_by, owner_id, scope, org_id, id, secret) ignored/400 and hook stays filtered; webhook_jobs SQL check for events in own subtree / descendant / sibling / ancestor / no-team (only subtree receives; owner all); order.paid, order.refunded, event.cancelled filtered; demoted lead gets nothing then regains on re-add; SQLi / type confusion / NUL no 5xx, no leak; /health 200.
+Observation (not a break): a lead who lost all teams gets 403 on create and list (rule 3, staff) while keeping the hooks, per spec line 62.
+Not covered: ticket.checked_in and waitlist.promoted filtering not asserted by SQL here (same code path as the others, hypothesis).
