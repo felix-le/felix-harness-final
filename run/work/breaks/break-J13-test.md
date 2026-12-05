@@ -20,3 +20,6 @@ Break: api/src/events-cancel.ts:13 dropped `FOR UPDATE` on the event row (temp w
 
 ## Not run
 Full breaker suite pass/fail not recorded here: earlier full run showed 2 failures outside J13 scope (security injection "list params" response-match; expiry tests need EXPIRY_HOLD stack) - not investigated.
+
+## Re-run 1
+Stack :8081 (j13), BODY_LIMIT=131072. F1 test "cancel vs parallel creates, pays, refunds, check-ins..." x5: 5/5 pass (event.cancelled last outbox row). event-cancel.test.ts + security/event-cancel.test.ts: 19 passed, 0 failed, 0 skipped. DB: 36 event.cancelled rows = 36 distinct event ids (exactly one per cancel). webhook_jobs vs subscribed webhooks: 0 mismatches, but no webhooks remain in DB (tests clean up), so job existence checked only via the cascade test (not asserted by DB query now: NOT RUN for live subscribed rows). F1: FIXED (ran).
