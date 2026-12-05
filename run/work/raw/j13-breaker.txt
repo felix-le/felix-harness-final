@@ -1,0 +1,52 @@
+
+> test
+> vitest run --exclude 'load/**' --exclude 'manual/**' event-cancel.test.ts
+
+
+ RUN  v3.2.7 /Users/mc.vietanhicloud.com/Downloads/git/wt-J13/run/breaker-tests
+
+ ✓ security/event-cancel.test.ts (8 tests) 445ms
+ ❯ event-cancel.test.ts (11 tests | 1 failed) 10680ms
+   ✓ cancel access / state > 401, 404 non-member/unknown/malformed/wrong org, 403 staff (nothing changes), 200 owner, 409 second 289ms
+   ✓ cascade > tickets void incl checked-in/comp; refunds, ledger, webhooks, orders, waitlist, sold_qty  2507ms
+   ✓ cascade > cancelled event: edits 409, public 404, order/waitlist/import/cover/check-in/refund rules 229ms
+   ✓ cascade > pending order cancelled by cascade cannot be paid; no ledger; inventory freed  363ms
+   ✓ cascade > sold_qty recomputed with comp imports and quantity_below_sold before cancel  324ms
+   ✓ cascade > another event of the same org/buyer is untouched  616ms
+   ✓ races > double cancel in parallel: one 200, rest 409; exactly one cascade  700ms
+   × races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold 2244ms
+     → order.paid@18:02:14.052504
+order.paid@18:02:14.051808
+ticket.checked_in@18:02:14.050478
+ticket.checked_in@18:02:14.049621: expected 'order.paid' to be 'event.cancelled' // Object.is equality
+   ✓ races > cancel vs parallel refunds of the same tickets: no double refund  442ms
+   ✓ races > cancel vs concurrent check-in: ticket ends void; checked-in response never leaves valid ticket  389ms
+   ✓ large cascade > 500 paid orders cancel quickly, constant counts  2576ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  event-cancel.test.ts > races > cancel vs parallel creates, pays, refunds, check-ins, waitlist, import: 0 x 5xx, I1/I4/I21 hold
+AssertionError: order.paid@18:02:14.052504
+order.paid@18:02:14.051808
+ticket.checked_in@18:02:14.050478
+ticket.checked_in@18:02:14.049621: expected 'order.paid' to be 'event.cancelled' // Object.is equality
+
+Expected: [32m"[7mevent.cancelle[27md"[39m
+Received: [31m"[7morder.pai[27md"[39m
+
+ ❯ event-cancel.test.ts:271:25
+    269|       const last = sql(`select type from webhook_events where org_id='…
+    270|       const ord = sql(`select type||'@'||to_char(created_at,'HH24:MI:S…
+    271|       expect(last, ord).toBe("event.cancelled");
+       |                         ^
+    272|       // no ticket-type oversell ever
+    273|       expect(n(`select count(*) from ticket_types where event_id='${s.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 18 passed (19)
+   Start at  13:02:07
+   Duration  10.86s (transform 42ms, setup 0ms, collect 54ms, tests 11.13s, environment 0ms, prepare 51ms)
+
