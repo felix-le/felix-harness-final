@@ -53,15 +53,17 @@ export type ApiProfile = {
   nonJson?: { name: string; run: () => Promise<Res>; status: number; header?: string }[];
 };
 
+const contendedSlug = "race-" + Math.random().toString(36).slice(2, 10);
+
 export const PROFILE: ApiProfile | null = {
   prefix: "/api",
   idType: "code",
-  missingId: "evt_AAAAAAAAAAAAAAAAAAAAAA",
+  missingId: "org_AAAAAAAAAAAAAAAAAAAAAA",
   badId: "a.b",
   malformedIdStatus: 404,
   missingIdStatus: 404,
   auth: "bearer",
-  idRoute: "/api/events/:id",
+  idRoute: "/api/orgs/:id",
   authIdRoute: "/api/me?probe=:id",
   postRoute: "/api/auth/register",
   nulProbe: { method: "POST", path: "/api/auth/register", body: { email: "nul@example.com", password: "secret12345", name: "a\u0000b" }, auth: false },
@@ -70,8 +72,8 @@ export const PROFILE: ApiProfile | null = {
     const r = await api("POST", "/api/auth/register", { email, password, name: "fw" });
     return r.body.token;
   },
-  idRouteMethods: [],
-  contended: { none: "J1 scaffold has no contended write; CONTRACT contended writes (orders, waitlist) arrive in later jobs" },
+  idRouteMethods: [], // CONTRACT: only GET exists on /api/orgs/{orgId}
+  contended: { n: 10, run: (i, token) => api("POST", "/api/orgs", { name: "race", slug: contendedSlug }, { token }) },
 };
 
 /** Return the filled profile or throw a loud, explicit failure. Never skip, never guess. */
