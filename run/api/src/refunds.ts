@@ -50,6 +50,8 @@ export async function refundTickets(tx: Tx, userId: string, orgId: string, order
   const ttIds = [...new Set(own.rows.map((r: any) => r.ticket_type_id as string))].sort();
 
   await tx.query(`SELECT id FROM events WHERE id = $1 FOR SHARE`, [ord.event_id]);
+  // With the event share-locked its team cannot move any more: re-check visibility now; gone from the caller's coverage = 404, tx rolls back.
+  if (!(await visibleOrder(tx, orderId, userId))) throw notFound('Order not found');
   await tx.query(`SELECT id FROM ticket_types WHERE id = ANY($1::text[]) ORDER BY id FOR UPDATE`, [ttIds]);
   const locked = (await tx.query(`SELECT status FROM orders WHERE id = $1 AND org_id = $2 FOR UPDATE`, [orderId, orgId])).rows[0];
   if (!locked || (locked.status !== 'paid' && locked.status !== 'partially_refunded')) throw conflict('Order cannot be refunded', 'invalid_order_state');
