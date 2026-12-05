@@ -4,18 +4,18 @@
 |---|---|
 | Harness | 2.0.0 |
 | Base branch | main |
-| Branch | job/J2-auth |
+| Branch | job/J3-orgs |
 | Worktrees open | none (parked / running job worktrees) |
 | run_start | 10:50 ET (2026-12-05) |
 | Cards | C1 roles, C2, C3, C4 (G1 approved) |
 | Session | s1 |
-| Step | 5 build (J2 next) |
+| Step | 5 build |
 | Gate | G1 APPROVED (conditions applied) |
-| Job | J2 auth / 15 (T1) |
+| Job | J3 orgs / 15 (T1) |
 | Timebox | 0' / 25' |
 | Next fixed time | 16:30 feature freeze |
 | Open escalations | none |
-| Last green commit | ad43d1c |
+| Last green commit | ec20cc7 |
 | External AI | allowed (organizer gate D1, human at /preflight) |
 | Muse API | ON |
 | Gemini API | ON |

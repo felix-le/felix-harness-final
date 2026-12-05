@@ -62,7 +62,7 @@ export const PROFILE: ApiProfile | null = {
   missingIdStatus: 404,
   auth: "bearer",
   idRoute: "/api/events/:id",
-  authIdRoute: "/api/orgs/:id",
+  authIdRoute: "/api/me?probe=:id",
   postRoute: "/api/auth/register",
   nulProbe: { method: "POST", path: "/api/auth/register", body: { email: "nul@example.com", password: "secret12345", name: "a\u0000b" }, auth: false },
   getToken: async () => {
